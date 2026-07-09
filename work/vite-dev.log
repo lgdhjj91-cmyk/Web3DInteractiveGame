@@ -1,0 +1,142 @@
+
+> pastel-plaza-homepage@0.1.0 dev
+> vite --host 127.0.0.1 --port 5188
+
+
+  [32m[1mVITE[22m v7.3.6[39m  [2mready in [0m[1m1316[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5188[22m/[39m
+[2m2:40:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/TouchControls.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m2:40:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/TouchControls.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m2:41:02 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m2:41:23 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/FollowCamera.tsx[22m
+[2m2:41:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/LowPolyModel.tsx[22m
+[2m2:41:49 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/LowPolyModel.tsx[22m
+[2m2:41:57 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m2:42:07 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m2:46:00 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m12:50:26 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/TouchControls.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx[22m
+[2m12:50:26 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/TouchControls.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx[22m
+[2m12:50:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m12:50:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m12:50:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/TouchControls.tsx[22m
+[2m12:50:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m12:52:08 am[22m [36m[1m[vite][22m[39m changed tsconfig file detected: D:/Coding/Web3DInteractiveGame/tsconfig.app.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+[2m12:56:36 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m12:56:37 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m1:08:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/CharacterSwitcher.tsx[22m
+[2m1:25:41 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m1:26:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ new dependencies optimized: [33mthree/examples/jsm/loaders/FBXLoader.js[32m[39m
+[2m1:26:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ optimized dependencies changed. reloading[39m
+[2m1:26:06 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:26:07 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/components/scene/models/WorldModels.tsx[22m Could not Fast Refresh (new export)
+[2m1:26:07 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:26:52 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/CharacterModel.tsx[22m
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/CatPlayerModel.tsx[22m
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/ShinchanModel.tsx[22m
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/components/scene/models/WorldModels.tsx[22m Could not Fast Refresh (export removed)
+[2m1:26:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:31:23 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:31:23 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:34:11 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:34:11 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:47:23 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/CatPlayerModel.tsx, /src/components/scene/models/CharacterModel.tsx, /src/components/scene/models/ShinchanModel.tsx[22m
+[2m1:47:39 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m1:47:39 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:47:39 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/components/scene/models/WorldModels.tsx[22m Could not Fast Refresh (new export)
+[2m1:47:39 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:48:35 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m1:48:35 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m1:48:35 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/ModalOverlay.tsx[22m
+[2m1:48:35 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m1:48:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m1:48:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m8:13:18 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/CatPlayerModel.tsx, /src/components/scene/models/CharacterModel.tsx, /src/components/scene/models/ShinchanModel.tsx[22m
+[2m8:13:19 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/CatPlayerModel.tsx, /src/components/scene/models/CharacterModel.tsx, /src/components/scene/models/ShinchanModel.tsx[22m
+[2m8:13:19 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:13:19 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m8:18:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:18:53 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m8:28:02 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m8:28:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m8:28:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/HotspotMarkers.tsx[22m
+[2m8:28:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:28:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m8:28:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m8:32:55 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/LowPolyFbxModel.tsx[22m
+[2m8:33:11 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m8:33:11 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:35:44 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:38:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:42:19 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m8:52:51 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/HotspotMarkers.tsx[22m
+[2m8:52:51 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m8:58:12 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m8:58:12 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m8:58:12 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m8:58:12 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/FollowCamera.tsx[22m
+[2m8:58:31 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ new dependencies optimized: [33mzustand/middleware[32m[39m
+[2m8:58:31 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ optimized dependencies changed. reloading[39m
+[2m8:58:33 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m8:59:28 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m8:59:39 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m9:04:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:04:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:04:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:05:54 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:05:54 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:06:40 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:06:41 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:06:41 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m9:22:34 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m9:22:34 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m9:36:25 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/editor/AssetLibrary.tsx, /src/components/GameCanvas.tsx, /src/editor/BuildModeToolbar.tsx, /src/world/SceneItem.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx, /src/editor/SelectedObjectControls.tsx, /src/components/scene/PlazaWorld.tsx[22m
+[2m9:36:26 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/SelectedObjectControls.tsx[22m
+[2m9:36:58 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:37:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/SelectedObjectControls.tsx[22m
+[2m9:37:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/BuildModeToolbar.tsx[22m
+[2m9:37:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/BuildModeToolbar.tsx[22m
+[2m9:37:45 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m9:37:59 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m9:39:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:39:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:40:31 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:42:36 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:45:00 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:45:01 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:54:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/TouchControls.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx, /src/components/ui/CharacterSwitcher.tsx, /src/components/scene/PlazaWorld.tsx, /src/editor/AssetLibrary.tsx[22m
+[2m9:54:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/TouchControls.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx, /src/components/ui/CharacterSwitcher.tsx, /src/components/scene/PlazaWorld.tsx, /src/editor/AssetLibrary.tsx[22m
+[2m9:55:15 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m9:55:15 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m9:55:29 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/HotspotMarkers.tsx[22m
+[2m9:55:29 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/HotspotMarkers.tsx[22m
+[2m9:55:40 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx[22m
+[2m9:55:40 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx[22m
+[2m9:56:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:56:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:56:20 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:56:20 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:57:05 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m9:57:06 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m9:57:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:57:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:57:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/components/scene/models/WorldModels.tsx[22m Could not Fast Refresh (new export)
+[2m9:57:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:57:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:57:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:58:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:58:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m10:05:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:05:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:05:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m10:05:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m10:05:28 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m10:05:38 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m
+[2m10:05:38 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m
+[2m10:06:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:06:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:06:32 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m
+[2m10:06:32 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m

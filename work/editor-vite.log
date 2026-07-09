@@ -1,0 +1,61 @@
+
+> pastel-plaza-homepage@0.1.0 dev
+> vite --host 127.0.0.1 --port 5174
+
+
+  [32m[1mVITE[22m v7.3.6[39m  [2mready in [0m[1m1933[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5174[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m9:04:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:04:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:04:04 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:05:54 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:05:54 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:06:40 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:06:40 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m9:22:34 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m9:36:25 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/components/GameCanvas.tsx, /src/editor/AssetLibrary.tsx, /src/editor/BuildModeToolbar.tsx, /src/world/SceneItem.tsx, /src/editor/SelectedObjectControls.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx, /src/components/scene/PlazaWorld.tsx[22m
+[2m9:36:25 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/SelectedObjectControls.tsx[22m
+[2m9:36:26 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/SelectedObjectControls.tsx[22m
+[2m9:36:26 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/SelectedObjectControls.tsx[22m
+[2m9:36:58 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:37:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/SelectedObjectControls.tsx[22m
+[2m9:37:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/editor/BuildModeToolbar.tsx[22m
+[2m9:37:45 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m9:39:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:39:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:40:31 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:40:31 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/world/SceneItem.tsx[22m
+[2m9:42:36 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:45:00 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:45:00 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:54:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/TouchControls.tsx, /src/components/ui/InteractionPrompt.tsx, /src/editor/AssetLibrary.tsx, /src/components/ui/CharacterSwitcher.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx, /src/components/scene/PlazaWorld.tsx[22m
+[2m9:54:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/TouchControls.tsx, /src/components/ui/InteractionPrompt.tsx, /src/editor/AssetLibrary.tsx, /src/components/ui/CharacterSwitcher.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx, /src/components/scene/FollowCamera.tsx, /src/components/scene/PlazaWorld.tsx[22m
+[2m9:55:15 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m9:55:15 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m9:55:29 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/HotspotMarkers.tsx[22m
+[2m9:55:29 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/HotspotMarkers.tsx[22m
+[2m9:55:40 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/ui/InteractionPrompt.tsx[22m
+[2m9:56:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:56:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:56:20 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:56:20 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m9:57:05 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/models/WorldModels.tsx[22m
+[2m9:57:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:57:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx[22m
+[2m9:57:50 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/GameCanvas.tsx[22m
+[2m9:57:51 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:58:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m9:58:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/App.tsx[22m
+[2m10:05:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:05:09 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:05:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/Player.tsx[22m
+[2m10:05:28 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx, /src/components/scene/RoomWorld.tsx[22m
+[2m10:05:28 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/PlazaWorld.tsx, /src/components/scene/RoomWorld.tsx[22m
+[2m10:05:38 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m
+[2m10:05:38 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m
+[2m10:06:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:06:21 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.tsx, /src/components/ui/ModalOverlay.tsx, /src/components/scene/HotspotMarkers.tsx, /src/components/scene/Player.tsx[22m
+[2m10:06:32 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m
+[2m10:06:32 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/scene/RoomWorld.tsx[22m

@@ -1,0 +1,627 @@
+import { useGLTF } from "@react-three/drei";
+import { LowPolyFbxModel } from "./LowPolyFbxModel";
+import { LowPolyModel } from "./LowPolyModel";
+
+const MODEL_PATHS = {
+  tent: "/models/tent.glb",
+  fountain: "/models/fountain.glb",
+  collabShop: "/models/collab-shop.glb",
+  treePine: "/models/tree-pine.glb",
+  infoBoard: "/models/park-info-board.glb",
+  camping: "/models/camping-collection.glb",
+  campfire: "/models/campfire.glb",
+  house: "/models/house.glb",
+  roomInterior: "/models/jasons-isometric-room.glb",
+  nature: "/models/nature.glb",
+  townCenter: "/models/town-center.glb",
+  marketStalls: "/models/market-stalls.glb",
+  windmill: "/models/windmill.glb",
+  watermill: "/models/watermill.glb",
+  stallBasic: "/models/stall-basic.glb",
+  stallRed: "/models/stall-red.glb",
+  stallGreen: "/models/stall-green.glb",
+  stallBench: "/models/stall-bench.glb",
+} as const;
+
+const FBX_MODEL_PATHS = {
+  smallBarn: "/models/small-barn.fbx",
+  cow: "/models/cow.fbx",
+  sheep: "/models/sheep.fbx",
+  pig: "/models/pig.fbx",
+  llama: "/models/llama.fbx",
+} as const;
+
+export function TentModel() {
+  return (
+    // Adjust tent scale/rotation here after swapping in a different circus GLB.
+    <group position={[0, 0, -4.1]} rotation={[0, Math.PI, 0]} scale={1.55}>
+      <LowPolyModel url={MODEL_PATHS.tent} fallback={<TentFallback />} pastelTint="#fff1df" tintStrength={0.08} />
+    </group>
+  );
+}
+
+export function FountainModel() {
+  return (
+    // Adjust fountain scale/rotation here.
+    <group position={[-6.6, 0, 2.45]} rotation={[0, -0.2, 0]} scale={1.25}>
+      <LowPolyModel url={MODEL_PATHS.fountain} fallback={<FountainFallback />} pastelTint="#eff4f3" tintStrength={0.2} />
+    </group>
+  );
+}
+
+export function CollabShopModel() {
+  return (
+    // Adjust collab shop scale/rotation here.
+    <group position={[7, 0, 1.7]} rotation={[0, 2.75, 0]} scale={1.65}>
+      <LowPolyModel url={MODEL_PATHS.collabShop} fallback={<ShopFallback />} pastelTint="#f5e8dc" tintStrength={0.18} />
+    </group>
+  );
+}
+
+export function InfoBoardModel({
+  position = [2.2, 0, 7.85],
+  rotationY = Math.PI,
+  scale = 1.15,
+}: {
+  position?: readonly [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}) {
+  return (
+    // Adjust info-board scale/rotation here. This replaces the weird gallery frame placeholder.
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <LowPolyModel url={MODEL_PATHS.infoBoard} fallback={<InfoBoardFallback />} pastelTint="#fff2df" tintStrength={0.08} />
+    </group>
+  );
+}
+
+export function CampingCollectionModel() {
+  return (
+    <group position={[-19.4, -0.9, 20.9]} rotation={[0, 1.92, 0]} scale={3.05}>
+      <LowPolyModel
+        url={MODEL_PATHS.camping}
+        fallback={<CampingFallback />}
+        pastelTint="#fff2dc"
+        tintStrength={0.04}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function CampfireModel() {
+  return (
+    // Adjust campfire scale/rotation here.
+    <group position={[-7.45, 0, 6.05]} rotation={[0, -0.35, 0]} scale={0.84}>
+      <LowPolyModel url={MODEL_PATHS.campfire} fallback={<CampfireFallback />} pastelTint="#ffe4c8" tintStrength={0.02} />
+    </group>
+  );
+}
+
+export function HouseModel() {
+  return (
+    <group position={[-3.9, 0, -9.8]} rotation={[0, 0.58, 0]} scale={1.65}>
+      <LowPolyModel url={MODEL_PATHS.house} fallback={<HouseFallback />} pastelTint="#fff2df" tintStrength={0.04} alignBottomToGround />
+    </group>
+  );
+}
+
+export function RoomInteriorModel() {
+  return (
+    <group position={[0, -0.02, -0.08]} rotation={[0, 0, 0]} scale={1.85}>
+      <LowPolyModel
+        url={MODEL_PATHS.roomInterior}
+        fallback={<RoomInteriorFallback />}
+        pastelTint="#fff6e8"
+        tintStrength={0.03}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function NatureIslandModel() {
+  return (
+    <group position={[21.6, -3.75, 20.1]} rotation={[0, 3.35, 0]} scale={5.35}>
+      <LowPolyModel
+        url={MODEL_PATHS.nature}
+        fallback={<NatureFallback />}
+        pastelTint="#edffd9"
+        tintStrength={0.06}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function TownCenterModel() {
+  return (
+    <group position={[0.15, 0, -0.2]} rotation={[0, 0.72, 0]} scale={1.72}>
+      <LowPolyModel
+        url={MODEL_PATHS.townCenter}
+        fallback={<TownCenterFallback />}
+        pastelTint="#fff5df"
+        tintStrength={0.04}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function FarmBuildingModel() {
+  return (
+    <group position={[13.2, 0, 11.35]} rotation={[0, -2.38, 0]} scale={0.0065}>
+      <LowPolyFbxModel
+        url={FBX_MODEL_PATHS.smallBarn}
+        fallback={<BarnFallback />}
+        pastelTint="#fff1df"
+        tintStrength={0.08}
+        alignBottomToGround
+        centerOnOrigin
+      />
+    </group>
+  );
+}
+
+export function MarketStallsModel() {
+  return (
+    <group position={[7.2, 0, -7.05]} rotation={[0, 2.65, 0]} scale={1.05}>
+      <LowPolyModel
+        url={MODEL_PATHS.marketStalls}
+        fallback={<ShopFallback />}
+        pastelTint="#fff2df"
+        tintStrength={0.05}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function AnimalModel({
+  kind,
+  position,
+  rotationY = 0,
+  scale = 1,
+}: {
+  kind: "cow" | "sheep" | "pig" | "llama";
+  position: readonly [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}) {
+  const url = FBX_MODEL_PATHS[kind];
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <VisibleAnimalModel kind={kind} />
+      <group scale={0.005}>
+        <LowPolyFbxModel
+          url={url}
+          fallback={<AnimalFallback kind={kind} />}
+          pastelTint="#fff5df"
+          tintStrength={0.04}
+          alignBottomToGround
+          centerOnOrigin
+        />
+      </group>
+    </group>
+  );
+}
+
+export function WindmillModel() {
+  return (
+    // The source GLB is mostly a blade assembly, so add a simple body and push it into the background.
+    <group position={[11.2, 0, -10.8]} rotation={[0, 1.2, 0]} scale={1.25}>
+      <mesh position={[0, 1.12, 0]}>
+        <cylinderGeometry args={[0.34, 0.58, 2.24, 6]} />
+        <meshStandardMaterial color="#f0d4b7" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 2.48, 0]}>
+        <coneGeometry args={[0.76, 0.72, 6]} />
+        <meshStandardMaterial color="#a8d8db" roughness={1} flatShading />
+      </mesh>
+      <group position={[0, 2.82, 0.08]} scale={0.78}>
+        <LowPolyModel url={MODEL_PATHS.windmill} fallback={<WindmillFallback />} pastelTint="#fff0df" tintStrength={0.05} />
+      </group>
+    </group>
+  );
+}
+
+export function WatermillModel() {
+  return (
+    // Kenney watermill origin is centered, so align the base before scaling.
+    <group position={[-8.8, 0, -7.7]} rotation={[0, -0.88, 0]} scale={2.2}>
+      <LowPolyModel
+        url={MODEL_PATHS.watermill}
+        fallback={<WatermillFallback />}
+        pastelTint="#fff0df"
+        tintStrength={0.05}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function StallModel({
+  kind,
+  position,
+  rotationY = 0,
+  scale = 1,
+}: {
+  kind: "basic" | "red" | "green" | "bench";
+  position: readonly [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}) {
+  const url =
+    kind === "red"
+      ? MODEL_PATHS.stallRed
+      : kind === "green"
+        ? MODEL_PATHS.stallGreen
+        : kind === "bench"
+          ? MODEL_PATHS.stallBench
+          : MODEL_PATHS.stallBasic;
+
+  return (
+    // Adjust stall scale/rotation here or in the parent list.
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <LowPolyModel url={url} fallback={<ShopFallback />} pastelTint="#fff2df" tintStrength={0.05} />
+    </group>
+  );
+}
+
+export function PineTreeModel({ scale = 1 }: { scale?: number }) {
+  return (
+    // Adjust tree scale/rotation from the parent placement.
+    <group scale={scale}>
+      <LowPolyModel url={MODEL_PATHS.treePine} fallback={<TreeFallback />} pastelTint="#e6f1df" tintStrength={0.2} />
+    </group>
+  );
+}
+
+function TentFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.75, 0]}>
+        <cylinderGeometry args={[1.45, 1.7, 1.5, 8]} />
+        <meshStandardMaterial color="#f0b8c6" roughness={0.95} flatShading />
+      </mesh>
+      <mesh position={[0, 1.85, 0]}>
+        <coneGeometry args={[1.95, 1.65, 8]} />
+        <meshStandardMaterial color="#f6e2a8" roughness={0.95} flatShading />
+      </mesh>
+      <mesh position={[0, 2.85, 0]}>
+        <coneGeometry args={[0.42, 0.7, 6]} />
+        <meshStandardMaterial color="#a8c9d1" roughness={0.9} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function FountainFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.15, 0]}>
+        <cylinderGeometry args={[1.12, 1.24, 0.3, 12]} />
+        <meshStandardMaterial color="#c9d4dc" roughness={0.96} flatShading />
+      </mesh>
+      <mesh position={[0, 0.84, 0]}>
+        <cylinderGeometry args={[0.18, 0.28, 0.72, 8]} />
+        <meshStandardMaterial color="#c4cbd0" roughness={0.95} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function ShopFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.8, 0]}>
+        <boxGeometry args={[2.2, 1.6, 1.7]} />
+        <meshStandardMaterial color="#d7c9e7" roughness={0.96} flatShading />
+      </mesh>
+      <mesh position={[0, 1.85, 0]}>
+        <coneGeometry args={[1.65, 0.82, 4]} />
+        <meshStandardMaterial color="#a8c9d1" roughness={0.94} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function InfoBoardFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.9, 0]}>
+        <boxGeometry args={[1.25, 0.9, 0.14]} />
+        <meshStandardMaterial color="#e9d5b9" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[-0.44, 0.4, 0]}>
+        <cylinderGeometry args={[0.06, 0.07, 0.8, 6]} />
+        <meshStandardMaterial color="#b78e63" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0.44, 0.4, 0]}>
+        <cylinderGeometry args={[0.06, 0.07, 0.8, 6]} />
+        <meshStandardMaterial color="#b78e63" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function CampingFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.55, 0]}>
+        <coneGeometry args={[1.1, 1.1, 4]} />
+        <meshStandardMaterial color="#e8b6a8" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[1.35, 0.18, 0.2]}>
+        <boxGeometry args={[0.8, 0.35, 0.55]} />
+        <meshStandardMaterial color="#c9a06e" roughness={0.9} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function TownCenterFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.3, 0]}>
+        <cylinderGeometry args={[1.05, 1.2, 0.6, 10]} />
+        <meshStandardMaterial color="#d8d3c2" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 1.05, 0]}>
+        <cylinderGeometry args={[0.28, 0.34, 1.1, 8]} />
+        <meshStandardMaterial color="#d0b48a" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function HouseFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.74, 0]}>
+        <boxGeometry args={[2.2, 1.48, 1.8]} />
+        <meshStandardMaterial color="#f2d2a9" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 1.72, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[1.72, 0.86, 4]} />
+        <meshStandardMaterial color="#d68774" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 0.44, 0.92]}>
+        <boxGeometry args={[0.52, 0.88, 0.08]} />
+        <meshStandardMaterial color="#8d7460" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function RoomInteriorFallback() {
+  return (
+    <group>
+      <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <boxGeometry args={[9.5, 7.1, 0.08]} />
+        <meshStandardMaterial color="#f3dfca" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[-4.75, 1.6, 0]}>
+        <boxGeometry args={[0.1, 3.2, 7.1]} />
+        <meshStandardMaterial color="#e5cdb7" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 1.6, -3.55]}>
+        <boxGeometry args={[9.5, 3.2, 0.1]} />
+        <meshStandardMaterial color="#ead6bf" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[2.15, 0.36, -1.45]}>
+        <boxGeometry args={[2.4, 0.72, 1.22]} />
+        <meshStandardMaterial color="#bfd5d1" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[-2.55, 0.5, 1.25]}>
+        <boxGeometry args={[1.2, 1, 1]} />
+        <meshStandardMaterial color="#d7b58f" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function BarnFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.65, 0]}>
+        <boxGeometry args={[2.1, 1.3, 1.7]} />
+        <meshStandardMaterial color="#d89269" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 1.45, 0]}>
+        <coneGeometry args={[1.55, 0.8, 4]} />
+        <meshStandardMaterial color="#c66955" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function AnimalFallback({ kind }: { kind: "cow" | "sheep" | "pig" | "llama" }) {
+  const color = kind === "pig" ? "#e8a2a2" : kind === "cow" ? "#f0ece3" : "#e9dfcf";
+
+  return (
+    <group>
+      <mesh position={[0, 0.42, 0]}>
+        <boxGeometry args={[0.9, 0.48, 0.42]} />
+        <meshStandardMaterial color={color} roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0.48, 0.58, 0]}>
+        <boxGeometry args={[0.32, 0.32, 0.32]} />
+        <meshStandardMaterial color={color} roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function VisibleAnimalModel({ kind }: { kind: "cow" | "sheep" | "pig" | "llama" }) {
+  if (kind === "sheep") {
+    return (
+      <group>
+        <mesh position={[0, 0.56, 0]}>
+          <dodecahedronGeometry args={[0.54, 0]} />
+          <meshStandardMaterial color="#f2eadf" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.48, 0.62, 0]}>
+          <boxGeometry args={[0.34, 0.28, 0.3]} />
+          <meshStandardMaterial color="#7b604f" roughness={1} flatShading />
+        </mesh>
+        <AnimalLegs color="#7b604f" />
+      </group>
+    );
+  }
+
+  if (kind === "pig") {
+    return (
+      <group>
+        <mesh position={[0, 0.48, 0]}>
+          <boxGeometry args={[0.92, 0.46, 0.42]} />
+          <meshStandardMaterial color="#e8a2a2" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.52, 0.56, 0]}>
+          <boxGeometry args={[0.34, 0.3, 0.32]} />
+          <meshStandardMaterial color="#ebaeb0" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.72, 0.56, 0]}>
+          <boxGeometry args={[0.08, 0.12, 0.16]} />
+          <meshStandardMaterial color="#d7838a" roughness={1} flatShading />
+        </mesh>
+        <AnimalLegs color="#cf8c8c" />
+      </group>
+    );
+  }
+
+  if (kind === "llama") {
+    return (
+      <group>
+        <mesh position={[0, 0.72, 0]}>
+          <boxGeometry args={[0.72, 0.5, 0.36]} />
+          <meshStandardMaterial color="#d9c1a5" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.42, 1.05, 0]}>
+          <boxGeometry args={[0.22, 0.72, 0.24]} />
+          <meshStandardMaterial color="#d9c1a5" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.52, 1.48, 0]}>
+          <boxGeometry args={[0.34, 0.28, 0.3]} />
+          <meshStandardMaterial color="#e5d2bd" roughness={1} flatShading />
+        </mesh>
+        <AnimalLegs color="#a77f60" height={0.72} />
+      </group>
+    );
+  }
+
+  return (
+    <group>
+      <mesh position={[0, 0.58, 0]}>
+        <boxGeometry args={[1.02, 0.52, 0.46]} />
+        <meshStandardMaterial color="#f1ece1" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0.56, 0.68, 0]}>
+        <boxGeometry args={[0.34, 0.34, 0.34]} />
+        <meshStandardMaterial color="#f1ece1" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[-0.16, 0.64, -0.24]}>
+        <boxGeometry args={[0.24, 0.26, 0.04]} />
+        <meshStandardMaterial color="#3b332d" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0.18, 0.64, 0.24]}>
+        <boxGeometry args={[0.24, 0.26, 0.04]} />
+        <meshStandardMaterial color="#3b332d" roughness={1} flatShading />
+      </mesh>
+      <AnimalLegs color="#5f5148" />
+    </group>
+  );
+}
+
+function AnimalLegs({ color, height = 0.46 }: { color: string; height?: number }) {
+  const legY = height / 2;
+  const legs = [
+    [-0.32, legY, -0.16],
+    [-0.32, legY, 0.16],
+    [0.28, legY, -0.16],
+    [0.28, legY, 0.16],
+  ] as const;
+
+  return (
+    <>
+      {legs.map(([x, y, z], index) => (
+        <mesh key={index} position={[x, y, z]}>
+          <boxGeometry args={[0.12, height, 0.12]} />
+          <meshStandardMaterial color={color} roughness={1} flatShading />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function CampfireFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.18, 0]}>
+        <cylinderGeometry args={[0.48, 0.58, 0.18, 7]} />
+        <meshStandardMaterial color="#8d7460" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 0.55, 0]}>
+        <coneGeometry args={[0.34, 0.76, 7]} />
+        <meshStandardMaterial color="#f3a057" roughness={0.8} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function NatureFallback() {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[1.6, 8]} />
+      <meshStandardMaterial color="#bfe6aa" roughness={1} flatShading />
+    </mesh>
+  );
+}
+
+function WindmillFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.9, 0]}>
+        <cylinderGeometry args={[0.38, 0.52, 1.8, 6]} />
+        <meshStandardMaterial color="#f0d4b7" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 1.9, 0]}>
+        <coneGeometry args={[0.62, 0.65, 6]} />
+        <meshStandardMaterial color="#a8d8db" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function WatermillFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.55, 0]}>
+        <boxGeometry args={[1.1, 1.1, 0.9]} />
+        <meshStandardMaterial color="#e6c7a5" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0.7, 0.6, 0]}>
+        <torusGeometry args={[0.45, 0.08, 6, 10]} />
+        <meshStandardMaterial color="#b88b62" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function TreeFallback() {
+  return (
+    <group>
+      <mesh position={[0, 0.45, 0]}>
+        <cylinderGeometry args={[0.14, 0.18, 0.9, 6]} />
+        <meshStandardMaterial color="#b8a08e" roughness={1} flatShading />
+      </mesh>
+      <mesh position={[0, 1.25, 0]}>
+        <coneGeometry args={[0.74, 1.2, 7]} />
+        <meshStandardMaterial color="#b7d7bf" roughness={1} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+Object.values(MODEL_PATHS).forEach((path) => useGLTF.preload(path));
