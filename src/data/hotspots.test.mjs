@@ -74,6 +74,6 @@ const movedWhiteboard = getHotspotsForScene("room", {
 }).find((hotspot) => hotspot.id === "room-whiteboard");
 
 assert.deepEqual(movedWhiteboard?.position, [-2.45, 0, -2.28], "the whiteboard hotspot follows the edited X/Z position");
-assert.equal(movedWhiteboard?.markerHeight, 2.8625, "the whiteboard marker follows edited height and size");
-assert.equal(movedWhiteboard?.radius, 1.5625, "the whiteboard interaction radius follows edited size");
+assert.equal(movedWhiteboard?.markerHeight, 3.045, "the whiteboard marker follows edited height and baked size");
+assert.equal(movedWhiteboard?.radius, 1.875, "the whiteboard interaction radius follows edited and baked size");
 assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "room-exit")?.position, roomExitPosition, "the exit hotspot uses the shared door position");
