@@ -1,0 +1,265 @@
+import { create } from "zustand";
+import { townEditableAssetIds, townLayoutItems, type TownEditableAssetId, type TownLayoutItem } from "../data/townLayout.ts";
+import { ROOM_EDITABLE_ASSET_IDS, roomLayoutItems, type RoomEditableAssetId } from "../data/roomLayout.ts";
+import type { Vec3 } from "../types";
+
+export const ADMIN_LAYOUT_STORAGE_KEY = "pastel-plaza-admin-layout:v1";
+export const ADMIN_LAYOUT_ASSET_IDS = [...townEditableAssetIds, ...ROOM_EDITABLE_ASSET_IDS] as const;
+
+export type AdminLayoutAssetId = TownEditableAssetId | RoomEditableAssetId;
+
+export type AdminLayoutTransform = {
+  position: Vec3;
+  rotationY: number;
+  scaleMultiplier: number;
+};
+
+export type AdminLayoutContent = {
+  passwordHash: string | null;
+  overrides: Partial<Record<AdminLayoutAssetId, AdminLayoutTransform>>;
+};
+
+type StorageLike = {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+};
+
+type AdminLayoutStore = {
+  content: AdminLayoutContent;
+  isUnlocked: boolean;
+  isDragEnabled: boolean;
+  selectedAssetId: AdminLayoutAssetId;
+  setPassword: (password: string) => boolean;
+  unlock: (password: string) => boolean;
+  lock: () => void;
+  setDragEnabled: (isEnabled: boolean) => void;
+  selectAsset: (assetId: AdminLayoutAssetId) => void;
+  updateTransform: (assetId: AdminLayoutAssetId, transform: AdminLayoutTransform) => void;
+  resetTransform: (assetId: AdminLayoutAssetId) => void;
+};
+
+export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
+  content: loadAdminLayoutContent(),
+  isUnlocked: false,
+  isDragEnabled: false,
+  selectedAssetId: "camp-nature-island",
+  setPassword: (password) => {
+    if (password.trim().length < 4) {
+      return false;
+    }
+
+    const content = saveAdminPassword(get().content, password);
+    saveAdminLayoutContent(undefined, content);
+    set({ content, isUnlocked: true });
+    return true;
+  },
+  unlock: (password) => {
+    const isUnlocked = verifyAdminPassword(get().content, password);
+    if (isUnlocked) {
+      set({ isUnlocked: true });
+    }
+    return isUnlocked;
+  },
+  lock: () => set({ isUnlocked: false, isDragEnabled: false }),
+  setDragEnabled: (isDragEnabled) => set({ isDragEnabled }),
+  selectAsset: (selectedAssetId) => set({ selectedAssetId }),
+  updateTransform: (assetId, transform) => {
+    const content = saveAdminLayoutTransform(get().content, assetId, transform);
+    saveAdminLayoutContent(undefined, content);
+    set({ content, selectedAssetId: assetId });
+  },
+  resetTransform: (assetId) => {
+    const content = resetAdminLayoutTransform(get().content, assetId);
+    saveAdminLayoutContent(undefined, content);
+    set({ content, selectedAssetId: assetId });
+  },
+}));
+
+export function createDefaultAdminLayoutContent(): AdminLayoutContent {
+  return { passwordHash: null, overrides: {} };
+}
+
+export function loadAdminLayoutContent(storage: StorageLike | undefined = getBrowserStorage()): AdminLayoutContent {
+  if (!storage) {
+    return createDefaultAdminLayoutContent();
+  }
+
+  try {
+    const raw = storage.getItem(ADMIN_LAYOUT_STORAGE_KEY);
+    return raw ? normalizeAdminLayoutContent(JSON.parse(raw)) : createDefaultAdminLayoutContent();
+  } catch {
+    return createDefaultAdminLayoutContent();
+  }
+}
+
+export function saveAdminLayoutContent(
+  storage: StorageLike | undefined = getBrowserStorage(),
+  content: AdminLayoutContent
+) {
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.setItem(ADMIN_LAYOUT_STORAGE_KEY, JSON.stringify(normalizeAdminLayoutContent(content)));
+  } catch {
+    // A local editor should remain usable if browser storage is unavailable.
+  }
+}
+
+export function createPasswordHash(password: string) {
+  let hash = 2166136261;
+  for (const character of password.trim()) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return (hash >>> 0).toString(16);
+}
+
+export function saveAdminPassword(content: AdminLayoutContent, password: string): AdminLayoutContent {
+  return {
+    ...content,
+    passwordHash: createPasswordHash(password),
+  };
+}
+
+export function verifyAdminPassword(content: AdminLayoutContent, password: string) {
+  return Boolean(content.passwordHash) && content.passwordHash === createPasswordHash(password);
+}
+
+export function saveAdminLayoutTransform(
+  content: AdminLayoutContent,
+  assetId: AdminLayoutAssetId,
+  transform: AdminLayoutTransform
+): AdminLayoutContent {
+  if (!isAdminLayoutAssetId(assetId) || !isAdminLayoutTransform(transform)) {
+    return content;
+  }
+
+  return {
+    ...content,
+    overrides: {
+      ...content.overrides,
+      [assetId]: cloneTransform(transform),
+    },
+  };
+}
+
+export function resetAdminLayoutTransform(content: AdminLayoutContent, assetId: AdminLayoutAssetId): AdminLayoutContent {
+  if (!isAdminLayoutAssetId(assetId) || !(assetId in content.overrides)) {
+    return content;
+  }
+
+  const { [assetId]: _removed, ...overrides } = content.overrides;
+  return { ...content, overrides };
+}
+
+export function applyAdminLayoutOverrides(
+  items: readonly TownLayoutItem[],
+  overrides: AdminLayoutContent["overrides"]
+): TownLayoutItem[] {
+  return items.map((item) => {
+    if (!isAdminLayoutAssetId(item.id)) {
+      return item;
+    }
+
+    const override = overrides[item.id];
+    if (!override) {
+      return item;
+    }
+
+    return {
+      ...item,
+      position: [...override.position],
+      rotation: [0, override.rotationY, 0],
+      scale: item.scale.map((value) => value * override.scaleMultiplier) as Vec3,
+    };
+  });
+}
+
+export function getAdminLayoutTransform(
+  assetId: AdminLayoutAssetId,
+  overrides: AdminLayoutContent["overrides"]
+): AdminLayoutTransform {
+  const override = overrides[assetId];
+  if (override) {
+    return cloneTransform(override);
+  }
+
+  const item = townLayoutItems.find((candidate) => candidate.id === assetId);
+  if (item) {
+    return {
+      position: [...item.position],
+      rotationY: item.rotation[1],
+      scaleMultiplier: 1,
+    };
+  }
+
+  const roomItem = roomLayoutItems.find((candidate) => candidate.id === assetId);
+  if (roomItem) {
+    return {
+      position: [...roomItem.position],
+      rotationY: roomItem.rotationY,
+      scaleMultiplier: 1,
+    };
+  }
+
+  throw new Error(`Missing editable admin asset: ${assetId}`);
+}
+
+function normalizeAdminLayoutContent(value: unknown): AdminLayoutContent {
+  if (!value || typeof value !== "object") {
+    return createDefaultAdminLayoutContent();
+  }
+
+  const candidate = value as Partial<AdminLayoutContent>;
+  const overrides = candidate.overrides && typeof candidate.overrides === "object" ? candidate.overrides : {};
+
+  return {
+    passwordHash: typeof candidate.passwordHash === "string" && candidate.passwordHash.length > 0 ? candidate.passwordHash : null,
+    overrides: ADMIN_LAYOUT_ASSET_IDS.reduce<AdminLayoutContent["overrides"]>((result, assetId) => {
+      const transform = (overrides as Partial<Record<AdminLayoutAssetId, unknown>>)[assetId];
+      if (isAdminLayoutTransform(transform)) {
+        result[assetId] = cloneTransform(transform);
+      }
+      return result;
+    }, {}),
+  };
+}
+
+function isAdminLayoutAssetId(value: string): value is AdminLayoutAssetId {
+  return (ADMIN_LAYOUT_ASSET_IDS as readonly string[]).includes(value);
+}
+
+function isAdminLayoutTransform(value: unknown): value is AdminLayoutTransform {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const candidate = value as Partial<AdminLayoutTransform>;
+  return (
+    isVec3(candidate.position) &&
+    typeof candidate.rotationY === "number" &&
+    Number.isFinite(candidate.rotationY) &&
+    typeof candidate.scaleMultiplier === "number" &&
+    Number.isFinite(candidate.scaleMultiplier) &&
+    candidate.scaleMultiplier > 0
+  );
+}
+
+function isVec3(value: unknown): value is Vec3 {
+  return Array.isArray(value) && value.length === 3 && value.every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate));
+}
+
+function cloneTransform(transform: AdminLayoutTransform): AdminLayoutTransform {
+  return {
+    position: [...transform.position],
+    rotationY: transform.rotationY,
+    scaleMultiplier: transform.scaleMultiplier,
+  };
+}
+
+function getBrowserStorage(): StorageLike | undefined {
+  return typeof window === "undefined" ? undefined : window.localStorage;
+}

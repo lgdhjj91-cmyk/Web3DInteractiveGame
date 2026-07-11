@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { townEditableAssetIds, townLayoutItems } from "../data/townLayout.ts";
+import {
+  ADMIN_LAYOUT_ASSET_IDS,
+  applyAdminLayoutOverrides,
+  createDefaultAdminLayoutContent,
+  createPasswordHash,
+  resetAdminLayoutTransform,
+  saveAdminLayoutTransform,
+  saveAdminPassword,
+  verifyAdminPassword,
+} from "./adminLayoutStore.ts";
+
+const defaults = createDefaultAdminLayoutContent();
+
+assert.ok(townEditableAssetIds.every((assetId) => ADMIN_LAYOUT_ASSET_IDS.includes(assetId)), "every static town asset is eligible for admin editing");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("market-stall-red"), "market props can be edited without paying coins");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-whiteboard"), "the room whiteboard is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-wall-frame-left"), "the left wall frame is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-wall-frame-right"), "the right wall frame is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-photo-frame"), "the photo frame is admin editable");
+assert.equal(ADMIN_LAYOUT_ASSET_IDS.includes("camp-cow"), false, "roaming animals retain their gameplay behavior");
+assert.equal(defaults.passwordHash, null, "a new browser starts with no admin password");
+assert.deepEqual(defaults.overrides, {}, "a new browser keeps the authored town layout");
+
+const protectedContent = saveAdminPassword(defaults, "  pastel-town  ");
+assert.notEqual(protectedContent.passwordHash, "pastel-town", "the local lock does not keep the raw password");
+assert.equal(verifyAdminPassword(protectedContent, "pastel-town"), true, "the chosen password unlocks the editor");
+assert.equal(verifyAdminPassword(protectedContent, "wrong-password"), false, "a different password remains locked out");
+assert.equal(createPasswordHash("pastel-town"), protectedContent.passwordHash, "password hashing is stable");
+
+const movedNature = saveAdminLayoutTransform(protectedContent, "camp-nature-island", {
+  position: [-41.5, -4.2, 48],
+  rotationY: 2.6,
+  scaleMultiplier: 1.15,
+});
+const resolvedItems = applyAdminLayoutOverrides(townLayoutItems, movedNature.overrides);
+const nature = resolvedItems.find((item) => item.id === "camp-nature-island");
+
+assert.deepEqual(nature?.position, [-41.5, -4.2, 48], "the nature position can be edited locally");
+assert.deepEqual(nature?.rotation, [0, 2.6, 0], "the nature turn can be edited locally");
+assert.ok(nature?.scale.every((value) => Math.abs(value - 12.88) < 0.0001), "size scales from the authored asset scale");
+
+const resetNature = resetAdminLayoutTransform(movedNature, "camp-nature-island");
+assert.deepEqual(resetNature.overrides, {}, "reset removes only the selected asset override");
+assert.deepEqual(
+  applyAdminLayoutOverrides(townLayoutItems, resetNature.overrides).find((item) => item.id === "camp-nature-island")?.position,
+  townLayoutItems.find((item) => item.id === "camp-nature-island")?.position,
+  "reset returns the asset to its authored transform"
+);
+
+const defaultCamp = townLayoutItems.find((item) => item.id === "camp-collection");
+const defaultNature = townLayoutItems.find((item) => item.id === "camp-nature-island");
+const defaultBarn = townLayoutItems.find((item) => item.id === "camp-barn");
+
+assert.deepEqual(defaultCamp?.position, [-38.5, -0.83, 7.15], "camp reset defaults match the approved admin values");
+assert.deepEqual(defaultNature?.position, [-39.7, -7.815, 49], "nature reset defaults match the approved admin values");
+assert.deepEqual(defaultBarn?.position, [-35.9, 0.1, 35.5], "barn reset defaults match the approved admin values");
+assert.equal(Number(((defaultCamp?.rotation[1] ?? 0) * 180 / Math.PI).toFixed(3)), -244.992, "camp rotation matches the approved value");
+assert.equal(Number(((defaultNature?.rotation[1] ?? 0) * 180 / Math.PI).toFixed(3)), 191.941, "nature rotation matches the approved value");
+assert.equal(Number(((defaultBarn?.rotation[1] ?? 0) * 180 / Math.PI).toFixed(3)), 478.949, "barn rotation matches the approved value");
+
+const whiteboardTransform = {
+  position: [-2.5, 1.9, -2.3],
+  rotationY: 0.1,
+  scaleMultiplier: 1.2,
+};
+const movedWhiteboard = saveAdminLayoutTransform(protectedContent, "room-whiteboard", whiteboardTransform);
+whiteboardTransform.position[0] = 99;
+assert.deepEqual(movedWhiteboard.overrides["room-whiteboard"]?.position, [-2.5, 1.9, -2.3], "saved room transforms are cloned");
+assert.deepEqual(resetAdminLayoutTransform(movedWhiteboard, "room-whiteboard").overrides, {}, "room overrides reset independently");
+
+const invalidWhiteboard = saveAdminLayoutTransform(protectedContent, "room-whiteboard", {
+  position: [-2.5, 1.9, -2.3],
+  rotationY: 0,
+  scaleMultiplier: 0,
+});
+assert.equal(invalidWhiteboard, protectedContent, "zero-size room transforms are rejected");
