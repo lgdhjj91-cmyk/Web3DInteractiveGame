@@ -5,6 +5,7 @@ import { useEditorStore, type EditorMode } from "./editorStore";
 export function BuildModeToolbar() {
   const mode = useEditorStore((state) => state.mode);
   const setMode = useEditorStore((state) => state.setMode);
+  const resetLayout = useEditorStore((state) => state.resetLayout);
   const hasSelection = useEditorStore((state) => state.selectedObjectId !== null);
 
   useEffect(() => {
@@ -61,10 +62,13 @@ export function BuildModeToolbar() {
         <div className="build-toolbar" aria-label="Editor toolbar">
           <div className="drag-help" aria-hidden="true">
             <strong>Drag</strong>
-            <span>Move selected object with mouse</span>
+            <span>Drag a town asset or placed item</span>
           </div>
           <SelectedObjectControls />
           {!hasSelection ? <span className="build-toolbar__hint">Click an object</span> : null}
+          <button className="build-toolbar__reset" type="button" onClick={resetLayout}>
+            Reset Layout
+          </button>
         </div>
       ) : null}
     </div>
