@@ -18,6 +18,17 @@ const WIN_LINES = [
   [2, 4, 6],
 ] as const;
 
+export function chooseBotMove(board: TicTacToeBoard): number | null {
+  for (const mark of ["O", "X"] as const) {
+    for (let index = 0; index < board.length; index += 1) {
+      if (board[index] === null && getTicTacToeStatus(playTicTacToeMove(board, index, mark)).type === "won") return index;
+    }
+  }
+  if (board[4] === null) return 4;
+  for (const index of [0, 2, 6, 8, 1, 3, 5, 7]) if (board[index] === null) return index;
+  return null;
+}
+
 export function createTicTacToeBoard(): TicTacToeBoard {
   return Array<TicTacToeCell>(9).fill(null);
 }
