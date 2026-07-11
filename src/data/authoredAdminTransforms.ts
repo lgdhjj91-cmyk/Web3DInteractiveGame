@@ -6,7 +6,7 @@ export type AuthoredAdminTransform = {
   scaleMultiplier: number;
 };
 
-export const AUTHORED_ADMIN_TRANSFORMS = {
+export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTransform>> = {
   "entrance-arch-left": { position: [-5.533, 0, 4.682], rotationY: 0.15, scaleMultiplier: 3 },
   "entrance-arch-right": { position: [1.585, 0, 5.439], rotationY: -0.15, scaleMultiplier: 3 },
   "entrance-bench-left": { position: [-5.952, 0, 3.221], rotationY: 1.7462717297904065, scaleMultiplier: 1 },
@@ -56,4 +56,4 @@ export const AUTHORED_ADMIN_TRANSFORMS = {
   "room-wall-frame-left": { position: [-2.95, 2.98, -2.3], rotationY: 0, scaleMultiplier: 1.7 },
   "room-wall-frame-right": { position: [-1.88, 2.98, -2.3], rotationY: 0, scaleMultiplier: 1.7 },
   "room-photo-frame": { position: [2.75, 2.55, -2.38], rotationY: 0, scaleMultiplier: 1 },
-} as const satisfies Readonly<Record<string, AuthoredAdminTransform>>;
+};

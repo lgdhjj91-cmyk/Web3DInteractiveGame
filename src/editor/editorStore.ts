@@ -1,20 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { assetsById, type AssetId } from "../data/assets";
+import type { DefaultBuildObject } from "../data/defaultBuildLayout";
+import { recordQuestEvent, useQuestStore } from "../game/questStore";
 import type { Vec3 } from "../types";
+import { createDefaultEditorObjects, resetEditorObjects } from "./editorLayoutDefaults";
 
 export type EditorMode = "walk" | "build";
 export type TransformMode = "translate" | "rotate" | "scale";
 
-export type SceneObject = {
-  id: string;
-  assetId: AssetId;
-  position: Vec3;
-  rotation: Vec3;
-  scale: Vec3;
-  label: string;
-  metadata: Record<string, unknown>;
-};
+export type SceneObject = DefaultBuildObject;
 
 type EditorState = {
   mode: EditorMode;
@@ -23,15 +18,15 @@ type EditorState = {
   selectedObjectId: string | null;
   setMode: (mode: EditorMode) => void;
   setTransformMode: (mode: TransformMode) => void;
-  addObject: (assetId: AssetId, nearPosition?: Vec3) => void;
+  addObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
   selectObject: (id: string | null) => void;
   updateObjectTransform: (id: string, transform: Partial<Pick<SceneObject, "position" | "rotation" | "scale">>) => void;
   deleteObject: (id: string) => void;
   deleteSelectedObject: () => void;
-  duplicateSelectedObject: () => void;
+  duplicateSelectedObject: () => boolean;
   rotateSelectedObject: (direction: -1 | 1) => void;
   scaleSelectedObject: (direction: -1 | 1) => void;
-  clearLayout: () => void;
+  resetLayout: () => void;
 };
 
 const STORAGE_KEY = "pastel-plaza-build-layout";
@@ -68,7 +63,7 @@ export const useEditorStore = create<EditorState>()(
     (set, get) => ({
       mode: "walk",
       transformMode: "translate",
-      objects: [],
+      objects: createDefaultEditorObjects(),
       selectedObjectId: null,
       setMode: (mode) =>
         set({
@@ -79,7 +74,11 @@ export const useEditorStore = create<EditorState>()(
       addObject: (assetId, nearPosition) => {
         const asset = assetsById[assetId];
         if (!asset) {
-          return;
+          return false;
+        }
+
+        if (!useQuestStore.getState().spendCoinsForBuild(asset.buildCost ?? 1)) {
+          return false;
         }
 
         const objects = get().objects;
@@ -98,6 +97,8 @@ export const useEditorStore = create<EditorState>()(
           selectedObjectId: object.id,
           mode: "build",
         });
+        recordQuestEvent("PLACE_ITEM", 1, { id: assetId, objectId: object.id });
+        return true;
       },
       selectObject: (selectedObjectId) => set({ selectedObjectId }),
       updateObjectTransform: (id, transform) =>
@@ -118,7 +119,12 @@ export const useEditorStore = create<EditorState>()(
       duplicateSelectedObject: () => {
         const selected = get().objects.find((object) => object.id === get().selectedObjectId);
         if (!selected) {
-          return;
+          return false;
+        }
+
+        const asset = assetsById[selected.assetId];
+        if (!useQuestStore.getState().spendCoinsForBuild(asset?.buildCost ?? 1)) {
+          return false;
         }
 
         const clone: SceneObject = {
@@ -133,6 +139,8 @@ export const useEditorStore = create<EditorState>()(
           objects: [...state.objects, clone],
           selectedObjectId: clone.id,
         }));
+        recordQuestEvent("PLACE_ITEM", 1, { id: selected.assetId, objectId: clone.id });
+        return true;
       },
       rotateSelectedObject: (direction) => {
         const selectedObjectId = get().selectedObjectId;
@@ -158,7 +166,7 @@ export const useEditorStore = create<EditorState>()(
           ),
         }));
       },
-      clearLayout: () => set({ objects: [], selectedObjectId: null }),
+      resetLayout: () => set(resetEditorObjects()),
     }),
     {
       name: STORAGE_KEY,
