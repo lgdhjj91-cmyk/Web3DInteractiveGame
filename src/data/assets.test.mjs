@@ -11,4 +11,5 @@ assert.equal(assetsById["wooden-deer"].buildCost, 2, "wooden deer statue costs t
 for (const assetId of ["waterfall", "pond", "canal", "animated-smoke", "river-flow", "lightbulb"]) {
   assert.ok(buildAssetIds.includes(assetId), `${assetId} is available in Build mode`);
   assert.ok(assetsById[assetId], `${assetId} has a registered definition`);
+  assert.equal(assetsById[assetId].buildCost, 0, `${assetId} can be placed repeatedly without coins`);
 }
