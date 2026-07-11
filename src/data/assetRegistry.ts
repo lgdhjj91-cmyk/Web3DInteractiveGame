@@ -1,0 +1,191 @@
+import type { Vec3 } from "../types";
+
+export type TownAssetId =
+  | "tent"
+  | "fountain"
+  | "collab-shop"
+  | "tree"
+  | "info-board"
+  | "camping"
+  | "campfire"
+  | "house"
+  | "nature"
+  | "town-center"
+  | "wooden-deer"
+  | "market-stalls"
+  | "windmill"
+  | "watermill"
+  | "farm-building"
+  | "stall-basic"
+  | "stall-red"
+  | "stall-green"
+  | "stall-bench"
+  | "cow"
+  | "sheep"
+  | "pig"
+  | "llama"
+  | "gallery"
+  | "signboard"
+  | "display-frame"
+  | "craft-table"
+  | "shop-booth"
+  | "bench"
+  | "bench-short"
+  | "cart"
+  | "fence"
+  | "fence-gate"
+  | "fence-curved"
+  | "lantern"
+  | "rock-small"
+  | "rock-wide"
+  | "hedge"
+  | "road"
+  | "road-bend"
+  | "floor-stone"
+  | "path-stone"
+  | "grass-tuft"
+  | "contact-sign"
+  | "hidden-star"
+  | "coin"
+  | "waterfall"
+  | "pond"
+  | "canal"
+  | "animated-smoke"
+  | "river-flow"
+  | "lightbulb";
+
+export type TownAssetKind = "glb" | "fbx" | "primitive" | "custom";
+
+export type TownAssetDefinition = {
+  id: TownAssetId;
+  name: string;
+  kind: TownAssetKind;
+  modelUrl?: string;
+  defaultScale: Vec3;
+  tint: string;
+  tintStrength: number;
+  metadata?: Record<string, unknown>;
+  buildCost?: number;
+};
+
+export const buildAssetIds = [
+  "tree",
+  "campfire",
+  "gallery",
+  "signboard",
+  "display-frame",
+  "craft-table",
+  "shop-booth",
+  "path-stone",
+  "road",
+  "road-bend",
+  "floor-stone",
+  "wooden-deer",
+  "waterfall",
+  "pond",
+  "canal",
+  "animated-smoke",
+  "river-flow",
+  "lightbulb",
+] as const satisfies readonly TownAssetId[];
+
+export const townAssetRegistry = {
+  tent: model("tent", "Welcome Tent", "/models/tent.glb", [1.55, 1.55, 1.55], "#fff1df", 0.08),
+  fountain: model("fountain", "Fountain", "/models/fountain.glb", [1.25, 1.25, 1.25], "#eff4f3", 0.2),
+  "collab-shop": model("collab-shop", "Collab Shop", "/models/collab-shop.glb", [1.65, 1.65, 1.65], "#f5e8dc", 0.18),
+  tree: model("tree", "Tree", "/models/tree-pine.glb", [1.05, 1.05, 1.05], "#e6f1df", 0.2),
+  "info-board": model("info-board", "Info Board", "/models/park-info-board.glb", [1.08, 1.08, 1.08], "#fff2df", 0.08),
+  camping: model("camping", "Camp", "/models/camping-collection.glb", [3.05, 3.05, 3.05], "#fff2dc", 0.04),
+  campfire: model("campfire", "Campfire", "/models/campfire.glb", [0.78, 0.78, 0.78], "#ffe4c8", 0.02),
+  house: model("house", "House", "/models/house.glb", [4.15, 4.15, 4.15], "#fff2df", 0.04, { role: "home" }),
+  nature: model("nature", "Nature Island", "/models/nature.glb", [5.35, 5.35, 5.35], "#edffd9", 0.06),
+  "town-center": model("town-center", "Town Center", "/models/town-center.glb", [1.72, 1.72, 1.72], "#fff5df", 0.04),
+  "wooden-deer": model("wooden-deer", "Wooden Deer", "/models/town-center.glb", [1.72, 1.72, 1.72], "#fff5df", 0.04, {
+    buildCost: 2,
+  }),
+  "market-stalls": model("market-stalls", "Market Stalls", "/models/market-stalls.glb", [1.05, 1.05, 1.05], "#fff2df", 0.05),
+  windmill: model("windmill", "Windmill", "/models/windmill.glb", [1.25, 1.25, 1.25], "#fff0df", 0.05),
+  watermill: model("watermill", "Watermill", "/models/watermill.glb", [2.2, 2.2, 2.2], "#fff0df", 0.05),
+  "farm-building": fbx("farm-building", "Barn", "/models/small-barn.fbx", [0.0065, 0.0065, 0.0065], "#fff1df", 0.08),
+  "stall-basic": model("stall-basic", "Basic Stall", "/models/stall-basic.glb", [1.2, 1.2, 1.2], "#fff2df", 0.05),
+  "stall-red": model("stall-red", "Red Stall", "/models/stall-red.glb", [1.22, 1.22, 1.22], "#fff2df", 0.05),
+  "stall-green": model("stall-green", "Green Stall", "/models/stall-green.glb", [1.18, 1.18, 1.18], "#fff2df", 0.05),
+  "stall-bench": model("stall-bench", "Craft Table", "/models/stall-bench.glb", [1.05, 1.05, 1.05], "#fff0df", 0.06),
+  cow: fbx("cow", "Cow", "/models/cow.fbx", [1.18, 1.18, 1.18], "#fff5df", 0.04),
+  sheep: fbx("sheep", "Sheep", "/models/sheep.fbx", [1.02, 1.02, 1.02], "#fff5df", 0.04),
+  pig: fbx("pig", "Pig", "/models/pig.fbx", [0.92, 0.92, 0.92], "#fff5df", 0.04),
+  llama: fbx("llama", "Llama", "/models/llama.fbx", [1.08, 1.08, 1.08], "#fff5df", 0.04),
+  gallery: model("gallery", "Gallery", "/models/gallery-frame.glb", [1.2, 1.2, 1.2], "#fff5df", 0.08, { role: "gallery" }),
+  signboard: model("signboard", "Signboard", "/models/park-info-board.glb", [1.08, 1.08, 1.08], "#fff2df", 0.08),
+  "display-frame": model("display-frame", "Display Frame", "/models/gallery-frame.glb", [0.92, 0.92, 0.92], "#f4f3ee", 0.12, {
+    role: "display",
+  }),
+  "craft-table": model("craft-table", "Craft Table", "/models/stall-bench.glb", [1.05, 1.05, 1.05], "#fff0df", 0.06),
+  "shop-booth": model("shop-booth", "Shop Booth", "/models/stall-red.glb", [1.15, 1.15, 1.15], "#fff2df", 0.05),
+  bench: model("bench", "Bench", "/models/town-props/bench.glb", [0.9, 0.9, 0.9], "#fff0df", 0.04),
+  "bench-short": model("bench-short", "Short Bench", "/models/town-props/bench-short.glb", [0.9, 0.9, 0.9], "#fff0df", 0.04),
+  cart: model("cart", "Market Cart", "/models/town-props/cart.glb", [0.78, 0.78, 0.78], "#fff1df", 0.04),
+  fence: model("fence", "Fence", "/models/town-props/fence.glb", [1, 1, 1], "#fff0df", 0.05),
+  "fence-gate": model("fence-gate", "Fence Gate", "/models/town-props/fence-gate.glb", [1, 1, 1], "#fff0df", 0.05),
+  "fence-curved": model("fence-curved", "Curved Fence", "/models/town-props/fence-curved.glb", [1, 1, 1], "#fff0df", 0.05),
+  lantern: model("lantern", "Lantern", "/models/town-props/lantern.glb", [0.92, 0.92, 0.92], "#fff3d6", 0.04),
+  "rock-small": model("rock-small", "Small Rock", "/models/town-props/rock-small.glb", [0.9, 0.9, 0.9], "#eef0e9", 0.06),
+  "rock-wide": model("rock-wide", "Wide Rock", "/models/town-props/rock-wide.glb", [0.9, 0.9, 0.9], "#eef0e9", 0.06),
+  hedge: model("hedge", "Hedge", "/models/town-props/hedge.glb", [1, 1, 1], "#e8f4dc", 0.1),
+  road: model("road", "Grey Road Tile", "/models/town-props/road.glb", [1, 1, 1], "#f5efe2", 0.04, { buildCost: 0 }),
+  "road-bend": model("road-bend", "Curved Grey Tile", "/models/town-props/road-bend.glb", [1, 1, 1], "#f5efe2", 0.04, {
+    buildCost: 0,
+  }),
+  "floor-stone": model("floor-stone", "Brown Plaza Tile", "/models/town-props/floor-stone.glb", [1, 1, 1], "#f5efe2", 0.04, {
+    buildCost: 0,
+  }),
+  "path-stone": primitive("path-stone", "Cream Path Tile", [0.9, 0.08, 0.56], "#f5efe2", 0, { buildCost: 0 }),
+  "grass-tuft": primitive("grass-tuft", "Grass Tuft", [0.5, 0.5, 0.5], "#9cbb8e", 0),
+  "contact-sign": primitive("contact-sign", "Contact Sign", [1.2, 1.2, 1.2], "#f1d5b7", 0),
+  "hidden-star": primitive("hidden-star", "Hidden Star", [0.32, 0.32, 0.32], "#ffe58f", 0),
+  coin: model("coin", "Daily Coin", "/models/coin.glb", [0.55, 0.55, 0.55], "#ffe58f", 0.02),
+  waterfall: model("waterfall", "Waterfall", "/models/waterfall.glb", [1, 1, 1], "#dff8ff", 0.04),
+  pond: model("pond", "Pond", "/models/pond.glb", [1, 1, 1], "#dff8ff", 0.04),
+  canal: model("canal", "Canal", "/models/canal.glb", [1, 1, 1], "#dff8ff", 0.04),
+  "animated-smoke": primitive("animated-smoke", "Animated Smoke", [1, 1, 1], "#eef1ef", 0, { buildCost: 0 }),
+  "river-flow": primitive("river-flow", "River Flow", [1.8, 1, 0.7], "#8edfed", 0, { buildCost: 0 }),
+  lightbulb: primitive("lightbulb", "Lightbulb", [1, 1, 1], "#ffe58f", 0, { buildCost: 0 }),
+} as const satisfies Record<TownAssetId, TownAssetDefinition>;
+
+function model(
+  id: TownAssetId,
+  name: string,
+  modelUrl: string,
+  defaultScale: Vec3,
+  tint: string,
+  tintStrength: number,
+  metadata?: Record<string, unknown>
+): TownAssetDefinition {
+  return { id, name, kind: "glb", modelUrl, defaultScale, tint, tintStrength, metadata, buildCost: getBuildCost(metadata) };
+}
+
+function fbx(
+  id: TownAssetId,
+  name: string,
+  modelUrl: string,
+  defaultScale: Vec3,
+  tint: string,
+  tintStrength: number
+): TownAssetDefinition {
+  return { id, name, kind: "fbx", modelUrl, defaultScale, tint, tintStrength };
+}
+
+function primitive(
+  id: TownAssetId,
+  name: string,
+  defaultScale: Vec3,
+  tint: string,
+  tintStrength: number,
+  metadata?: Record<string, unknown>
+): TownAssetDefinition {
+  return { id, name, kind: "primitive", defaultScale, tint, tintStrength, metadata, buildCost: getBuildCost(metadata) };
+}
+
+function getBuildCost(metadata?: Record<string, unknown>) {
+  return typeof metadata?.buildCost === "number" ? metadata.buildCost : 1;
+}

@@ -1,6 +1,12 @@
 import { useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Group } from "three";
+import { townAssetRegistry, type TownAssetId } from "../../../data/assetRegistry";
+import type { Vec3 } from "../../../types";
 import { LowPolyFbxModel } from "./LowPolyFbxModel";
 import { LowPolyModel } from "./LowPolyModel";
+import { AnimatedSmoke, LightbulbAsset, RiverFlow } from "./AnimatedWorldAssets";
 
 const MODEL_PATHS = {
   tent: "/models/tent.glb",
@@ -31,28 +37,81 @@ const FBX_MODEL_PATHS = {
   llama: "/models/llama.fbx",
 } as const;
 
-export function TentModel() {
+type ModelTransformProps = {
+  position?: readonly [number, number, number];
+  rotationY?: number;
+  scale?: number | Vec3;
+};
+
+type TownAssetModelProps = ModelTransformProps & {
+  assetId: TownAssetId;
+};
+
+export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, scale }: TownAssetModelProps) {
+  const asset = townAssetRegistry[assetId];
+  const resolvedScale = scale ?? asset.defaultScale;
+
+  if (assetId === "tent") return <TentModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "fountain") return <FountainModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "collab-shop") return <CollabShopModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "info-board" || assetId === "signboard") {
+    return <InfoBoardModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  }
+  if (assetId === "camping") return <CampingCollectionModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "campfire") return <CampfireModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "house") return <HouseModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "nature") return <NatureIslandModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "town-center") return <TownCenterModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "market-stalls") return <MarketStallsModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "windmill") return <WindmillModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "watermill") return <WatermillModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "animated-smoke") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><AnimatedSmoke /></group>;
+  if (assetId === "river-flow") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><RiverFlow /></group>;
+  if (assetId === "lightbulb") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><LightbulbAsset /></group>;
+  if (assetId === "farm-building") return <FarmBuildingModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "tree") return <PineTreeModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "cow" || assetId === "sheep" || assetId === "pig" || assetId === "llama") {
+    return <AnimalModel kind={assetId} position={position} rotationY={rotationY} scale={asUniformScale(resolvedScale)} />;
+  }
+  if (asset.kind === "primitive") {
+    return <PrimitiveTownAsset assetId={assetId} position={position} rotationY={rotationY} scale={resolvedScale} />;
+  }
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}>
+      <LowPolyModel
+        url={asset.modelUrl ?? ""}
+        fallback={<AssetFallback assetId={assetId} />}
+        pastelTint={asset.tint}
+        tintStrength={asset.tintStrength}
+        alignBottomToGround
+      />
+    </group>
+  );
+}
+
+export function TentModel({ position = [0, 0, -4.1], rotationY = Math.PI, scale = 1.55 }: ModelTransformProps) {
   return (
     // Adjust tent scale/rotation here after swapping in a different circus GLB.
-    <group position={[0, 0, -4.1]} rotation={[0, Math.PI, 0]} scale={1.55}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.tent} fallback={<TentFallback />} pastelTint="#fff1df" tintStrength={0.08} />
     </group>
   );
 }
 
-export function FountainModel() {
+export function FountainModel({ position = [-6.6, 0, 2.45], rotationY = -0.2, scale = 1.25 }: ModelTransformProps) {
   return (
     // Adjust fountain scale/rotation here.
-    <group position={[-6.6, 0, 2.45]} rotation={[0, -0.2, 0]} scale={1.25}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.fountain} fallback={<FountainFallback />} pastelTint="#eff4f3" tintStrength={0.2} />
     </group>
   );
 }
 
-export function CollabShopModel() {
+export function CollabShopModel({ position = [7, 0, 1.7], rotationY = 2.75, scale = 1.65 }: ModelTransformProps) {
   return (
     // Adjust collab shop scale/rotation here.
-    <group position={[7, 0, 1.7]} rotation={[0, 2.75, 0]} scale={1.65}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.collabShop} fallback={<ShopFallback />} pastelTint="#f5e8dc" tintStrength={0.18} />
     </group>
   );
@@ -65,7 +124,7 @@ export function InfoBoardModel({
 }: {
   position?: readonly [number, number, number];
   rotationY?: number;
-  scale?: number;
+  scale?: number | Vec3;
 }) {
   return (
     // Adjust info-board scale/rotation here. This replaces the weird gallery frame placeholder.
@@ -75,9 +134,9 @@ export function InfoBoardModel({
   );
 }
 
-export function CampingCollectionModel() {
+export function CampingCollectionModel({ position = [-19.4, -0.9, 20.9], rotationY = 1.92, scale = 3.05 }: ModelTransformProps) {
   return (
-    <group position={[-19.4, -0.9, 20.9]} rotation={[0, 1.92, 0]} scale={3.05}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel
         url={MODEL_PATHS.camping}
         fallback={<CampingFallback />}
@@ -89,18 +148,18 @@ export function CampingCollectionModel() {
   );
 }
 
-export function CampfireModel() {
+export function CampfireModel({ position = [-7.45, 0, 6.05], rotationY = -0.35, scale = 0.84 }: ModelTransformProps) {
   return (
     // Adjust campfire scale/rotation here.
-    <group position={[-7.45, 0, 6.05]} rotation={[0, -0.35, 0]} scale={0.84}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.campfire} fallback={<CampfireFallback />} pastelTint="#ffe4c8" tintStrength={0.02} />
     </group>
   );
 }
 
-export function HouseModel() {
+export function HouseModel({ position = [-3.9, 0, -9.8], rotationY = 0.58, scale = 4.15 }: ModelTransformProps) {
   return (
-    <group position={[-3.9, 0, -9.8]} rotation={[0, 0.58, 0]} scale={1.65}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.house} fallback={<HouseFallback />} pastelTint="#fff2df" tintStrength={0.04} alignBottomToGround />
     </group>
   );
@@ -120,9 +179,9 @@ export function RoomInteriorModel() {
   );
 }
 
-export function NatureIslandModel() {
+export function NatureIslandModel({ position = [21.6, -3.75, 20.1], rotationY = 3.35, scale = 5.35 }: ModelTransformProps) {
   return (
-    <group position={[21.6, -3.75, 20.1]} rotation={[0, 3.35, 0]} scale={5.35}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel
         url={MODEL_PATHS.nature}
         fallback={<NatureFallback />}
@@ -134,9 +193,9 @@ export function NatureIslandModel() {
   );
 }
 
-export function TownCenterModel() {
+export function TownCenterModel({ position = [0.15, 0, -0.2], rotationY = 0.72, scale = 1.72 }: ModelTransformProps) {
   return (
-    <group position={[0.15, 0, -0.2]} rotation={[0, 0.72, 0]} scale={1.72}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel
         url={MODEL_PATHS.townCenter}
         fallback={<TownCenterFallback />}
@@ -148,9 +207,9 @@ export function TownCenterModel() {
   );
 }
 
-export function FarmBuildingModel() {
+export function FarmBuildingModel({ position = [13.2, 0, 11.35], rotationY = -2.38, scale = 0.0065 }: ModelTransformProps) {
   return (
-    <group position={[13.2, 0, 11.35]} rotation={[0, -2.38, 0]} scale={0.0065}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyFbxModel
         url={FBX_MODEL_PATHS.smallBarn}
         fallback={<BarnFallback />}
@@ -163,9 +222,9 @@ export function FarmBuildingModel() {
   );
 }
 
-export function MarketStallsModel() {
+export function MarketStallsModel({ position = [7.2, 0, -7.05], rotationY = 2.65, scale = 1.05 }: ModelTransformProps) {
   return (
-    <group position={[7.2, 0, -7.05]} rotation={[0, 2.65, 0]} scale={1.05}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel
         url={MODEL_PATHS.marketStalls}
         fallback={<ShopFallback />}
@@ -207,10 +266,12 @@ export function AnimalModel({
   );
 }
 
-export function WindmillModel() {
+export function WindmillModel({ position = [11.2, 0, -10.8], rotationY = 1.2, scale = 1.25 }: ModelTransformProps) {
+  const bladeRef = useRef<Group>(null);
+  useFrame((_, delta) => { if (bladeRef.current) bladeRef.current.rotation.z += delta * 0.55; });
   return (
     // The source GLB is mostly a blade assembly, so add a simple body and push it into the background.
-    <group position={[11.2, 0, -10.8]} rotation={[0, 1.2, 0]} scale={1.25}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <mesh position={[0, 1.12, 0]}>
         <cylinderGeometry args={[0.34, 0.58, 2.24, 6]} />
         <meshStandardMaterial color="#f0d4b7" roughness={1} flatShading />
@@ -219,17 +280,19 @@ export function WindmillModel() {
         <coneGeometry args={[0.76, 0.72, 6]} />
         <meshStandardMaterial color="#a8d8db" roughness={1} flatShading />
       </mesh>
-      <group position={[0, 2.82, 0.08]} scale={0.78}>
+      <group ref={bladeRef} position={[0, 2.82, 0.08]} scale={0.78}>
         <LowPolyModel url={MODEL_PATHS.windmill} fallback={<WindmillFallback />} pastelTint="#fff0df" tintStrength={0.05} />
       </group>
     </group>
   );
 }
 
-export function WatermillModel() {
+export function WatermillModel({ position = [-8.8, 0, -7.7], rotationY = -0.88, scale = 2.2 }: ModelTransformProps) {
+  const wheelRef = useRef<Group>(null);
+  useFrame((_, delta) => { if (wheelRef.current) wheelRef.current.rotation.z += delta * 0.42; });
   return (
     // Kenney watermill origin is centered, so align the base before scaling.
-    <group position={[-8.8, 0, -7.7]} rotation={[0, -0.88, 0]} scale={2.2}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel
         url={MODEL_PATHS.watermill}
         fallback={<WatermillFallback />}
@@ -237,6 +300,10 @@ export function WatermillModel() {
         tintStrength={0.05}
         alignBottomToGround
       />
+      <group ref={wheelRef} position={[0.62, 0.9, 0.48]}>
+        <mesh><torusGeometry args={[0.62, 0.09, 8, 16]} /><meshStandardMaterial color="#a97045" roughness={0.9} /></mesh>
+        {[0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].map((angle) => <mesh key={angle} rotation={[0, 0, angle]}><boxGeometry args={[1.15, 0.08, 0.08]} /><meshStandardMaterial color="#bb8154" /></mesh>)}
+      </group>
     </group>
   );
 }
@@ -269,12 +336,105 @@ export function StallModel({
   );
 }
 
-export function PineTreeModel({ scale = 1 }: { scale?: number }) {
+export function PineTreeModel({
+  position = [0, 0, 0],
+  rotationY = 0,
+  scale = 1,
+}: {
+  position?: readonly [number, number, number];
+  rotationY?: number;
+  scale?: number | Vec3;
+}) {
   return (
     // Adjust tree scale/rotation from the parent placement.
-    <group scale={scale}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.treePine} fallback={<TreeFallback />} pastelTint="#e6f1df" tintStrength={0.2} />
     </group>
+  );
+}
+
+function PrimitiveTownAsset({ assetId, position = [0, 0, 0], rotationY = 0, scale = 1 }: TownAssetModelProps) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <PrimitiveFallback assetId={assetId} />
+    </group>
+  );
+}
+
+function asUniformScale(scale: number | Vec3) {
+  return typeof scale === "number" ? scale : scale[0];
+}
+
+function AssetFallback({ assetId }: { assetId: TownAssetId }) {
+  if (assetId === "fountain") return <FountainFallback />;
+  if (assetId === "tent") return <TentFallback />;
+  if (assetId === "camping") return <CampingFallback />;
+  if (assetId === "campfire") return <CampfireFallback />;
+  if (assetId === "house") return <HouseFallback />;
+  if (assetId === "town-center") return <TownCenterFallback />;
+  if (assetId === "windmill") return <WindmillFallback />;
+  if (assetId === "watermill") return <WatermillFallback />;
+  if (assetId === "tree") return <TreeFallback />;
+  if (assetId === "info-board" || assetId === "signboard") return <InfoBoardFallback />;
+
+  return <ShopFallback />;
+}
+
+function PrimitiveFallback({ assetId }: { assetId: TownAssetId }) {
+  if (assetId === "grass-tuft") {
+    return (
+      <group>
+        <mesh position={[-0.2, 0.22, 0]} rotation={[0.25, 0, -0.18]}>
+          <coneGeometry args={[0.08, 0.5, 5]} />
+          <meshStandardMaterial color="#9cbb8e" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.06, 0.28, 0.02]} rotation={[-0.18, 0, 0.08]}>
+          <coneGeometry args={[0.09, 0.62, 5]} />
+          <meshStandardMaterial color="#8fb286" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.24, 0.2, -0.02]} rotation={[0.15, 0, 0.22]}>
+          <coneGeometry args={[0.07, 0.46, 5]} />
+          <meshStandardMaterial color="#aac69b" roughness={1} flatShading />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (assetId === "contact-sign") {
+    return (
+      <group>
+        <mesh position={[-0.36, 0.52, 0]}>
+          <cylinderGeometry args={[0.06, 0.07, 1.04, 6]} />
+          <meshStandardMaterial color="#b5a391" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0.36, 0.52, 0]}>
+          <cylinderGeometry args={[0.06, 0.07, 1.04, 6]} />
+          <meshStandardMaterial color="#b5a391" roughness={1} flatShading />
+        </mesh>
+        <mesh position={[0, 1.08, 0]}>
+          <boxGeometry args={[1.25, 0.62, 0.12]} />
+          <meshStandardMaterial color="#f1d5b7" roughness={0.94} flatShading />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (assetId === "hidden-star") {
+    return (
+      <group>
+        <mesh rotation={[0, 0, Math.PI / 4]}>
+          <octahedronGeometry args={[0.5, 0]} />
+          <meshStandardMaterial color="#ffe58f" roughness={0.86} flatShading emissive="#ffd46b" emissiveIntensity={0.12} />
+        </mesh>
+      </group>
+    );
+  }
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[1, 8]} />
+      <meshStandardMaterial color="#f5efe2" roughness={1} flatShading />
+    </mesh>
   );
 }
 
