@@ -10,6 +10,7 @@ import { useEditorStore } from "./editor/editorStore";
 import { useGameStore } from "./store/gameStore";
 import { DailyQuestPanel } from "./ui/DailyQuestPanel";
 import { TopRightHUD } from "./ui/TopRightHUD";
+import { EnvironmentModeControl } from "./ui/EnvironmentModeControl";
 
 export default function App() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -28,6 +29,7 @@ export default function App() {
         {isTown ? "Pastel Plaza" : "Jason's Room"}
       </div>
       <TopRightHUD />
+      <EnvironmentModeControl />
       <DailyQuestPanel />
       <AdminLayoutPanel activeScene={activeScene} />
       {isTown ? <BuildModeToolbar /> : null}

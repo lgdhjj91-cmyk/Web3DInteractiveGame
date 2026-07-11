@@ -5,11 +5,15 @@ import { useEditorStore } from "../editor/editorStore";
 import { BuildDragSurface } from "../world/BuildDragSurface";
 import { SceneItem } from "../world/SceneItem";
 import { FollowCamera } from "./scene/FollowCamera";
+import { DailyCoins } from "./scene/DailyCoins";
+import { HiddenStars } from "./scene/HiddenStars";
 import { HotspotMarkers } from "./scene/HotspotMarkers";
 import { Player } from "./scene/Player";
 import { PlazaWorld } from "./scene/PlazaWorld";
 import { RoomWorld } from "./scene/RoomWorld";
 import { useGameStore } from "../store/gameStore";
+import { useAdminLayoutStore } from "../store/adminLayoutStore";
+import { ENVIRONMENT_PALETTES, useEnvironmentStore } from "../store/environmentStore";
 
 declare global {
   interface Window {
@@ -28,8 +32,11 @@ export function GameCanvas() {
   const transformMode = useEditorStore((state) => state.transformMode);
   const objectCount = useEditorStore((state) => state.objects.length);
   const selectedObjectId = useEditorStore((state) => state.selectedObjectId);
+  const isAdminDragEnabled = useAdminLayoutStore((state) => state.isDragEnabled);
   const activeScene = useGameStore((state) => state.activeScene);
   const isTown = activeScene === "town";
+  const environmentMode = useEnvironmentStore((state) => state.mode);
+  const palette = ENVIRONMENT_PALETTES[environmentMode];
 
   useEffect(() => {
     window.__THREE_EDITOR_DIAGNOSTICS__ = {
@@ -53,17 +60,19 @@ export function GameCanvas() {
         }
       }}
     >
-      <color attach="background" args={[isTown ? "#f4fff4" : "#fff5e7"]} />
-      <fog attach="fog" args={[isTown ? "#f4fff4" : "#fff5e7", isTown ? 46 : 24, isTown ? 96 : 52]} />
-      <ambientLight intensity={isTown ? 1.22 : 1.38} />
-      <hemisphereLight args={["#fff8df", isTown ? "#b8f0d2" : "#e7cdb4", isTown ? 1.28 : 1.15]} />
-      <directionalLight position={[7, 10, 6]} intensity={isTown ? 1.22 : 0.75} />
+      <color attach="background" args={[isTown ? palette.background : environmentMode === "day" ? "#fff5e7" : palette.background]} />
+      <fog attach="fog" args={[isTown ? palette.fog : environmentMode === "day" ? "#fff5e7" : palette.fog, isTown ? 46 : 24, isTown ? 96 : 52]} />
+      <ambientLight intensity={isTown ? palette.ambient : environmentMode === "day" ? 1.38 : palette.ambient} />
+      <hemisphereLight args={[palette.sky, isTown ? palette.ground : "#e7cdb4", isTown ? palette.ambient + 0.06 : 1.15]} />
+      <directionalLight position={[7, 10, 6]} intensity={isTown ? palette.directional : 0.75} />
       {!isTown ? <pointLight position={[-2.6, 4.8, 2.6]} intensity={1.25} color="#ffe3b8" /> : null}
       <Suspense fallback={null}>
         {isTown ? <PlazaWorld /> : <RoomWorld />}
         {isTown ? <EditableSceneItems /> : null}
+        {isTown ? <DailyCoins /> : null}
+        {isTown ? <HiddenStars /> : null}
         {isTown ? <BuildDragSurface /> : null}
-        {editorMode === "walk" ? <HotspotMarkers /> : null}
+        {editorMode === "walk" && !isAdminDragEnabled ? <HotspotMarkers /> : null}
         <Player ref={playerRef} />
         <FollowCamera targetRef={playerRef} />
       </Suspense>

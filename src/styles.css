@@ -92,6 +92,10 @@ button {
   transform: translateY(-1px);
 }
 
+.environment-mode { position: fixed; top: 78px; right: 20px; z-index: 8; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255,250,238,.9); box-shadow: 0 8px 24px rgba(50,60,70,.12); }
+.environment-mode button { min-height: 30px; border: 0; border-radius: 999px; padding: 0 10px; background: transparent; color: var(--ink); font: inherit; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.environment-mode button.is-active { background: #b8d6cf; }
+
 .admin-layout-trigger {
   position: fixed;
   top: 82px;
