@@ -14,11 +14,13 @@ assert.deepEqual(ROOM_EDITABLE_ASSET_IDS, [
 ]);
 
 assert.deepEqual(roomLayoutItems.map((item) => item.position), [
-  [-2.72, 1.72, -2.34],
-  [-0.95, 2.08, -2.38],
-  [-0.08, 2.08, -2.38],
-  [-0.45, 1.75, -2.38],
+  [-3.42, 2.72, -0.14],
+  [-2.95, 2.98, -2.3],
+  [-1.88, 2.98, -2.3],
+  [2.75, 2.55, -2.38],
 ]);
+assert.deepEqual(roomLayoutItems.map((item) => item.scale), [1.2, 1.7, 1.7, 1]);
+assert.equal(roomLayoutItems[0].rotationY, 7.853981633974483);
 assert.ok(roomExitPosition[0] < -3.05, "the exit moves left from its old position");
 assert.ok(roomExitPosition[0] >= -3.4, "the exit remains inside room movement bounds");
 
@@ -32,5 +34,5 @@ const resolved = applyRoomLayoutOverrides(roomLayoutItems, {
 
 assert.deepEqual(resolved[0].position, [-2.5, 1.9, -2.3]);
 assert.equal(resolved[0].rotationY, 0.1);
-assert.equal(resolved[0].scale, 1.2);
+assert.equal(resolved[0].scale, 1.44);
 assert.deepEqual(resolved[1], roomLayoutItems[1], "an item without an override remains authored");

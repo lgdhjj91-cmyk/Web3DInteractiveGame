@@ -5,11 +5,13 @@ import {
   applyAdminLayoutOverrides,
   createDefaultAdminLayoutContent,
   createPasswordHash,
+  getAdminLayoutTransform,
   resetAdminLayoutTransform,
   saveAdminLayoutTransform,
   saveAdminPassword,
   verifyAdminPassword,
 } from "./adminLayoutStore.ts";
+import { AUTHORED_ADMIN_TRANSFORMS } from "../data/authoredAdminTransforms.ts";
 
 const defaults = createDefaultAdminLayoutContent();
 
@@ -76,3 +78,10 @@ const invalidWhiteboard = saveAdminLayoutTransform(protectedContent, "room-white
   scaleMultiplier: 0,
 });
 assert.equal(invalidWhiteboard, protectedContent, "zero-size room transforms are rejected");
+
+for (const [assetId, transform] of Object.entries(AUTHORED_ADMIN_TRANSFORMS)) {
+  const authored = getAdminLayoutTransform(assetId, {});
+  assert.deepEqual(authored.position, transform.position, `${assetId} reset position is baked`);
+  assert.equal(authored.rotationY, transform.rotationY, `${assetId} reset rotation is baked`);
+  assert.equal(authored.scaleMultiplier, 1, `${assetId} reset size uses the baked authored scale`);
+}
