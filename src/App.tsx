@@ -1,5 +1,6 @@
 import { GameCanvas } from "./components/GameCanvas";
 import { CharacterSwitcher } from "./components/ui/CharacterSwitcher";
+import { AdminLayoutPanel } from "./components/ui/AdminLayoutPanel";
 import { InteractionPrompt } from "./components/ui/InteractionPrompt";
 import { ModalOverlay } from "./components/ui/ModalOverlay";
 import { TouchControls } from "./components/ui/TouchControls";
@@ -7,6 +8,8 @@ import { AssetLibrary } from "./editor/AssetLibrary";
 import { BuildModeToolbar } from "./editor/BuildModeToolbar";
 import { useEditorStore } from "./editor/editorStore";
 import { useGameStore } from "./store/gameStore";
+import { DailyQuestPanel } from "./ui/DailyQuestPanel";
+import { TopRightHUD } from "./ui/TopRightHUD";
 
 export default function App() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -24,6 +27,9 @@ export default function App() {
       <div className="brand-pill" aria-label="Homepage title">
         {isTown ? "Pastel Plaza" : "Jason's Room"}
       </div>
+      <TopRightHUD />
+      <DailyQuestPanel />
+      <AdminLayoutPanel activeScene={activeScene} />
       {isTown ? <BuildModeToolbar /> : null}
       {isTown ? <AssetLibrary /> : null}
       {!isBuildMode ? <CharacterSwitcher /> : null}
