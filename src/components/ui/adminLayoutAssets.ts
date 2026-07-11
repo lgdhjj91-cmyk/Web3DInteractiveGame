@@ -8,3 +8,7 @@ export type AdminLayoutAssetOption = { id: AdminLayoutAssetId; label: string };
 export function getAdminAssetsForScene(scene: SceneId): readonly AdminLayoutAssetOption[] {
   return scene === "room" ? roomEditableAssets : townEditableAssets;
 }
+
+export function getAdminAssetPickerLabel(scene: SceneId) {
+  return scene === "room" ? "Room asset" : "Town asset";
+}

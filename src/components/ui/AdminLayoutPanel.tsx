@@ -6,7 +6,7 @@ import {
   getAdminLayoutTransform,
   useAdminLayoutStore,
 } from "../../store/adminLayoutStore";
-import { getAdminAssetsForScene } from "./adminLayoutAssets";
+import { getAdminAssetPickerLabel, getAdminAssetsForScene } from "./adminLayoutAssets";
 
 const QUICK_ASSET_LABELS: Record<string, string> = {
   "camp-collection": "Camp",
@@ -160,7 +160,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                 ))}
               </div>
               <label className="admin-layout-panel__asset-picker">
-                Town asset
+                {getAdminAssetPickerLabel(activeScene)}
                 <select value={activeAssetId} onChange={(event) => selectAsset(event.target.value as AdminLayoutAssetId)}>
                   {sceneAssets.map((asset) => (
                     <option key={asset.id} value={asset.id}>

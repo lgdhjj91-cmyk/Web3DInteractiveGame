@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getAdminAssetsForScene } from "./adminLayoutAssets.ts";
+import { getAdminAssetPickerLabel, getAdminAssetsForScene } from "./adminLayoutAssets.ts";
 
 const townAssets = getAdminAssetsForScene("town");
 const roomAssets = getAdminAssetsForScene("room");
@@ -10,3 +10,5 @@ assert.deepEqual(
   ["room-whiteboard", "room-wall-frame-left", "room-wall-frame-right", "room-photo-frame"],
   "room picker exposes exactly the requested decorations"
 );
+assert.equal(getAdminAssetPickerLabel("town"), "Town asset");
+assert.equal(getAdminAssetPickerLabel("room"), "Room asset");
