@@ -1,13 +1,23 @@
 import { useAnimations, useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
-import { LoopOnce, LoopRepeat, type Mesh } from "three";
+import { type Mesh } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CHARACTER_VISUALS, SHINCHAN_MODEL_SCALE } from "../characterVisuals";
 import type { CharacterAnimationState } from "../characterAnimation";
+import { ModelErrorBoundary } from "./LowPolyModel";
+import { getShinchanPlaybackConfig } from "./shinchanAnimation";
 
 const SHINCHAN_MODEL = "/models/shinchan.glb";
 
 export function ShinchanModel({ animationState }: { animationState: CharacterAnimationState }) {
+  return (
+    <ModelErrorBoundary fallback={<ShinchanFallback />} resetKey={SHINCHAN_MODEL}>
+      <LoadedShinchanModel animationState={animationState} />
+    </ModelErrorBoundary>
+  );
+}
+
+function LoadedShinchanModel({ animationState }: { animationState: CharacterAnimationState }) {
   const { scene, animations } = useGLTF(SHINCHAN_MODEL);
   const clonedScene = useMemo(() => {
     const cloned = clone(scene);
@@ -24,10 +34,11 @@ export function ShinchanModel({ animationState }: { animationState: CharacterAni
   useEffect(() => {
     const action = actions[animationState];
     if (!action) return;
+    const playback = getShinchanPlaybackConfig(animationState);
 
     action.reset();
-    action.clampWhenFinished = animationState === "jump";
-    action.setLoop(animationState === "jump" ? LoopOnce : LoopRepeat, animationState === "jump" ? 1 : Infinity);
+    action.clampWhenFinished = playback.clampWhenFinished;
+    action.setLoop(playback.loop, playback.repetitions);
     action.fadeIn(0.2).play();
 
     return () => {
@@ -38,6 +49,33 @@ export function ShinchanModel({ animationState }: { animationState: CharacterAni
   return (
     <group rotation={[0, CHARACTER_VISUALS.shinchan.forwardRotationY, 0]} scale={SHINCHAN_MODEL_SCALE}>
       <primitive object={clonedScene} />
+    </group>
+  );
+}
+
+function ShinchanFallback() {
+  return (
+    <group rotation={[0, CHARACTER_VISUALS.shinchan.forwardRotationY, 0]} scale={SHINCHAN_MODEL_SCALE}>
+      <mesh position={[0, 0.58, 0]}>
+        <capsuleGeometry args={[0.28, 0.5, 4, 8]} />
+        <meshStandardMaterial color="#e0443d" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[0, 1.16, 0]}>
+        <sphereGeometry args={[0.34, 12, 8]} />
+        <meshStandardMaterial color="#f6c58f" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[-0.12, 1.22, 0.3]}>
+        <sphereGeometry args={[0.045, 8, 6]} />
+        <meshStandardMaterial color="#2f2524" roughness={0.8} flatShading />
+      </mesh>
+      <mesh position={[0.12, 1.22, 0.3]}>
+        <sphereGeometry args={[0.045, 8, 6]} />
+        <meshStandardMaterial color="#2f2524" roughness={0.8} flatShading />
+      </mesh>
+      <mesh position={[0, 0.18, 0]}>
+        <boxGeometry args={[0.48, 0.24, 0.34]} />
+        <meshStandardMaterial color="#ffe66f" roughness={0.85} flatShading />
+      </mesh>
     </group>
   );
 }

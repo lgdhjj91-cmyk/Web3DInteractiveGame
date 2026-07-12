@@ -37,6 +37,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const activeVisitAreas = useRef(new Set<string>());
   const lastJumpRequestId = useRef(useGameStore.getState().jumpRequestId);
   const lastSceneChangeId = useRef(useGameStore.getState().sceneChangeId);
+  const lastAnimationStateRef = useRef<CharacterAnimationState>("idle");
   const activeCharacterId = useGameStore((state) => state.activeCharacterId);
   const activeScene = useGameStore((state) => state.activeScene);
   const sceneChangeId = useGameStore((state) => state.sceneChangeId);
@@ -46,6 +47,12 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const touchInput = useGameStore((state) => state.touchInput);
   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
   const [animationState, setAnimationState] = useState<CharacterAnimationState>("idle");
+
+  const dispatchAnimationState = (nextState: CharacterAnimationState) => {
+    if (lastAnimationStateRef.current === nextState) return;
+    lastAnimationStateRef.current = nextState;
+    setAnimationState(nextState);
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -118,13 +125,13 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       lastNearHotspot.current = null;
       activeVisitAreas.current.clear();
       setNearHotspotId(null);
-      setAnimationState("idle");
+      dispatchAnimationState("idle");
     }
 
     if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
-      setAnimationState("idle");
+      dispatchAnimationState("idle");
       window.__THREE_GAME_DIAGNOSTICS__ = {
         activeCharacterId,
         activeScene,
@@ -173,7 +180,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       isMoving: movement.isMoving,
       isSprinting,
     });
-    setAnimationState((current) => current === nextAnimationState ? current : nextAnimationState);
+    dispatchAnimationState(nextAnimationState);
     window.__THREE_GAME_DIAGNOSTICS__ = {
       activeCharacterId,
       activeScene,

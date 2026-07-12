@@ -24,7 +24,7 @@ type BoundaryState = {
 
 const EMPTY_MATERIAL_GROUPS: readonly string[] = [];
 
-class ModelErrorBoundary extends Component<BoundaryProps, BoundaryState> {
+export class ModelErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   state: BoundaryState = { hasError: false };
 
   static getDerivedStateFromError() {

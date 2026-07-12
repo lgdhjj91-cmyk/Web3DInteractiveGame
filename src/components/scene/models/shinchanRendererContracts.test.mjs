@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const shinchanSource = readFileSync(new URL("./ShinchanModel.tsx", import.meta.url), "utf8");
+const playerSource = readFileSync(new URL("../Player.tsx", import.meta.url), "utf8");
+
+assert.match(shinchanSource, /ModelErrorBoundary/, "Shinchan model load failures are caught by an error boundary");
+assert.match(shinchanSource, /fallback=\{<ShinchanFallback\s*\/>\}/, "the boundary renders Shinchan fallback geometry");
+assert.match(shinchanSource, /resetKey=\{SHINCHAN_MODEL\}/, "the boundary resets when the model URL changes");
+assert.match(shinchanSource, /function LoadedShinchanModel/, "the suspending GLTF loader remains inside the boundary");
+
+assert.match(playerSource, /lastAnimationStateRef/, "Player tracks the last dispatched animation state");
+assert.doesNotMatch(
+  playerSource,
+  /setAnimationState\(\(current\)/,
+  "Player does not invoke the React setter on every frame",
+);
