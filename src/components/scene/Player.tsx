@@ -185,9 +185,8 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     const visual = visualRef.current;
     if (visual) {
       const targetBob = movement.isMoving && movement.isGrounded ? Math.sin(state.clock.elapsedTime * 11) * 0.035 : 0;
-      const targetWave = activeCharacterId === "shinchan" && movement.isMoving ? Math.sin(state.clock.elapsedTime * 9) * 0.1 : 0;
       visual.position.y = MathUtils.damp(visual.position.y, targetBob, 16, delta);
-      visual.rotation.z = MathUtils.damp(visual.rotation.z, targetWave, 14, delta);
+      visual.rotation.z = MathUtils.damp(visual.rotation.z, 0, 14, delta);
     }
 
     setPlayerPosition([group.position.x, group.position.y, group.position.z]);
