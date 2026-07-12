@@ -1,10 +1,11 @@
 import { useGLTF } from "@react-three/drei";
 import { CHARACTER_VISUALS, SHINCHAN_MODEL_SCALE } from "../characterVisuals";
+import type { CharacterAnimationState } from "../characterAnimation";
 import { LowPolyModel } from "./LowPolyModel";
 
 const SHINCHAN_MODEL = "/models/shinchan.glb";
 
-export function ShinchanModel() {
+export function ShinchanModel({ animationState: _animationState }: { animationState: CharacterAnimationState }) {
   return (
     <group rotation={[0, CHARACTER_VISUALS.shinchan.forwardRotationY, 0]} scale={SHINCHAN_MODEL_SCALE}>
       <LowPolyModel

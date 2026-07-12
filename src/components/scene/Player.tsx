@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState, type ComponentType, type Ref } from "react";
+import { forwardRef, useEffect, useRef, useState, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { getHotspotsForScene } from "../../data/hotspots";
@@ -13,8 +13,6 @@ import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type M
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
 import { ShinchanModel } from "./models/ShinchanModel";
-
-const AnimationReadyShinchanModel = ShinchanModel as ComponentType<{ animationState: CharacterAnimationState }>;
 
 declare global {
   interface Window {
@@ -259,7 +257,7 @@ function ActiveCharacterModel({
   animationState: CharacterAnimationState;
 }) {
   if (characterId === "shinchan") {
-    return <AnimationReadyShinchanModel animationState={animationState} />;
+    return <ShinchanModel animationState={animationState} />;
   }
 
   if (characterId === "cat") {
