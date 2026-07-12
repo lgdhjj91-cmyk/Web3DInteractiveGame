@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, type Ref } from "react";
+import { forwardRef, useEffect, useRef, useState, type ComponentType, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { getHotspotsForScene } from "../../data/hotspots";
@@ -8,10 +8,13 @@ import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
 import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { getNextCharacterId } from "./characterSelection";
+import { getCharacterAnimationState, type CharacterAnimationState } from "./characterAnimation";
 import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
 import { ShinchanModel } from "./models/ShinchanModel";
+
+const AnimationReadyShinchanModel = ShinchanModel as ComponentType<{ animationState: CharacterAnimationState }>;
 
 declare global {
   interface Window {
@@ -44,6 +47,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const setNearHotspotId = useGameStore((state) => state.setNearHotspotId);
   const touchInput = useGameStore((state) => state.touchInput);
   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
+  const [animationState, setAnimationState] = useState<CharacterAnimationState>("idle");
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -116,11 +120,13 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       lastNearHotspot.current = null;
       activeVisitAreas.current.clear();
       setNearHotspotId(null);
+      setAnimationState("idle");
     }
 
     if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
+      setAnimationState("idle");
       window.__THREE_GAME_DIAGNOSTICS__ = {
         activeCharacterId,
         activeScene,
@@ -139,6 +145,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     if (keys.has("KeyD") || keys.has("ArrowRight")) x += 1;
     if (keys.has("KeyW") || keys.has("ArrowUp")) z -= 1;
     if (keys.has("KeyS") || keys.has("ArrowDown")) z += 1;
+    const isSprinting = keys.has("ShiftLeft") || keys.has("ShiftRight");
 
     const hasTouchJump = jumpRequestId !== lastJumpRequestId.current;
     if (hasTouchJump) {
@@ -151,7 +158,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       input: {
         x,
         z,
-        sprint: keys.has("ShiftLeft") || keys.has("ShiftRight"),
+        sprint: isSprinting,
         jump: jumpQueuedRef.current || hasTouchJump,
       },
       position: group.position,
@@ -163,6 +170,12 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     movementStateRef.current = movement.state;
     group.position.set(movement.position.x, movement.position.y, movement.position.z);
     group.rotation.y = movement.rotationY;
+    const nextAnimationState = getCharacterAnimationState({
+      isGrounded: movement.isGrounded,
+      isMoving: movement.isMoving,
+      isSprinting,
+    });
+    setAnimationState((current) => current === nextAnimationState ? current : nextAnimationState);
     window.__THREE_GAME_DIAGNOSTICS__ = {
       activeCharacterId,
       activeScene,
@@ -204,7 +217,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   return (
     <group ref={mergeRefs(localRef, ref)} position={townPlayerSpawn}>
       <group ref={visualRef} scale={0.86}>
-        <ActiveCharacterModel characterId={activeCharacterId} />
+        <ActiveCharacterModel characterId={activeCharacterId} animationState={animationState} />
       </group>
     </group>
   );
@@ -238,9 +251,15 @@ function recordLocationVisits(
   }
 }
 
-function ActiveCharacterModel({ characterId }: { characterId: "cubone" | "cat" | "shinchan" }) {
+function ActiveCharacterModel({
+  characterId,
+  animationState,
+}: {
+  characterId: "cubone" | "cat" | "shinchan";
+  animationState: CharacterAnimationState;
+}) {
   if (characterId === "shinchan") {
-    return <ShinchanModel />;
+    return <AnimationReadyShinchanModel animationState={animationState} />;
   }
 
   if (characterId === "cat") {
