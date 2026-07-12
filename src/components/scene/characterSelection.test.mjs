@@ -6,4 +6,4 @@ assert.deepEqual(CHARACTER_IDS, ["cubone", "cat", "shinchan"], "available charac
 assert.equal(getNextCharacterId("cubone"), "cat", "cubone cycles to cat");
 assert.equal(getNextCharacterId("cat"), "shinchan", "cat cycles to shinchan");
 assert.equal(getNextCharacterId("shinchan"), "cubone", "shinchan cycles back to cubone");
-assert.equal(SHINCHAN_MODEL_SCALE, 0.0058, "Shinchan uses the authored rig scale");
+assert.equal(SHINCHAN_MODEL_SCALE, 0.0016, "Shinchan uses the authored rig scale");
