@@ -55,7 +55,7 @@ function LoadedShinchanModel({ animationState }: { animationState: CharacterAnim
 
 function ShinchanFallback() {
   return (
-    <group rotation={[0, CHARACTER_VISUALS.shinchan.forwardRotationY, 0]} scale={SHINCHAN_MODEL_SCALE}>
+    <group rotation={[0, CHARACTER_VISUALS.shinchan.forwardRotationY, 0]}>
       <mesh position={[0, 0.58, 0]}>
         <capsuleGeometry args={[0.28, 0.5, 4, 8]} />
         <meshStandardMaterial color="#e0443d" roughness={0.9} flatShading />

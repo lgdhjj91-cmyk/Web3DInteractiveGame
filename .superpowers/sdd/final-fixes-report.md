@@ -90,3 +90,65 @@ Observed exit code: `0`; only Git line-ending conversion warnings were printed.
 ## Remaining concern
 
 - The production bundle-size warning remains; it is unrelated to these fixes and was not changed.
+
+## Final re-review: visible fallback scale
+
+### RED
+
+The renderer source contract was strengthened to inspect the bodies of `LoadedShinchanModel` and `ShinchanFallback` separately. It requires the loaded rig to retain `scale={SHINCHAN_MODEL_SCALE}` and rejects any `SHINCHAN_MODEL_SCALE` reference in the fallback body.
+
+Command:
+
+```powershell
+node --experimental-strip-types src/components/scene/models/shinchanRendererContracts.test.mjs
+```
+
+Observed exit code: `1` with:
+
+```text
+AssertionError [ERR_ASSERTION]: fallback geometry remains visible at its authored unit scale
+actual: function ShinchanFallback() { ... scale={SHINCHAN_MODEL_SCALE} ... }
+expected: /SHINCHAN_MODEL_SCALE/
+operator: doesNotMatch
+```
+
+This was the expected failure: unit-authored fallback primitives were being multiplied by the GLB rig scale `0.0016`.
+
+### GREEN
+
+The fallback wrapper's scale was removed while the identical loaded-rig wrapper retained `SHINCHAN_MODEL_SCALE`. The first production edit matched the wrong identical line; the strengthened test rejected it with `only the loaded rig uses the GLB authoring scale`. The function-scoped correction then passed.
+
+Commands:
+
+```powershell
+node --experimental-strip-types src/components/scene/models/shinchanRendererContracts.test.mjs
+node --experimental-strip-types src/components/scene/models/shinchanAnimation.test.mjs
+node --experimental-strip-types src/components/scene/characterAnimation.test.mjs
+node --experimental-strip-types src/components/scene/characterVisuals.test.mjs
+node --experimental-strip-types src/components/scene/characterSelection.test.mjs
+node --experimental-strip-types src/components/scene/playerMovement.test.mjs
+```
+
+Observed exit code: `0` with no assertion output.
+
+### Final verification
+
+Full discovered test loop:
+
+```text
+Discovered 32 tests
+PASS 32/32
+Exit code: 0
+```
+
+Production build:
+
+```text
+> tsc -b && vite build
+✓ 636 modules transformed.
+dist/assets/index-D_bnjcQo.js  1,304.17 kB │ gzip: 361.01 kB
+✓ built in 1.96s
+Exit code: 0
+```
+
+The existing Vite chunk-size advisory remains unrelated. Normal Shinchan rendering retains the exact `SHINCHAN_MODEL_SCALE` and forward rotation; animation lookup and playback behavior are unchanged. Fallback geometry now renders at its former authored unit size.
