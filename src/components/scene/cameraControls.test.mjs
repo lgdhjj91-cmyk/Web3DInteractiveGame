@@ -36,5 +36,5 @@ assertClose(clampCameraPitch(2), 0.9, "pitch upper clamp");
 
 const defaultOffset = cameraOffsetForOrbit(0, DEFAULT_CAMERA_PITCH);
 assertClose(defaultOffset.x, 0, "default offset x");
-assertClose(defaultOffset.y, 7.8, "default offset y");
-assertClose(defaultOffset.z, 12.2, "default offset z");
+assertClose(defaultOffset.y, 6.9, "default offset y");
+assertClose(defaultOffset.z, 10.8, "default offset z");

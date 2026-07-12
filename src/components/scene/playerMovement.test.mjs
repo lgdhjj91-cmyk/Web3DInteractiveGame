@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { createMovementState, updatePlayerMovement } from "./playerMovement.ts";
+import { createMovementState, isPlayerInputBlocked, updatePlayerMovement } from "./playerMovement.ts";
 
 const EPSILON = 0.0001;
+
+assert.equal(isPlayerInputBlocked(null), false, "player input remains active without a modal");
+assert.equal(isPlayerInputBlocked("gallery"), true, "an open modal blocks player input");
 
 function assertClose(actual, expected, message) {
   assert.ok(Math.abs(actual - expected) < EPSILON, `${message}: expected ${expected}, got ${actual}`);

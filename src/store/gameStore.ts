@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import { hotspots } from "../data/hotspots";
+import { townPlayerSpawn } from "../data/townLayout";
+import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
 import type { CharacterId } from "../components/scene/characterSelection";
 
@@ -33,9 +36,9 @@ type GameState = {
 
 export const useGameStore = create<GameState>((set) => ({
   activeScene: "town",
-  sceneSpawnPosition: [0, 0, 3.6],
+  sceneSpawnPosition: townPlayerSpawn,
   sceneChangeId: 0,
-  playerPosition: [0, 0, 3.6],
+  playerPosition: townPlayerSpawn,
   activeCharacterId: "cubone",
   nearHotspotId: null,
   activeModalId: null,
@@ -55,7 +58,16 @@ export const useGameStore = create<GameState>((set) => ({
     })),
   setActiveCharacterId: (activeCharacterId) => set({ activeCharacterId }),
   setNearHotspotId: (nearHotspotId) => set({ nearHotspotId }),
-  openModal: (activeModalId) => set({ activeModalId }),
+  openModal: (activeModalId) => {
+    const hotspot = hotspots.find((item) => item.id === activeModalId);
+    if (hotspot?.modal.variant === "animal") {
+      recordQuestEvent("TALK_TO_ANIMAL", 1, { id: activeModalId });
+    } else if (hotspot?.modal.variant === "gallery") {
+      recordQuestEvent("OPEN_GALLERY", 1, { id: activeModalId });
+    }
+
+    set({ activeModalId });
+  },
   closeModal: () => set({ activeModalId: null }),
   setTouchInput: (touchInput) => set({ touchInput }),
   setCameraYaw: (cameraYaw) => set({ cameraYaw }),

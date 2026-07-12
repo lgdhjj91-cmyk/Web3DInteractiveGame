@@ -125,7 +125,11 @@ button {
   color: var(--ink);
   box-shadow: var(--shadow);
   backdrop-filter: blur(16px);
+  max-height: calc(100vh - 142px);
+  overflow: auto;
 }
+
+.admin-layout-panel__add { display: grid; gap: 8px; border-top: 1px solid rgba(104,116,108,.14); padding-top: 10px; }
 
 .admin-layout-panel__unlock,
 .admin-layout-panel__editor,
@@ -261,6 +265,8 @@ button {
   box-shadow: 0 10px 32px rgba(99, 111, 102, 0.12);
   backdrop-filter: blur(16px);
 }
+
+.top-right-hud__music { position: absolute; right: 92px; bottom: 8px; min-height: 26px; border: 0; border-radius: 999px; padding: 0 9px; background: rgba(184,214,207,.82); color: #526763; cursor: pointer; font: inherit; font-size: .68rem; font-weight: 840; }
 
 .top-right-hud__date,
 .top-right-hud__coins {
@@ -507,6 +513,7 @@ button {
 .mode-switcher button,
 .drag-help,
 .selected-object__actions button,
+.selected-object__item-actions button,
 .asset-library__item {
   border: 0;
   color: inherit;
@@ -534,7 +541,7 @@ button {
 .build-toolbar {
   display: grid;
   width: min(92vw, 540px);
-  grid-template-columns: minmax(150px, 0.78fr) minmax(310px, 1.22fr);
+  grid-template-columns: minmax(150px, 1fr) auto;
   align-items: center;
   gap: 10px;
   border-radius: 20px;
@@ -575,14 +582,16 @@ button {
 }
 
 .selected-object {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 7;
   display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(92px, 0.88fr) minmax(210px, 1.12fr);
-  align-items: center;
-  gap: 8px;
-  border-radius: 14px;
-  padding: 8px;
-  box-shadow: none;
+  width: min(460px, calc(100vw - 36px));
+  gap: 12px;
+  border-radius: 20px;
+  padding: 14px;
+  pointer-events: auto;
 }
 
 .selected-object--empty {
@@ -617,26 +626,26 @@ button {
 
 .selected-object__actions {
   display: grid;
-  grid-template-columns: repeat(7, minmax(34px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.selected-object__group {
+  display: grid;
   gap: 5px;
 }
 
-.build-toolbar__reset {
-  grid-column: 1 / -1;
-  min-height: 34px;
-  border: 1px solid rgba(174, 119, 124, 0.22);
-  border-radius: 12px;
-  background: #f5dadd;
-  color: #7f5f64;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 820;
+.selected-object__group > div,
+.selected-object__item-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.build-toolbar__reset:hover {
-  background: #efcdd2;
+.selected-object__item-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+
 
 .selected-object__message {
   grid-column: 1 / -1;
@@ -647,14 +656,27 @@ button {
   line-height: 1.3;
 }
 
-.selected-object__actions button {
+.selected-object__actions button,
+.selected-object__item-actions button {
   min-width: 0;
-  min-height: 32px;
+  min-height: 40px;
+  border: 0;
   border-radius: 10px;
   background: rgba(184, 214, 207, 0.68);
   color: #526763;
-  font-size: 0.72rem;
+  cursor: pointer;
+  font-size: 0.74rem;
   font-weight: 830;
+}
+
+.selected-object__item-actions .selected-object__store {
+  background: #fff0bd;
+  color: #74613f;
+}
+
+.selected-object__item-actions .selected-object__delete {
+  background: #f5dadd;
+  color: #8b5962;
 }
 
 .build-toolbar__hint {
@@ -719,6 +741,18 @@ button {
   text-align: left;
   font-size: 0.82rem;
   font-weight: 800;
+}
+
+.asset-library__list h3 {
+  margin: 5px 4px 1px;
+  color: #788079;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.asset-library__item--bag {
+  background: rgba(232, 244, 218, 0.86);
 }
 
 .asset-library__item small {
@@ -1503,6 +1537,16 @@ button {
     min-height: 44px;
     font-size: 0.78rem;
   }
+
+  .selected-object {
+    right: 12px;
+    bottom: 136px;
+    width: min(460px, calc(100vw - 24px));
+  }
+
+  body:has(.selected-object:not(.selected-object--empty)) .asset-library {
+    display: none;
+  }
 }
 
 @media (max-width: 540px) {
@@ -1519,16 +1563,20 @@ button {
   }
 
   .selected-object {
-    grid-template-columns: 1fr;
+    padding: 12px;
   }
 
   .selected-object__actions {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: 1fr;
   }
 
-  .selected-object__actions button {
+  .selected-object__actions button,
+  .selected-object__item-actions button {
     width: 100%;
+  }
+
+  .selected-object__item-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .bookmark-form {

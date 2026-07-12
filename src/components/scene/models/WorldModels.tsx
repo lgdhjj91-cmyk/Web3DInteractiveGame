@@ -7,6 +7,7 @@ import type { Vec3 } from "../../../types";
 import { LowPolyFbxModel } from "./LowPolyFbxModel";
 import { LowPolyModel } from "./LowPolyModel";
 import { AnimatedSmoke, LightbulbAsset, RiverFlow } from "./AnimatedWorldAssets";
+import { bulbIntensityForMode, useEnvironmentStore } from "../../../store/environmentStore";
 
 const MODEL_PATHS = {
   tent: "/models/tent.glb",
@@ -45,9 +46,10 @@ type ModelTransformProps = {
 
 type TownAssetModelProps = ModelTransformProps & {
   assetId: TownAssetId;
+  metadata?: Record<string, unknown>;
 };
 
-export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, scale }: TownAssetModelProps) {
+export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, scale, metadata }: TownAssetModelProps) {
   const asset = townAssetRegistry[assetId];
   const resolvedScale = scale ?? asset.defaultScale;
 
@@ -63,9 +65,10 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
   if (assetId === "nature") return <NatureIslandModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "town-center") return <TownCenterModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "market-stalls") return <MarketStallsModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "lantern") return <LanternModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "windmill") return <WindmillModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "watermill") return <WatermillModel position={position} rotationY={rotationY} scale={resolvedScale} />;
-  if (assetId === "animated-smoke") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><AnimatedSmoke /></group>;
+  if (assetId === "animated-smoke") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><AnimatedSmoke opacity={typeof metadata?.opacity === "number" ? metadata.opacity : 0.7} /></group>;
   if (assetId === "river-flow") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><RiverFlow /></group>;
   if (assetId === "lightbulb") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><LightbulbAsset /></group>;
   if (assetId === "farm-building") return <FarmBuildingModel position={position} rotationY={rotationY} scale={resolvedScale} />;
@@ -85,9 +88,22 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
         pastelTint={asset.tint}
         tintStrength={asset.tintStrength}
         alignBottomToGround
+        centerOnGround={assetId === "pond" || assetId === "waterfall" || assetId === "canal"}
       />
     </group>
   );
+}
+
+function LanternModel({ position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps) {
+  const mode = useEnvironmentStore((state) => state.mode);
+  const intensity = bulbIntensityForMode(mode);
+  return <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+    <LowPolyModel url={townAssetRegistry.lantern.modelUrl ?? ""} fallback={<PrimitiveFallback assetId="lantern" />} pastelTint="#fff3d6" tintStrength={0.04} alignBottomToGround />
+    {intensity > 0 ? <group position={[0, 1.3, 0]}>
+      <mesh><sphereGeometry args={[0.055, 12, 8]} /><meshStandardMaterial color="#fff3b0" emissive="#ffd45c" emissiveIntensity={3} /></mesh>
+      <pointLight color="#ffd87a" intensity={intensity * 1.15} distance={8} decay={2} />
+    </group> : null}
+  </group>;
 }
 
 export function TentModel({ position = [0, 0, -4.1], rotationY = Math.PI, scale = 1.55 }: ModelTransformProps) {
@@ -268,9 +284,8 @@ export function AnimalModel({
 
 export function WindmillModel({ position = [11.2, 0, -10.8], rotationY = 1.2, scale = 1.25 }: ModelTransformProps) {
   const bladeRef = useRef<Group>(null);
-  useFrame((_, delta) => { if (bladeRef.current) bladeRef.current.rotation.z += delta * 0.55; });
+  useFrame((_, delta) => { if (bladeRef.current) bladeRef.current.rotation.x += delta * 0.55; });
   return (
-    // The source GLB is mostly a blade assembly, so add a simple body and push it into the background.
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <mesh position={[0, 1.12, 0]}>
         <cylinderGeometry args={[0.34, 0.58, 2.24, 6]} />
@@ -289,20 +304,16 @@ export function WindmillModel({ position = [11.2, 0, -10.8], rotationY = 1.2, sc
 
 export function WatermillModel({ position = [-8.8, 0, -7.7], rotationY = -0.88, scale = 2.2 }: ModelTransformProps) {
   const wheelRef = useRef<Group>(null);
-  useFrame((_, delta) => { if (wheelRef.current) wheelRef.current.rotation.z += delta * 0.42; });
+  useFrame((_, delta) => { if (wheelRef.current) wheelRef.current.rotation.x += delta * 0.42; });
   return (
-    // Kenney watermill origin is centered, so align the base before scaling.
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
-      <LowPolyModel
-        url={MODEL_PATHS.watermill}
-        fallback={<WatermillFallback />}
-        pastelTint="#fff0df"
-        tintStrength={0.05}
-        alignBottomToGround
-      />
-      <group ref={wheelRef} position={[0.62, 0.9, 0.48]}>
-        <mesh><torusGeometry args={[0.62, 0.09, 8, 16]} /><meshStandardMaterial color="#a97045" roughness={0.9} /></mesh>
-        {[0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].map((angle) => <mesh key={angle} rotation={[0, 0, angle]}><boxGeometry args={[1.15, 0.08, 0.08]} /><meshStandardMaterial color="#bb8154" /></mesh>)}
+      <group ref={wheelRef} position={[0, 0.9, 0]}>
+        <LowPolyModel
+          url={MODEL_PATHS.watermill}
+          fallback={<WatermillFallback />}
+          pastelTint="#fff0df"
+          tintStrength={0.05}
+        />
       </group>
     </group>
   );

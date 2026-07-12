@@ -3,14 +3,18 @@ import { useFrame } from "@react-three/fiber";
 import { memo, useRef } from "react";
 import type { Group } from "three";
 import { getHotspotsForScene, type Hotspot } from "../../data/hotspots";
+import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
+import { useAdminLayoutStore } from "../../store/adminLayoutStore";
+import { HOTSPOT_MARKER_VISUALS } from "./hotspotMarkerVisuals";
 
 export function HotspotMarkers() {
   const activeScene = useGameStore((state) => state.activeScene);
+  const townOverrides = useAdminLayoutStore((state) => state.content.overrides);
 
   return (
     <>
-      {getHotspotsForScene(activeScene)
+      {getHotspotsForScene(activeScene, townOverrides)
         .filter((hotspot) => hotspot.modal.variant !== "animal")
         .map((hotspot) => (
           <HotspotMarker key={hotspot.id} hotspot={hotspot} />
@@ -32,8 +36,12 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
   });
 
   const isAnimal = hotspot.modal.variant === "animal";
+  const markerVisual = isNear ? HOTSPOT_MARKER_VISUALS.near : HOTSPOT_MARKER_VISUALS.idle;
   const handleInteract = () => {
     if (hotspot.action?.type === "scene") {
+      if (hotspot.action.targetScene === "room") {
+        recordQuestEvent("ENTER_ROOM", 1, { id: hotspot.id, targetScene: hotspot.action.targetScene });
+      }
       setScene(hotspot.action.targetScene, hotspot.action.spawnPosition);
       return;
     }
@@ -52,7 +60,7 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
         }}
       >
         <circleGeometry args={[hotspot.radius, 24]} />
-        <meshBasicMaterial color={isNear ? "#fff4c8" : "#f4dccf"} transparent opacity={isNear ? 0.34 : 0.16} />
+        <meshBasicMaterial color={markerVisual.color} transparent opacity={markerVisual.opacity} />
       </mesh>
       <group ref={groupRef}>
         <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>

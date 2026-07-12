@@ -4,7 +4,17 @@ import { assetsById, type AssetId } from "../data/assets";
 import type { DefaultBuildObject } from "../data/defaultBuildLayout";
 import { recordQuestEvent, useQuestStore } from "../game/questStore";
 import type { Vec3 } from "../types";
-import { createDefaultEditorObjects, resetEditorObjects } from "./editorLayoutDefaults";
+import { createDefaultEditorObjects } from "./editorLayoutDefaults";
+import {
+  adjustHeight,
+  adjustScale,
+  getAssetTransformLimits,
+  normalizeStoredItemCounts,
+  storeSceneObject,
+  takeStoredItem,
+  removeRetiredBaseObjects,
+  type StoredItemCounts,
+} from "./editorOperations";
 
 export type EditorMode = "walk" | "build";
 export type TransformMode = "translate" | "rotate" | "scale";
@@ -15,18 +25,23 @@ type EditorState = {
   mode: EditorMode;
   transformMode: TransformMode;
   objects: SceneObject[];
+  storedItems: StoredItemCounts;
   selectedObjectId: string | null;
   setMode: (mode: EditorMode) => void;
   setTransformMode: (mode: TransformMode) => void;
   addObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
+  addStoredObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
+  addAdminObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
   selectObject: (id: string | null) => void;
-  updateObjectTransform: (id: string, transform: Partial<Pick<SceneObject, "position" | "rotation" | "scale">>) => void;
+  updateObjectTransform: (id: string, transform: Partial<Pick<SceneObject, "position" | "rotation" | "scale" | "metadata">>) => void;
   deleteObject: (id: string) => void;
   deleteSelectedObject: () => void;
+  storeSelectedObject: () => boolean;
   duplicateSelectedObject: () => boolean;
   rotateSelectedObject: (direction: -1 | 1) => void;
   scaleSelectedObject: (direction: -1 | 1) => void;
-  resetLayout: () => void;
+  adjustSelectedObjectHeight: (direction: -1 | 1) => void;
+  adjustSelectedObjectOpacity: (direction: -1 | 1) => void;
 };
 
 const STORAGE_KEY = "pastel-plaza-build-layout";
@@ -49,13 +64,21 @@ function offsetForDuplicate(position: Vec3): Vec3 {
   return [position[0] + 0.85, position[1], position[2] - 0.85];
 }
 
-function scaleVector(scale: Vec3, direction: -1 | 1): Vec3 {
-  const multiplier = direction > 0 ? 1.12 : 1 / 1.12;
-  return scale.map((value) => Math.max(0.18, Math.min(5, Math.round(value * multiplier * 1000) / 1000))) as Vec3;
-}
-
 function rotateY(rotation: Vec3, direction: -1 | 1): Vec3 {
   return [rotation[0], Math.round((rotation[1] + direction * (Math.PI / 12)) * 1000) / 1000, rotation[2]];
+}
+
+function createPlacedObject(assetId: AssetId, objects: SceneObject[], nearPosition?: Vec3): SceneObject {
+  const asset = assetsById[assetId];
+  return {
+    id: createObjectId(),
+    assetId,
+    position: nextPlacement(objects, nearPosition),
+    rotation: [0, 0, 0],
+    scale: [...asset.defaultScale],
+    label: asset.name,
+    metadata: asset.metadata ?? {},
+  };
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -64,6 +87,7 @@ export const useEditorStore = create<EditorState>()(
       mode: "walk",
       transformMode: "translate",
       objects: createDefaultEditorObjects(),
+      storedItems: {},
       selectedObjectId: null,
       setMode: (mode) =>
         set({
@@ -82,15 +106,7 @@ export const useEditorStore = create<EditorState>()(
         }
 
         const objects = get().objects;
-        const object: SceneObject = {
-          id: createObjectId(),
-          assetId,
-          position: nextPlacement(objects, nearPosition),
-          rotation: [0, 0, 0],
-          scale: [...asset.defaultScale],
-          label: asset.name,
-          metadata: asset.metadata ?? {},
-        };
+        const object = createPlacedObject(assetId, objects, nearPosition);
 
         set({
           objects: [...objects, object],
@@ -98,6 +114,30 @@ export const useEditorStore = create<EditorState>()(
           mode: "build",
         });
         recordQuestEvent("PLACE_ITEM", 1, { id: assetId, objectId: object.id });
+        return true;
+      },
+      addStoredObject: (assetId, nearPosition) => {
+        const state = get();
+        const result = takeStoredItem(state.storedItems, assetId);
+        if (!result.taken || !assetsById[assetId]) {
+          return false;
+        }
+
+        const object = createPlacedObject(assetId, state.objects, nearPosition);
+        set({
+          objects: [...state.objects, object],
+          storedItems: result.storedItems,
+          selectedObjectId: object.id,
+          mode: "build",
+        });
+        recordQuestEvent("PLACE_ITEM", 1, { id: assetId, objectId: object.id });
+        return true;
+      },
+      addAdminObject: (assetId, nearPosition) => {
+        if (!assetsById[assetId]) return false;
+        const objects = get().objects;
+        const object = createPlacedObject(assetId, objects, nearPosition);
+        set({ objects: [...objects, object], selectedObjectId: object.id });
         return true;
       },
       selectObject: (selectedObjectId) => set({ selectedObjectId }),
@@ -142,6 +182,20 @@ export const useEditorStore = create<EditorState>()(
         recordQuestEvent("PLACE_ITEM", 1, { id: selected.assetId, objectId: clone.id });
         return true;
       },
+      storeSelectedObject: () => {
+        const selectedObjectId = get().selectedObjectId;
+        if (!selectedObjectId) {
+          return false;
+        }
+
+        const result = storeSceneObject(get().objects, get().storedItems, selectedObjectId);
+        if (!result.storedObject) {
+          return false;
+        }
+
+        set({ objects: result.objects, storedItems: result.storedItems, selectedObjectId: null });
+        return true;
+      },
       rotateSelectedObject: (direction) => {
         const selectedObjectId = get().selectedObjectId;
         if (!selectedObjectId) {
@@ -162,15 +216,53 @@ export const useEditorStore = create<EditorState>()(
 
         set((state) => ({
           objects: state.objects.map((object) =>
-            object.id === selectedObjectId ? { ...object, scale: scaleVector(object.scale, direction) } : object
+            object.id === selectedObjectId
+              ? { ...object, scale: adjustScale(object.scale, direction, getAssetTransformLimits(object.assetId).minScale) }
+              : object
           ),
         }));
       },
-      resetLayout: () => set(resetEditorObjects()),
+      adjustSelectedObjectHeight: (direction) => {
+        const selectedObjectId = get().selectedObjectId;
+        if (!selectedObjectId) {
+          return;
+        }
+
+        set((state) => ({
+          objects: state.objects.map((object) =>
+            object.id === selectedObjectId
+              ? { ...object, position: adjustHeight(object.position, direction, getAssetTransformLimits(object.assetId)) }
+              : object
+          ),
+        }));
+      },
+      adjustSelectedObjectOpacity: (direction) => {
+        const selectedObjectId = get().selectedObjectId;
+        if (!selectedObjectId) return;
+        set((state) => ({ objects: state.objects.map((object) => object.id === selectedObjectId ? {
+          ...object,
+          metadata: { ...object.metadata, opacity: Math.max(0.1, Math.min(1, Math.round(((typeof object.metadata.opacity === "number" ? object.metadata.opacity : 0.7) + direction * 0.1) * 10) / 10)) },
+        } : object) }));
+      },
     }),
     {
       name: STORAGE_KEY,
-      partialize: (state) => ({ objects: state.objects }),
+      version: 2,
+      migrate: (persisted, version) => {
+        if (version >= 2 || !persisted || typeof persisted !== "object") return persisted as EditorState;
+        const saved = persisted as Partial<EditorState>;
+        return { ...saved, objects: Array.isArray(saved.objects) ? removeRetiredBaseObjects(saved.objects) : saved.objects } as EditorState;
+      },
+      partialize: (state) => ({ objects: state.objects, storedItems: state.storedItems }),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<EditorState> | undefined;
+        return {
+          ...current,
+          ...saved,
+          objects: Array.isArray(saved?.objects) ? saved.objects : current.objects,
+          storedItems: normalizeStoredItemCounts(saved?.storedItems),
+        };
+      },
     }
   )
 );

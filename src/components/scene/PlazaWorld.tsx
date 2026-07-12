@@ -68,6 +68,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
   const overrides = useAdminLayoutStore((state) => state.content.overrides);
   const selectAsset = useAdminLayoutStore((state) => state.selectAsset);
   const updateTransform = useAdminLayoutStore((state) => state.updateTransform);
+  const selectPlacedObject = useEditorStore((state) => state.selectObject);
 
   if (mode !== "build" && !isAdminDragEnabled) {
     return <TownAssetModel assetId={item.assetId} position={item.position} rotationY={item.rotation[1]} scale={item.scale} />;
@@ -98,6 +99,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
         }
 
         event.stopPropagation();
+        selectPlacedObject(null);
         selectAsset(item.id);
         isDraggingRef.current = true;
         dragOffsetRef.current.set(item.position[0], 0, item.position[2]).sub(dragPointerGround);

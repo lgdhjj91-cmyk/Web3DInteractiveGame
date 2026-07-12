@@ -93,7 +93,7 @@ export const townLayoutItems: TownLayoutItem[] = [
   item("market-crate-rock-a", "rock-small", "market", [5.55, 0, 2.15], 0.15, [0.72, 0.72, 0.72]),
   item("market-lantern", "lantern", "market", [6.2, 0, 4.2], -0.25, [0.85, 0.85, 0.85]),
 
-  item("camp-collection", "camping", "nature_camp", [-38.5, -0.83, 7.15], (-244.992 * Math.PI) / 180, [2.4225, 2.4225, 2.4225]),
+  item("camp-collection", "camping", "nature_camp", [-38.505, -0.83, 7.137], -4.275917041045948, [2.4225, 2.4225, 2.4225]),
   item("camp-fire", "campfire", "nature_camp", [-20.15, 0, 9.65], -0.35, [0.84, 0.84, 0.84]),
   // The source nature model is much wider than it appears. Keep its larger lowered forest behind the open barn paddock.
   item("camp-nature-island", "nature", "nature_camp", [-39.7, -7.815, 49], (191.941 * Math.PI) / 180, [11.2, 11.2, 11.2]),

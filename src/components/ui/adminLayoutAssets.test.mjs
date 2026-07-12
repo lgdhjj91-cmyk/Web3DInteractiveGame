@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { getAdminAssetPickerLabel, getAdminAssetsForScene } from "./adminLayoutAssets.ts";
+import { readFileSync } from "node:fs";
 
 const townAssets = getAdminAssetsForScene("town");
 const roomAssets = getAdminAssetsForScene("room");
@@ -11,4 +12,8 @@ assert.deepEqual(
   "room picker exposes exactly the requested decorations"
 );
 assert.equal(getAdminAssetPickerLabel("town"), "Town asset");
+const panelSource = readFileSync(new URL("./AdminLayoutPanel.tsx", import.meta.url), "utf8");
+assert.match(panelSource, /User-placed asset/);
+assert.match(panelSource, /Add asset for free/);
+assert.match(panelSource, /Opacity/);
 assert.equal(getAdminAssetPickerLabel("room"), "Room asset");

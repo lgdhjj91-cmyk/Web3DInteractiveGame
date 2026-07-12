@@ -5,7 +5,6 @@ import { useEditorStore, type EditorMode } from "./editorStore";
 export function BuildModeToolbar() {
   const mode = useEditorStore((state) => state.mode);
   const setMode = useEditorStore((state) => state.setMode);
-  const resetLayout = useEditorStore((state) => state.resetLayout);
   const hasSelection = useEditorStore((state) => state.selectedObjectId !== null);
 
   useEffect(() => {
@@ -45,6 +44,12 @@ export function BuildModeToolbar() {
       } else if (event.code === "Minus" || event.code === "NumpadSubtract") {
         event.preventDefault();
         state.scaleSelectedObject(-1);
+      } else if (event.code === "KeyR") {
+        event.preventDefault();
+        state.adjustSelectedObjectHeight(1);
+      } else if (event.code === "KeyF") {
+        event.preventDefault();
+        state.adjustSelectedObjectHeight(-1);
       }
     };
 
@@ -53,25 +58,24 @@ export function BuildModeToolbar() {
   }, []);
 
   return (
-    <div className={`build-mode-ui build-mode-ui--${mode}`}>
-      <div className="mode-switcher" aria-label="World mode">
-        <ModeButton label="Walk" value="walk" activeMode={mode} onSelect={setMode} />
-        <ModeButton label="Build" value="build" activeMode={mode} onSelect={setMode} />
-      </div>
-      {mode === "build" ? (
-        <div className="build-toolbar" aria-label="Editor toolbar">
-          <div className="drag-help" aria-hidden="true">
-            <strong>Drag</strong>
-            <span>Drag a town asset or placed item</span>
-          </div>
-          <SelectedObjectControls />
-          {!hasSelection ? <span className="build-toolbar__hint">Click an object</span> : null}
-          <button className="build-toolbar__reset" type="button" onClick={resetLayout}>
-            Reset Layout
-          </button>
+    <>
+      <div className={`build-mode-ui build-mode-ui--${mode}`}>
+        <div className="mode-switcher" aria-label="World mode">
+          <ModeButton label="Walk" value="walk" activeMode={mode} onSelect={setMode} />
+          <ModeButton label="Build" value="build" activeMode={mode} onSelect={setMode} />
         </div>
-      ) : null}
-    </div>
+        {mode === "build" ? (
+          <div className="build-toolbar" aria-label="Editor toolbar">
+            <div className="drag-help" aria-hidden="true">
+              <strong>Drag</strong>
+              <span>Drag a town asset or placed item</span>
+            </div>
+            {!hasSelection ? <span className="build-toolbar__hint">Click an object</span> : null}
+          </div>
+        ) : null}
+      </div>
+      {mode === "build" ? <SelectedObjectControls /> : null}
+    </>
   );
 }
 

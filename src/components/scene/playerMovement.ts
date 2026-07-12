@@ -50,6 +50,10 @@ export function createMovementState(): PlayerMovementState {
   };
 }
 
+export function isPlayerInputBlocked(activeModalId: string | null) {
+  return activeModalId !== null;
+}
+
 export function updatePlayerMovement({ delta, yaw, input, position, rotationY, state, bounds = DEFAULT_BOUNDS }: UpdatePlayerMovementParams) {
   const moveDirection = cameraRelativeMoveDirection(input, yaw);
   const nextPosition = { ...position };

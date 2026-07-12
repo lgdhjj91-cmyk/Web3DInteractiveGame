@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { DEFAULT_BUILD_OBJECTS, cloneDefaultBuildObjects } from "./defaultBuildLayout.ts";
 
-assert.equal(DEFAULT_BUILD_OBJECTS.length, 23);
-assert.equal(new Set(DEFAULT_BUILD_OBJECTS.map((object) => object.id)).size, 23);
+assert.equal(DEFAULT_BUILD_OBJECTS.length, 34);
+assert.equal(new Set(DEFAULT_BUILD_OBJECTS.map((object) => object.id)).size, 34);
 assert.deepEqual(
   Object.fromEntries(
     ["wooden-deer", "road", "path-stone", "floor-stone"].map((assetId) => [

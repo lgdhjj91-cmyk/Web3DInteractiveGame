@@ -55,7 +55,7 @@ const defaultCamp = townLayoutItems.find((item) => item.id === "camp-collection"
 const defaultNature = townLayoutItems.find((item) => item.id === "camp-nature-island");
 const defaultBarn = townLayoutItems.find((item) => item.id === "camp-barn");
 
-assert.deepEqual(defaultCamp?.position, [-38.5, -0.83, 7.15], "camp reset defaults match the approved admin values");
+assert.deepEqual(defaultCamp?.position, [-38.505, -0.83, 7.137], "camp reset defaults match the approved admin values");
 assert.deepEqual(defaultNature?.position, [-39.7, -7.815, 49], "nature reset defaults match the approved admin values");
 assert.deepEqual(defaultBarn?.position, [-35.9, 0.1, 35.5], "barn reset defaults match the approved admin values");
 assert.equal(Number(((defaultCamp?.rotation[1] ?? 0) * 180 / Math.PI).toFixed(3)), -244.992, "camp rotation matches the approved value");

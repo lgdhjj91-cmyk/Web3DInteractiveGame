@@ -35,6 +35,17 @@ export const DEFAULT_BUILD_OBJECTS = [
   { id: "c2a70cc2-07e8-4c94-9efa-28177ecefac1", assetId: "floor-stone", position: [2.976, 0, 2.848], rotation: [0, 0, 0], scale: [1, 1, 1], label: "Brown Plaza Tile Copy Copy Copy", metadata: { buildCost: 0 } },
   { id: "dc27dc1f-0409-4cbb-9b41-635b9778ff5c", assetId: "floor-stone", position: [3.948, 0, 2.858], rotation: [0, 0, 0], scale: [1, 1, 1], label: "Brown Plaza Tile Copy Copy Copy Copy", metadata: { buildCost: 0 } },
   { id: "8e689555-7fbf-4331-bede-7d74c95ab126", assetId: "floor-stone", position: [4.884, 0, 2.858], rotation: [0, 0, 0], scale: [1, 1, 1], label: "Brown Plaza Tile Copy Copy Copy Copy Copy", metadata: { buildCost: 0 } },
+  { id: "b10c7c16-b044-431d-8441-e76924aec768", assetId: "canal", position: [-35.89733386065632, 0, -11.348301808778803], rotation: [0, 0, 0], scale: [0.000003, 0.000003, 0.000003], label: "Canal", metadata: { buildCost: 0 } },
+  { id: "86dc027b-e72c-46f8-ba8b-d61e2238572f", assetId: "animated-smoke", position: [-35.376, 0, 8.636], rotation: [0, 0, 0], scale: [1, 1, 1], label: "Animated Smoke", metadata: { buildCost: 0, opacity: 1 } },
+  { id: "8185dc99-3469-4165-b59d-b9b15dcb9537", assetId: "waterfall", position: [-53.221, -8.6, -38.65], rotation: [0, 0, 0], scale: [2, 2, 2], label: "Waterfall", metadata: { buildCost: 0 } },
+  { id: "ff8b07dd-719f-43d3-bf23-3b4e47cae082", assetId: "pond", position: [-49.666, -0.69, -8.759], rotation: [0, 1.8325957145940461, 0], scale: [2, 2, 2], label: "Pond", metadata: { buildCost: 0 } },
+  { id: "87be2fe5-1835-471b-85b5-1da96b4031b9", assetId: "river-flow", position: [-52.537, -0.1, -24.081], rotation: [0, 5.323254218582705, 0], scale: [3, 3, 3], label: "River Flow", metadata: { buildCost: 0 } },
+  { id: "5f802b4c-c71b-433e-98d3-3976b2860956", assetId: "river-flow", position: [-50.267, -0.1, -24.354], rotation: [0, -0.9599310885968813, 0], scale: [3, 3, 3], label: "River Flow", metadata: { buildCost: 0 } },
+  { id: "e5dd81b6-94a1-4f88-99ba-5b9aa4f83a05", assetId: "animated-smoke", position: [-34.907, 0, 9.531], rotation: [0, 1.9198621771937625, 0], scale: [1, 1, 1], label: "Animated Smoke", metadata: { buildCost: 0, opacity: 1 } },
+  { id: "176b8d56-19f7-4c31-8cf1-30f83900e958", assetId: "animated-smoke", position: [-35.17, 1.2, 8.027], rotation: [0, 2.2689280275926285, 0], scale: [1.5, 1.5, 1.5], label: "Animated Smoke", metadata: { buildCost: 0, opacity: 1 } },
+  { id: "1cc7e03a-9b59-478a-9c6c-390a68d9ac0d", assetId: "river-flow", position: [-27.489, -0.2, 36.321], rotation: [0, 0.7853981633974483, 0], scale: [4, 4, 4], label: "River Flow", metadata: { buildCost: 0 } },
+  { id: "a1c8e304-9d4d-4b21-a900-83c7f09986b0", assetId: "river-flow", position: [-48.008, -0.1, 59.824], rotation: [0, 1.0471975511965976, 0], scale: [2, 2, 2], label: "River Flow", metadata: { buildCost: 0 } },
+  { id: "975cad6a-e6be-4999-b4ca-a910bbbef08c", assetId: "river-flow", position: [-41.802, -0.1, 50.477], rotation: [0, 0.7853981633974483, 0], scale: [1.3500001, 1.3500001, 1.3500001], label: "River Flow", metadata: { buildCost: 0 } },
 ] as const satisfies readonly DefaultBuildObject[];
 
 export function cloneDefaultBuildObjects(): DefaultBuildObject[] {

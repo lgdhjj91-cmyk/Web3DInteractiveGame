@@ -1,0 +1,251 @@
+import { create } from "zustand";
+
+export const ROOM_CONTENT_STORAGE_KEY = "pastel-plaza-room-content:v1";
+
+export type RoomBookmark = {
+  id: string;
+  title: string;
+  url: string;
+};
+
+export type RoomContent = {
+  photoDataUrl: string | null;
+  wallFramePhotos: {
+    left: string | null;
+    right: string | null;
+  };
+  bookmarks: RoomBookmark[];
+  whiteboardMemo: string;
+  whiteboardDrawingDataUrl: string | null;
+  sleepCount: number;
+  lastSleptAt: string | null;
+};
+
+export type WallFrameId = keyof RoomContent["wallFramePhotos"];
+
+type BookmarkInput = {
+  title: string;
+  url: string;
+};
+
+type StorageLike = {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+};
+
+type RoomContentStore = {
+  content: RoomContent;
+  setPhotoDataUrl: (photoDataUrl: string | null) => void;
+  setWallFramePhoto: (frameId: WallFrameId, photoDataUrl: string | null) => void;
+  addBookmarkEntry: (input: BookmarkInput) => void;
+  removeBookmarkEntry: (id: string) => void;
+  setWhiteboardMemo: (memo: string) => void;
+  setWhiteboardDrawing: (drawingDataUrl: string | null) => void;
+  sleep: (now?: Date) => void;
+};
+
+export const useRoomContentStore = create<RoomContentStore>((set, get) => ({
+  content: loadRoomContent(),
+  setPhotoDataUrl: (photoDataUrl) => {
+    const content = savePhoto(get().content, photoDataUrl);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+  setWallFramePhoto: (frameId, photoDataUrl) => {
+    const content = saveWallFramePhoto(get().content, frameId, photoDataUrl);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+  addBookmarkEntry: (input) => {
+    const content = addBookmark(get().content, input);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+  removeBookmarkEntry: (id) => {
+    const content = removeBookmark(get().content, id);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+  setWhiteboardMemo: (memo) => {
+    const content = saveWhiteboardMemo(get().content, memo);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+  setWhiteboardDrawing: (drawingDataUrl) => {
+    const content = saveWhiteboardDrawing(get().content, drawingDataUrl);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+  sleep: (now) => {
+    const content = sleepInBed(get().content, now);
+    saveRoomContent(undefined, content);
+    set({ content });
+  },
+}));
+
+export function createDefaultRoomContent(): RoomContent {
+  return {
+    photoDataUrl: null,
+    wallFramePhotos: { left: null, right: null },
+    bookmarks: [],
+    whiteboardMemo: "",
+    whiteboardDrawingDataUrl: null,
+    sleepCount: 0,
+    lastSleptAt: null,
+  };
+}
+
+export function loadRoomContent(storage: StorageLike | undefined = getBrowserStorage()): RoomContent {
+  if (!storage) {
+    return createDefaultRoomContent();
+  }
+
+  try {
+    const raw = storage.getItem(ROOM_CONTENT_STORAGE_KEY);
+    if (!raw) {
+      return createDefaultRoomContent();
+    }
+
+    return normalizeRoomContent(JSON.parse(raw));
+  } catch {
+    return createDefaultRoomContent();
+  }
+}
+
+export function saveRoomContent(storage: StorageLike | undefined = getBrowserStorage(), content: RoomContent) {
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.setItem(ROOM_CONTENT_STORAGE_KEY, JSON.stringify(normalizeRoomContent(content)));
+  } catch {
+    // localStorage can throw in private browsing, disabled storage, or quota overflow.
+  }
+}
+
+export function savePhoto(content: RoomContent, photoDataUrl: string | null): RoomContent {
+  return {
+    ...content,
+    photoDataUrl: typeof photoDataUrl === "string" && photoDataUrl.length > 0 ? photoDataUrl : null,
+  };
+}
+
+export function saveWallFramePhoto(content: RoomContent, frameId: WallFrameId, photoDataUrl: string | null): RoomContent {
+  return {
+    ...content,
+    wallFramePhotos: {
+      ...content.wallFramePhotos,
+      [frameId]: typeof photoDataUrl === "string" && photoDataUrl.length > 0 ? photoDataUrl : null,
+    },
+  };
+}
+
+export function addBookmark(content: RoomContent, input: BookmarkInput): RoomContent {
+  const url = new URL(input.url);
+  const title = input.title.trim() || url.hostname;
+
+  return {
+    ...content,
+    bookmarks: [
+      ...content.bookmarks,
+      {
+        id: `bookmark-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        url: url.toString(),
+      },
+    ],
+  };
+}
+
+export function removeBookmark(content: RoomContent, id: string): RoomContent {
+  return {
+    ...content,
+    bookmarks: content.bookmarks.filter((bookmark) => bookmark.id !== id),
+  };
+}
+
+export function saveWhiteboardMemo(content: RoomContent, whiteboardMemo: string): RoomContent {
+  return {
+    ...content,
+    whiteboardMemo,
+  };
+}
+
+export function saveWhiteboardDrawing(content: RoomContent, whiteboardDrawingDataUrl: string | null): RoomContent {
+  return {
+    ...content,
+    whiteboardDrawingDataUrl:
+      typeof whiteboardDrawingDataUrl === "string" && whiteboardDrawingDataUrl.length > 0 ? whiteboardDrawingDataUrl : null,
+  };
+}
+
+export function sleepInBed(content: RoomContent, now = new Date()): RoomContent {
+  return {
+    ...content,
+    sleepCount: content.sleepCount + 1,
+    lastSleptAt: now.toISOString(),
+  };
+}
+
+function normalizeRoomContent(value: unknown): RoomContent {
+  const defaults = createDefaultRoomContent();
+  if (!value || typeof value !== "object") {
+    return defaults;
+  }
+
+  const candidate = value as Partial<RoomContent>;
+
+  return {
+    photoDataUrl: typeof candidate.photoDataUrl === "string" ? candidate.photoDataUrl : null,
+    wallFramePhotos: normalizeWallFramePhotos(candidate.wallFramePhotos),
+    bookmarks: Array.isArray(candidate.bookmarks) ? candidate.bookmarks.flatMap(normalizeBookmark) : [],
+    whiteboardMemo: typeof candidate.whiteboardMemo === "string" ? candidate.whiteboardMemo : "",
+    whiteboardDrawingDataUrl: typeof candidate.whiteboardDrawingDataUrl === "string" ? candidate.whiteboardDrawingDataUrl : null,
+    sleepCount: typeof candidate.sleepCount === "number" && Number.isFinite(candidate.sleepCount) ? candidate.sleepCount : 0,
+    lastSleptAt: typeof candidate.lastSleptAt === "string" ? candidate.lastSleptAt : null,
+  };
+}
+
+function normalizeWallFramePhotos(value: unknown): RoomContent["wallFramePhotos"] {
+  if (!value || typeof value !== "object") {
+    return { left: null, right: null };
+  }
+
+  const candidate = value as Partial<RoomContent["wallFramePhotos"]>;
+  return {
+    left: typeof candidate.left === "string" ? candidate.left : null,
+    right: typeof candidate.right === "string" ? candidate.right : null,
+  };
+}
+
+function normalizeBookmark(value: unknown): RoomBookmark[] {
+  if (!value || typeof value !== "object") {
+    return [];
+  }
+
+  const candidate = value as Partial<RoomBookmark>;
+  if (typeof candidate.id !== "string" || typeof candidate.title !== "string" || typeof candidate.url !== "string") {
+    return [];
+  }
+
+  try {
+    return [
+      {
+        id: candidate.id,
+        title: candidate.title,
+        url: new URL(candidate.url).toString(),
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
+function getBrowserStorage(): StorageLike | undefined {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  return window.localStorage;
+}

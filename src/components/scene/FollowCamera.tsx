@@ -6,7 +6,7 @@ import { useEditorStore } from "../../editor/editorStore";
 import { useGameStore } from "../../store/gameStore";
 import { DEFAULT_CAMERA_PITCH, cameraOffsetForOrbit, clampCameraPitch } from "./cameraControls";
 
-const lookAtOffset = new Vector3(0, 1.1, 0);
+const lookAtOffset = new Vector3(0, 1.0, 0);
 const desiredPosition = new Vector3();
 const desiredLookAt = new Vector3();
 
@@ -96,7 +96,7 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
     camera.position.lerp(desiredPosition, smoothing);
     camera.lookAt(desiredLookAt);
     if (camera instanceof PerspectiveCamera) {
-      camera.fov = MathUtils.lerp(camera.fov, 45, smoothing);
+      camera.fov = MathUtils.lerp(camera.fov, 42, smoothing);
     }
     camera.updateProjectionMatrix();
   });

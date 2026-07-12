@@ -2,11 +2,16 @@ import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from "react
 import type { SceneId } from "../../store/gameStore";
 import {
   type AdminLayoutAssetId,
+  ADMIN_LAYOUT_ASSET_IDS,
   type AdminLayoutTransform,
   getAdminLayoutTransform,
   useAdminLayoutStore,
 } from "../../store/adminLayoutStore";
 import { getAdminAssetPickerLabel, getAdminAssetsForScene } from "./adminLayoutAssets";
+import { assets, type AssetId } from "../../data/assets";
+import { useEditorStore } from "../../editor/editorStore";
+import { useGameStore } from "../../store/gameStore";
+import { createLayoutExportJson, downloadLayoutExport } from "./layoutExport";
 
 const QUICK_ASSET_LABELS: Record<string, string> = {
   "camp-collection": "Camp",
@@ -30,13 +35,26 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const [password, setPasswordInput] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
+  const [assetToAdd, setAssetToAdd] = useState<AssetId>(assets[0].id);
+  const placedObjects = useEditorStore((state) => state.objects);
+  const selectedPlacedId = useEditorStore((state) => state.selectedObjectId);
+  const selectPlaced = useEditorStore((state) => state.selectObject);
+  const updatePlaced = useEditorStore((state) => state.updateObjectTransform);
+  const addAdminObject = useEditorStore((state) => state.addAdminObject);
+  const playerPosition = useGameStore((state) => state.playerPosition);
 
   const sceneAssets = getAdminAssetsForScene(activeScene);
   const activeAssetId = sceneAssets.some((asset) => asset.id === selectedAssetId) ? selectedAssetId : sceneAssets[0].id;
-  const activeTransform = getAdminLayoutTransform(activeAssetId, content.overrides);
+  const selectedPlaced = activeScene === "town" ? placedObjects.find((object) => object.id === selectedPlacedId) : undefined;
+  const activeTransform = selectedPlaced ? {
+    position: selectedPlaced.position,
+    rotationY: selectedPlaced.rotation[1],
+    scaleMultiplier: selectedPlaced.scale[0],
+  } : getAdminLayoutTransform(activeAssetId, content.overrides);
   const selectedAsset = sceneAssets.find((asset) => asset.id === activeAssetId);
   const selectedAssetLabel = QUICK_ASSET_LABELS[activeAssetId] ?? selectedAsset?.label ?? activeAssetId;
   const hasPassword = content.passwordHash !== null;
+  const resolvedAdminTransforms = Object.fromEntries(ADMIN_LAYOUT_ASSET_IDS.map((id) => [id, getAdminLayoutTransform(id, content.overrides)]));
 
   useEffect(() => {
     if (selectedAssetId !== activeAssetId) {
@@ -69,7 +87,16 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   };
 
   const updateActiveTransform = (next: Partial<AdminLayoutTransform>) => {
-    updateTransform(activeAssetId, { ...activeTransform, ...next });
+    const merged = { ...activeTransform, ...next };
+    if (selectedPlaced) {
+      updatePlaced(selectedPlaced.id, {
+        position: [...merged.position],
+        rotation: [selectedPlaced.rotation[0], merged.rotationY, selectedPlaced.rotation[2]],
+        scale: [merged.scaleMultiplier, merged.scaleMultiplier, merged.scaleMultiplier],
+      });
+    } else {
+      updateTransform(activeAssetId, merged);
+    }
   };
 
   return (
@@ -153,7 +180,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                     role="tab"
                     type="button"
                     aria-selected={asset.id === activeAssetId}
-                    onClick={() => selectAsset(asset.id)}
+                    onClick={() => { selectPlaced(null); selectAsset(asset.id); }}
                   >
                     {QUICK_ASSET_LABELS[asset.id] ?? asset.label}
                   </button>
@@ -161,7 +188,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
               </div>
               <label className="admin-layout-panel__asset-picker">
                 {getAdminAssetPickerLabel(activeScene)}
-                <select value={activeAssetId} onChange={(event) => selectAsset(event.target.value as AdminLayoutAssetId)}>
+                <select value={selectedPlaced ? "" : activeAssetId} onChange={(event) => { selectPlaced(null); selectAsset(event.target.value as AdminLayoutAssetId); }}>
                   {sceneAssets.map((asset) => (
                     <option key={asset.id} value={asset.id}>
                       {asset.label}
@@ -169,6 +196,13 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                   ))}
                 </select>
               </label>
+              {activeScene === "town" ? <label className="admin-layout-panel__asset-picker">
+                User-placed asset
+                <select value={selectedPlaced?.id ?? ""} onChange={(event) => selectPlaced(event.target.value || null)}>
+                  <option value="">Select a user asset</option>
+                  {placedObjects.map((object, index) => <option key={object.id} value={object.id}>{index + 1}. {object.label}</option>)}
+                </select>
+              </label> : null}
               <div className="admin-layout-panel__fields">
                 <NumberField
                   id={`${activeAssetId}-x`}
@@ -201,15 +235,29 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                 <NumberField
                   id={`${activeAssetId}-size`}
                   label="Size"
-                  min={0.1}
+                  min={selectedPlaced ? 0.0000001 : 0.1}
                   value={activeTransform.scaleMultiplier}
                   step={0.05}
                   onChange={(value) => updateActiveTransform({ scaleMultiplier: value })}
                 />
+                {selectedPlaced?.assetId === "animated-smoke" ? <NumberField
+                  id={`${selectedPlaced.id}-opacity`}
+                  label="Opacity"
+                  min={0.1}
+                  max={1}
+                  value={typeof selectedPlaced.metadata.opacity === "number" ? selectedPlaced.metadata.opacity : 0.7}
+                  step={0.1}
+                  onChange={(value) => updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, opacity: value } })}
+                /> : null}
               </div>
-              <button className="admin-layout-panel__reset" type="button" onClick={() => resetTransform(activeAssetId)}>
+              {!selectedPlaced ? <button className="admin-layout-panel__reset" type="button" onClick={() => resetTransform(activeAssetId)}>
                 Reset {selectedAssetLabel}
-              </button>
+              </button> : null}
+              {activeScene === "town" ? <div className="admin-layout-panel__add">
+                <label>Add asset for free<select value={assetToAdd} onChange={(event) => setAssetToAdd(event.target.value as AssetId)}>{assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>
+                <button className="admin-layout-panel__primary" type="button" onClick={() => addAdminObject(assetToAdd, playerPosition)}>Add free</button>
+              </div> : null}
+              {activeScene === "town" ? <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button> : null}
             </section>
           )}
         </aside>
@@ -223,23 +271,25 @@ type NumberFieldProps = {
   label: string;
   value: number;
   min?: number;
+  max?: number;
   step: number;
   onChange: (value: number) => void;
 };
 
-function NumberField({ id, label, value, min, step, onChange }: NumberFieldProps) {
+function NumberField({ id, label, value, min, max, step, onChange }: NumberFieldProps) {
   return (
     <label htmlFor={id}>
       {label}
       <input
         id={id}
         min={min}
+        max={max}
         step={step}
         type="number"
         value={Number(value.toFixed(3))}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           const nextValue = event.target.valueAsNumber;
-          if (Number.isFinite(nextValue) && (min === undefined || nextValue >= min)) {
+          if (Number.isFinite(nextValue) && (min === undefined || nextValue >= min) && (max === undefined || nextValue <= max)) {
             onChange(nextValue);
           }
         }}

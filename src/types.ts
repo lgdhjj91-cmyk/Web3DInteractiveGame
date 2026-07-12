@@ -4,5 +4,14 @@ export type ModalContent = {
   title: string;
   body: string;
   actionLabel?: string;
-  variant?: "default" | "ticTacToe" | "animal";
+  variant?:
+    | "default"
+    | "ticTacToe"
+    | "animal"
+    | "gallery"
+    | "photoFrame"
+    | "wallFrame"
+    | "computerBookmarks"
+    | "whiteboardMemo"
+    | "bedSleep";
 };

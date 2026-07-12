@@ -17,3 +17,7 @@ export function smokePuffPhase(phase: number) {
   const value = ((phase % 1) + 1) % 1;
   return { y: 0.2 + value * 2.4, scale: 0.6 + value * 0.8, opacity: 0.7 * (1 - value) };
 }
+
+export function riverFlowOffset(time: number, index: number, length: number) {
+  return ((time * 0.9 + index * 0.72) % length) - length / 2;
+}

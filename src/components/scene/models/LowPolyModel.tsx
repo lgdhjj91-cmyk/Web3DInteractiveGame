@@ -1,6 +1,6 @@
 import { useGLTF } from "@react-three/drei";
 import { Component, useMemo, type ReactNode } from "react";
-import { Box3, Color, Material, Mesh, Object3D, type MeshStandardMaterial } from "three";
+import { Box3, Color, Material, Mesh, Object3D, Vector3, type MeshStandardMaterial } from "three";
 
 type LowPolyModelProps = {
   url: string;
@@ -8,6 +8,7 @@ type LowPolyModelProps = {
   pastelTint?: string;
   tintStrength?: number;
   alignBottomToGround?: boolean;
+  centerOnGround?: boolean;
   removeMaterialGroups?: readonly string[];
 };
 
@@ -47,6 +48,7 @@ export function LowPolyModel({
   pastelTint = "#f7efe5",
   tintStrength = 0.18,
   alignBottomToGround = false,
+  centerOnGround = false,
   removeMaterialGroups = EMPTY_MATERIAL_GROUPS,
 }: LowPolyModelProps) {
   return (
@@ -56,6 +58,7 @@ export function LowPolyModel({
         pastelTint={pastelTint}
         tintStrength={tintStrength}
         alignBottomToGround={alignBottomToGround}
+        centerOnGround={centerOnGround}
         removeMaterialGroups={removeMaterialGroups}
       />
     </ModelErrorBoundary>
@@ -67,12 +70,14 @@ function LoadedModel({
   pastelTint,
   tintStrength,
   alignBottomToGround,
+  centerOnGround,
   removeMaterialGroups,
 }: {
   url: string;
   pastelTint: string;
   tintStrength: number;
   alignBottomToGround: boolean;
+  centerOnGround: boolean;
   removeMaterialGroups: readonly string[];
 }) {
   const { scene } = useGLTF(url);
@@ -81,13 +86,18 @@ function LoadedModel({
     const cloned = scene.clone(true);
     removeGroupedMaterialMeshes(cloned, removeMaterialGroups);
     softenModelMaterials(cloned, pastelTint, tintStrength);
-    if (alignBottomToGround) {
+    if (alignBottomToGround || centerOnGround) {
       cloned.updateMatrixWorld(true);
       const bounds = new Box3().setFromObject(cloned);
+      if (centerOnGround) {
+        const center = bounds.getCenter(new Vector3());
+        cloned.position.x -= center.x;
+        cloned.position.z -= center.z;
+      }
       cloned.position.y -= bounds.min.y;
     }
     return cloned;
-  }, [alignBottomToGround, pastelTint, removeMaterialGroups, scene, tintStrength]);
+  }, [alignBottomToGround, centerOnGround, pastelTint, removeMaterialGroups, scene, tintStrength]);
 
   return <primitive object={model} dispose={null} />;
 }

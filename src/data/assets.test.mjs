@@ -13,3 +13,7 @@ for (const assetId of ["waterfall", "pond", "canal", "animated-smoke", "river-fl
   assert.ok(assetsById[assetId], `${assetId} has a registered definition`);
   assert.equal(assetsById[assetId].buildCost, 0, `${assetId} can be placed repeatedly without coins`);
 }
+
+assert.deepEqual(assetsById.pond.defaultScale, [0.04, 0.04, 0.04]);
+assert.deepEqual(assetsById.waterfall.defaultScale, [0.08, 0.08, 0.08]);
+assert.deepEqual(assetsById.canal.defaultScale, [0.000003, 0.000003, 0.000003]);

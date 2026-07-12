@@ -2,10 +2,13 @@ import { forwardRef, useEffect, useRef, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { getHotspotsForScene } from "../../data/hotspots";
+import { getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn } from "../../data/townLayout";
 import { useEditorStore } from "../../editor/editorStore";
+import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
+import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { getNextCharacterId } from "./characterSelection";
-import { createMovementState, updatePlayerMovement, type MovementBounds } from "./playerMovement";
+import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
 import { ShinchanModel } from "./models/ShinchanModel";
@@ -30,6 +33,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const cameraYawRef = useRef(useGameStore.getState().cameraYaw);
   const movementStateRef = useRef(createMovementState());
   const lastNearHotspot = useRef<string | null>(null);
+  const activeVisitAreas = useRef(new Set<string>());
   const lastJumpRequestId = useRef(useGameStore.getState().jumpRequestId);
   const lastSceneChangeId = useRef(useGameStore.getState().sceneChangeId);
   const activeCharacterId = useGameStore((state) => state.activeCharacterId);
@@ -43,8 +47,9 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (useEditorStore.getState().mode === "build") {
+      if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
         pressedKeys.current.clear();
+        jumpQueuedRef.current = false;
         return;
       }
 
@@ -61,12 +66,16 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 
       if (event.code === "KeyE" && !event.repeat) {
         const { activeScene, nearHotspotId, openModal, setScene } = useGameStore.getState();
-        const hotspot = getHotspotsForScene(activeScene).find((item) => item.id === nearHotspotId);
+        const townOverrides = useAdminLayoutStore.getState().content.overrides;
+        const hotspot = getHotspotsForScene(activeScene, townOverrides).find((item) => item.id === nearHotspotId);
         if (!hotspot) {
           return;
         }
 
         if (hotspot.action?.type === "scene") {
+          if (hotspot.action.targetScene === "room") {
+            recordQuestEvent("ENTER_ROOM", 1, { id: hotspot.id, targetScene: hotspot.action.targetScene });
+          }
           setScene(hotspot.action.targetScene, hotspot.action.spawnPosition);
           return;
         }
@@ -105,10 +114,11 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
       lastNearHotspot.current = null;
+      activeVisitAreas.current.clear();
       setNearHotspotId(null);
     }
 
-    if (useEditorStore.getState().mode === "build") {
+    if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
       window.__THREE_GAME_DIAGNOSTICS__ = {
@@ -170,10 +180,12 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     }
 
     setPlayerPosition([group.position.x, group.position.y, group.position.z]);
+    const townOverrides = useAdminLayoutStore.getState().content.overrides;
+    recordLocationVisits(activeScene, group.position.x, group.position.z, activeVisitAreas.current, townOverrides);
 
     let closestId: string | null = null;
     let closestDistance = Infinity;
-    for (const hotspot of getHotspotsForScene(activeScene)) {
+    for (const hotspot of getHotspotsForScene(activeScene, townOverrides)) {
       const dx = hotspot.position[0] - group.position.x;
       const dz = hotspot.position[2] - group.position.z;
       const distance = Math.hypot(dx, dz);
@@ -190,8 +202,8 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   });
 
   return (
-    <group ref={mergeRefs(localRef, ref)} position={[0, 0, 3.6]}>
-      <group ref={visualRef}>
+    <group ref={mergeRefs(localRef, ref)} position={townPlayerSpawn}>
+      <group ref={visualRef} scale={0.86}>
         <ActiveCharacterModel characterId={activeCharacterId} />
       </group>
     </group>
@@ -199,9 +211,32 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 });
 
 const MOVEMENT_BOUNDS_BY_SCENE: Record<"town" | "room", MovementBounds> = {
-  town: { minX: -24, maxX: 30, minZ: -18, maxZ: 25 },
+  town: TOWN_MOVEMENT_BOUNDS,
   room: { minX: -3.4, maxX: 3.5, minZ: -2.15, maxZ: 4.1 },
 };
+
+function recordLocationVisits(
+  activeScene: "town" | "room",
+  x: number,
+  z: number,
+  activeVisitAreas: Set<string>,
+  townOverrides: ReturnType<typeof useAdminLayoutStore.getState>["content"]["overrides"]
+) {
+  for (const area of getTownVisitAreas(townOverrides)) {
+    if (area.scene !== activeScene) {
+      activeVisitAreas.delete(area.id);
+      continue;
+    }
+
+    const isInside = Math.hypot(area.x - x, area.z - z) <= area.radius;
+    if (isInside && !activeVisitAreas.has(area.id)) {
+      activeVisitAreas.add(area.id);
+      recordQuestEvent("VISIT_LOCATION", 1, { id: area.id });
+    } else if (!isInside) {
+      activeVisitAreas.delete(area.id);
+    }
+  }
+}
 
 function ActiveCharacterModel({ characterId }: { characterId: "cubone" | "cat" | "shinchan" }) {
   if (characterId === "shinchan") {
