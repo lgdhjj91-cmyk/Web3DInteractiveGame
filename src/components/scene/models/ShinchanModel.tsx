@@ -1,4 +1,5 @@
-import { useAnimations, useGLTF } from "@react-three/drei";
+import { Html, useAnimations, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { type Mesh } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -6,18 +7,32 @@ import { CHARACTER_VISUALS, SHINCHAN_MODEL_SCALE } from "../characterVisuals";
 import type { CharacterAnimationState } from "../characterAnimation";
 import { ModelErrorBoundary } from "./LowPolyModel";
 import { getShinchanPlaybackConfig } from "./shinchanAnimation";
+import { applyShinchanProceduralPose, resolveShinchanPoseBones } from "./shinchanProceduralPose";
 
 const SHINCHAN_MODEL = "/models/shinchan.glb";
 
-export function ShinchanModel({ animationState }: { animationState: CharacterAnimationState }) {
+type ShinchanModelProps = {
+  animationState: CharacterAnimationState;
+  isGreeting: boolean;
+  isSitting: boolean;
+};
+
+export function ShinchanModel({ animationState, isGreeting, isSitting }: ShinchanModelProps) {
   return (
-    <ModelErrorBoundary fallback={<ShinchanFallback />} resetKey={SHINCHAN_MODEL}>
-      <LoadedShinchanModel animationState={animationState} />
-    </ModelErrorBoundary>
+    <>
+      <ModelErrorBoundary fallback={<ShinchanFallback />} resetKey={SHINCHAN_MODEL}>
+        <LoadedShinchanModel animationState={animationState} isGreeting={isGreeting} isSitting={isSitting} />
+      </ModelErrorBoundary>
+      {isGreeting ? (
+        <Html position={[0, 1.65, 0]} center distanceFactor={8} wrapperClass="shinchan-greeting-anchor">
+          <div className="shinchan-greeting-bubble" role="status">Hi!</div>
+        </Html>
+      ) : null}
+    </>
   );
 }
 
-function LoadedShinchanModel({ animationState }: { animationState: CharacterAnimationState }) {
+function LoadedShinchanModel({ animationState, isGreeting, isSitting }: ShinchanModelProps) {
   const { scene, animations } = useGLTF(SHINCHAN_MODEL);
   const clonedScene = useMemo(() => {
     const cloned = clone(scene);
@@ -30,6 +45,11 @@ function LoadedShinchanModel({ animationState }: { animationState: CharacterAnim
     return cloned;
   }, [scene]);
   const { actions } = useAnimations(animations, clonedScene);
+  const poseBones = useMemo(() => resolveShinchanPoseBones(clonedScene), [clonedScene]);
+
+  useFrame((state) => {
+    applyShinchanProceduralPose(poseBones, isGreeting, isSitting, state.clock.elapsedTime);
+  });
 
   useEffect(() => {
     const action = actions[animationState];

@@ -9,6 +9,7 @@ import { useGameStore } from "../../store/gameStore";
 import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { getNextCharacterId } from "./characterSelection";
 import { getCharacterAnimationState, type CharacterAnimationState } from "./characterAnimation";
+import { createShinchanActionState, GREETING_DURATION_MS, reduceShinchanAction, type ShinchanActionState } from "./shinchanActions";
 import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
@@ -22,6 +23,8 @@ declare global {
       playerPosition: [number, number, number];
       isGrounded: boolean;
       isMoving: boolean;
+      isGreeting: boolean;
+      isSitting: boolean;
     };
   }
 }
@@ -36,6 +39,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const lastNearHotspot = useRef<string | null>(null);
   const activeVisitAreas = useRef(new Set<string>());
   const lastJumpRequestId = useRef(useGameStore.getState().jumpRequestId);
+  const lastSitRequestId = useRef(useGameStore.getState().sitRequestId);
   const lastSceneChangeId = useRef(useGameStore.getState().sceneChangeId);
   const lastAnimationStateRef = useRef<CharacterAnimationState>("idle");
   const activeCharacterId = useGameStore((state) => state.activeCharacterId);
@@ -46,13 +50,30 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const setNearHotspotId = useGameStore((state) => state.setNearHotspotId);
   const touchInput = useGameStore((state) => state.touchInput);
   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
+  const sitRequestId = useGameStore((state) => state.sitRequestId);
   const [animationState, setAnimationState] = useState<CharacterAnimationState>("idle");
+  const [shinchanAction, setShinchanAction] = useState<ShinchanActionState>(createShinchanActionState);
 
   const dispatchAnimationState = (nextState: CharacterAnimationState) => {
     if (lastAnimationStateRef.current === nextState) return;
     lastAnimationStateRef.current = nextState;
     setAnimationState(nextState);
   };
+
+  const dispatchShinchanAction = (event: Parameters<typeof reduceShinchanAction>[1]) => {
+    setShinchanAction((current) => reduceShinchanAction(current, event));
+  };
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => dispatchShinchanAction({ type: "greeting-timeout" }), GREETING_DURATION_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    if (activeCharacterId !== "shinchan") {
+      dispatchShinchanAction({ type: "interrupt", reason: "character-change" });
+    }
+  }, [activeCharacterId]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -66,6 +87,10 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 
       if (event.code === "Space" && !event.repeat) {
         jumpQueuedRef.current = true;
+      }
+
+      if (event.code === "KeyX" && !event.repeat) {
+        dispatchShinchanAction({ type: "toggle-sit", characterId: useGameStore.getState().activeCharacterId });
       }
 
       if (event.code === "KeyC" && !event.repeat) {
@@ -126,18 +151,22 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       activeVisitAreas.current.clear();
       setNearHotspotId(null);
       dispatchAnimationState("idle");
+      dispatchShinchanAction({ type: "interrupt", reason: "scene-change" });
     }
 
     if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
       dispatchAnimationState("idle");
+      dispatchShinchanAction({ type: "interrupt", reason: "blocked" });
       window.__THREE_GAME_DIAGNOSTICS__ = {
         activeCharacterId,
         activeScene,
         playerPosition: [group.position.x, group.position.y, group.position.z],
         isGrounded: movementStateRef.current.isGrounded,
         isMoving: false,
+        isGreeting: false,
+        isSitting: false,
       };
       return;
     }
@@ -157,14 +186,28 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       lastJumpRequestId.current = jumpRequestId;
     }
 
+    const hasTouchSit = sitRequestId !== lastSitRequestId.current;
+    if (hasTouchSit) {
+      lastSitRequestId.current = sitRequestId;
+      dispatchShinchanAction({ type: "toggle-sit", characterId: activeCharacterId });
+    }
+
+    const wantsMovement = x !== 0 || z !== 0;
+    const wantsJump = jumpQueuedRef.current || hasTouchJump;
+    const interruptsAction = wantsMovement || isSprinting || wantsJump;
+    if (interruptsAction && (shinchanAction.isGreeting || shinchanAction.isSitting)) {
+      dispatchShinchanAction({ type: "interrupt", reason: wantsJump ? "jump" : "movement" });
+    }
+    const holdSittingPose = shinchanAction.isSitting && !interruptsAction;
+
     const movement = updatePlayerMovement({
       delta: Math.min(delta, 0.05),
       yaw: cameraYawRef.current,
       input: {
-        x,
-        z,
-        sprint: isSprinting,
-        jump: jumpQueuedRef.current || hasTouchJump,
+        x: holdSittingPose ? 0 : x,
+        z: holdSittingPose ? 0 : z,
+        sprint: holdSittingPose ? false : isSprinting,
+        jump: holdSittingPose ? false : wantsJump,
       },
       position: group.position,
       rotationY: group.rotation.y,
@@ -187,6 +230,8 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       playerPosition: [group.position.x, group.position.y, group.position.z],
       isGrounded: movement.isGrounded,
       isMoving: movement.isMoving,
+      isGreeting: activeCharacterId === "shinchan" && shinchanAction.isGreeting,
+      isSitting: activeCharacterId === "shinchan" && shinchanAction.isSitting,
     };
 
     const visual = visualRef.current;
@@ -221,7 +266,12 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   return (
     <group ref={mergeRefs(localRef, ref)} position={townPlayerSpawn}>
       <group ref={visualRef} scale={0.86}>
-        <ActiveCharacterModel characterId={activeCharacterId} animationState={animationState} />
+        <ActiveCharacterModel
+          characterId={activeCharacterId}
+          animationState={animationState}
+          isGreeting={shinchanAction.isGreeting}
+          isSitting={shinchanAction.isSitting}
+        />
       </group>
     </group>
   );
@@ -258,12 +308,16 @@ function recordLocationVisits(
 function ActiveCharacterModel({
   characterId,
   animationState,
+  isGreeting,
+  isSitting,
 }: {
   characterId: "cubone" | "cat" | "shinchan";
   animationState: CharacterAnimationState;
+  isGreeting: boolean;
+  isSitting: boolean;
 }) {
   if (characterId === "shinchan") {
-    return <ShinchanModel animationState={animationState} />;
+    return <ShinchanModel animationState={animationState} isGreeting={isGreeting} isSitting={isSitting} />;
   }
 
   if (characterId === "cat") {

@@ -4,6 +4,7 @@ import { AdminLayoutPanel } from "./components/ui/AdminLayoutPanel";
 import { InteractionPrompt } from "./components/ui/InteractionPrompt";
 import { ModalOverlay } from "./components/ui/ModalOverlay";
 import { TouchControls } from "./components/ui/TouchControls";
+import { PlayerControlHint } from "./components/ui/PlayerControlHint";
 import { AssetLibrary } from "./editor/AssetLibrary";
 import { BuildModeToolbar } from "./editor/BuildModeToolbar";
 import { useEditorStore } from "./editor/editorStore";
@@ -35,6 +36,7 @@ export default function App() {
       {isTown ? <BuildModeToolbar /> : null}
       {isTown ? <AssetLibrary /> : null}
       {!isBuildMode ? <CharacterSwitcher /> : null}
+      {!isBuildMode ? <PlayerControlHint /> : null}
       {!isBuildMode ? <InteractionPrompt /> : null}
       {!isBuildMode ? <TouchControls /> : null}
       <ModalOverlay />

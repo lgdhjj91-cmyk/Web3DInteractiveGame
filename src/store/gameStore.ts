@@ -23,6 +23,7 @@ type GameState = {
   touchInput: InputVector;
   cameraYaw: number;
   jumpRequestId: number;
+  sitRequestId: number;
   setPlayerPosition: (position: Vec3) => void;
   setScene: (activeScene: SceneId, spawnPosition: Vec3) => void;
   setActiveCharacterId: (id: CharacterId) => void;
@@ -32,6 +33,7 @@ type GameState = {
   setTouchInput: (input: InputVector) => void;
   setCameraYaw: (cameraYaw: number) => void;
   requestJump: () => void;
+  requestSit: () => void;
 };
 
 export const useGameStore = create<GameState>((set) => ({
@@ -45,6 +47,7 @@ export const useGameStore = create<GameState>((set) => ({
   touchInput: { x: 0, z: 0 },
   cameraYaw: 0,
   jumpRequestId: 0,
+  sitRequestId: 0,
   setPlayerPosition: (playerPosition) => set({ playerPosition }),
   setScene: (activeScene, sceneSpawnPosition) =>
     set((state) => ({
@@ -72,4 +75,5 @@ export const useGameStore = create<GameState>((set) => ({
   setTouchInput: (touchInput) => set({ touchInput }),
   setCameraYaw: (cameraYaw) => set({ cameraYaw }),
   requestJump: () => set((state) => ({ jumpRequestId: state.jumpRequestId + 1 })),
+  requestSit: () => set((state) => ({ sitRequestId: state.sitRequestId + 1 })),
 }));
