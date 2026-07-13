@@ -16,6 +16,16 @@ export type ShinchanPoseBones = {
   rightLeg: Bone | null;
 };
 
+type RotationSnapshot = { x: number; y: number; z: number };
+
+export type ShinchanSittingPose = {
+  hipsY: number | null;
+  leftUpLeg: RotationSnapshot | null;
+  leftLeg: RotationSnapshot | null;
+  rightUpLeg: RotationSnapshot | null;
+  rightLeg: RotationSnapshot | null;
+};
+
 export function resolveShinchanPoseBones(root: Object3D): ShinchanPoseBones {
   return {
     hips: findBone(root, "mixamorigHips"),
@@ -34,11 +44,22 @@ export function resolveShinchanPoseBones(root: Object3D): ShinchanPoseBones {
   };
 }
 
+export function captureShinchanSittingPose(bones: ShinchanPoseBones): ShinchanSittingPose {
+  return {
+    hipsY: bones.hips?.position.y ?? null,
+    leftUpLeg: captureRotation(bones.leftUpLeg),
+    leftLeg: captureRotation(bones.leftLeg),
+    rightUpLeg: captureRotation(bones.rightUpLeg),
+    rightLeg: captureRotation(bones.rightLeg),
+  };
+}
+
 export function applyShinchanProceduralPose(
   bones: ShinchanPoseBones,
   isGreeting: boolean,
   isSitting: boolean,
   elapsedTime: number,
+  sittingPose: ShinchanSittingPose | null = null,
 ) {
   if (isGreeting) {
     if (bones.leftShoulder) bones.leftShoulder.rotation.z += -0.45 + Math.sin(elapsedTime * 8) * 0.22;
@@ -47,13 +68,30 @@ export function applyShinchanProceduralPose(
     if (bones.leftHand) bones.leftHand.rotation.y += Math.sin(elapsedTime * 8) * 0.35;
   }
 
-  if (isSitting) {
-    if (bones.hips) bones.hips.position.y -= 70;
-    if (bones.leftUpLeg) bones.leftUpLeg.rotation.x -= 1.2;
-    if (bones.rightUpLeg) bones.rightUpLeg.rotation.x -= 1.2;
-    if (bones.leftLeg) bones.leftLeg.rotation.x += 1.45;
-    if (bones.rightLeg) bones.rightLeg.rotation.x += 1.45;
+  if (isSitting && sittingPose) {
+    if (bones.hips && sittingPose.hipsY !== null) bones.hips.position.y = sittingPose.hipsY - 30;
+    applyRotation(bones.leftUpLeg, sittingPose.leftUpLeg, -1.2, 0.35, -0.38);
+    applyRotation(bones.rightUpLeg, sittingPose.rightUpLeg, -1.2, -0.35, 0.38);
+    applyRotation(bones.leftLeg, sittingPose.leftLeg, 0.55, 0.12, -0.18);
+    applyRotation(bones.rightLeg, sittingPose.rightLeg, 0.55, -0.12, 0.18);
   }
+}
+
+function captureRotation(bone: Bone | null): RotationSnapshot | null {
+  return bone ? { x: bone.rotation.x, y: bone.rotation.y, z: bone.rotation.z } : null;
+}
+
+function applyRotation(
+  bone: Bone | null,
+  snapshot: RotationSnapshot | null,
+  deltaX: number,
+  deltaY: number,
+  deltaZ: number,
+) {
+  if (!bone || !snapshot) return;
+  bone.rotation.x = snapshot.x + deltaX;
+  bone.rotation.y = snapshot.y + deltaY;
+  bone.rotation.z = snapshot.z + deltaZ;
 }
 
 function findBone(root: Object3D, name: string) {

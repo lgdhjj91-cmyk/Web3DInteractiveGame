@@ -1,6 +1,6 @@
 import { Html, useAnimations, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Mesh } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CHARACTER_VISUALS, SHINCHAN_MODEL_SCALE } from "../characterVisuals";
@@ -8,7 +8,12 @@ import type { CharacterAnimationState } from "../characterAnimation";
 import { GREETING_DURATION_MS } from "../shinchanActions";
 import { ModelErrorBoundary } from "./LowPolyModel";
 import { getShinchanPlaybackConfig } from "./shinchanAnimation";
-import { applyShinchanProceduralPose, resolveShinchanPoseBones } from "./shinchanProceduralPose";
+import {
+  applyShinchanProceduralPose,
+  captureShinchanSittingPose,
+  resolveShinchanPoseBones,
+  type ShinchanSittingPose,
+} from "./shinchanProceduralPose";
 
 const SHINCHAN_MODEL = "/models/shinchan.glb";
 
@@ -64,11 +69,17 @@ function LoadedShinchanModel({
   }, [scene]);
   const { actions } = useAnimations(animations, clonedScene);
   const poseBones = useMemo(() => resolveShinchanPoseBones(clonedScene), [clonedScene]);
+  const sittingPoseRef = useRef<ShinchanSittingPose | null>(null);
 
   useEffect(onReady, [onReady]);
 
   useFrame((state) => {
-    applyShinchanProceduralPose(poseBones, isGreeting, isSitting, state.clock.elapsedTime);
+    if (isSitting && !sittingPoseRef.current) {
+      sittingPoseRef.current = captureShinchanSittingPose(poseBones);
+    } else if (!isSitting) {
+      sittingPoseRef.current = null;
+    }
+    applyShinchanProceduralPose(poseBones, isGreeting, isSitting, state.clock.elapsedTime, sittingPoseRef.current);
   });
 
   useEffect(() => {
