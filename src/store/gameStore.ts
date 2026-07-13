@@ -3,7 +3,7 @@ import { hotspots } from "../data/hotspots";
 import { townPlayerSpawn } from "../data/townLayout";
 import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
-import type { CharacterId } from "../components/scene/characterSelection";
+import { DEFAULT_CHARACTER_ID, type CharacterId } from "../components/scene/characterSelection";
 
 export type SceneId = "town" | "room";
 
@@ -39,7 +39,7 @@ export const useGameStore = create<GameState>((set) => ({
   sceneSpawnPosition: townPlayerSpawn,
   sceneChangeId: 0,
   playerPosition: townPlayerSpawn,
-  activeCharacterId: "cubone",
+  activeCharacterId: DEFAULT_CHARACTER_ID,
   nearHotspotId: null,
   activeModalId: null,
   touchInput: { x: 0, z: 0 },
