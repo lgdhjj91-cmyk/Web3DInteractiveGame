@@ -1,10 +1,11 @@
 import { Html, useAnimations, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { type Mesh } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CHARACTER_VISUALS, SHINCHAN_MODEL_SCALE } from "../characterVisuals";
 import type { CharacterAnimationState } from "../characterAnimation";
+import { GREETING_DURATION_MS } from "../shinchanActions";
 import { ModelErrorBoundary } from "./LowPolyModel";
 import { getShinchanPlaybackConfig } from "./shinchanAnimation";
 import { applyShinchanProceduralPose, resolveShinchanPoseBones } from "./shinchanProceduralPose";
@@ -15,15 +16,27 @@ type ShinchanModelProps = {
   animationState: CharacterAnimationState;
   isGreeting: boolean;
   isSitting: boolean;
+  onGreetingComplete: () => void;
 };
 
-export function ShinchanModel({ animationState, isGreeting, isSitting }: ShinchanModelProps) {
+type ShinchanVisualProps = Omit<ShinchanModelProps, "onGreetingComplete">;
+
+export function ShinchanModel({ animationState, isGreeting, isSitting, onGreetingComplete }: ShinchanModelProps) {
+  const [isReady, setIsReady] = useState(false);
+  const markReady = useCallback(() => setIsReady(true), []);
+
+  useEffect(() => {
+    if (!isReady || !isGreeting) return;
+    const timeoutId = window.setTimeout(onGreetingComplete, GREETING_DURATION_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [isGreeting, isReady, onGreetingComplete]);
+
   return (
     <>
       <ModelErrorBoundary fallback={<ShinchanFallback />} resetKey={SHINCHAN_MODEL}>
-        <LoadedShinchanModel animationState={animationState} isGreeting={isGreeting} isSitting={isSitting} />
+        <LoadedShinchanModel animationState={animationState} isGreeting={isGreeting} isSitting={isSitting} onReady={markReady} />
       </ModelErrorBoundary>
-      {isGreeting ? (
+      {isReady && isGreeting ? (
         <Html position={[0, 1.65, 0]} center distanceFactor={8} wrapperClass="shinchan-greeting-anchor">
           <div className="shinchan-greeting-bubble" role="status">Hi!</div>
         </Html>
@@ -32,7 +45,12 @@ export function ShinchanModel({ animationState, isGreeting, isSitting }: Shincha
   );
 }
 
-function LoadedShinchanModel({ animationState, isGreeting, isSitting }: ShinchanModelProps) {
+function LoadedShinchanModel({
+  animationState,
+  isGreeting,
+  isSitting,
+  onReady,
+}: ShinchanVisualProps & { onReady: () => void }) {
   const { scene, animations } = useGLTF(SHINCHAN_MODEL);
   const clonedScene = useMemo(() => {
     const cloned = clone(scene);
@@ -46,6 +64,8 @@ function LoadedShinchanModel({ animationState, isGreeting, isSitting }: Shinchan
   }, [scene]);
   const { actions } = useAnimations(animations, clonedScene);
   const poseBones = useMemo(() => resolveShinchanPoseBones(clonedScene), [clonedScene]);
+
+  useEffect(onReady, [onReady]);
 
   useFrame((state) => {
     applyShinchanProceduralPose(poseBones, isGreeting, isSitting, state.clock.elapsedTime);

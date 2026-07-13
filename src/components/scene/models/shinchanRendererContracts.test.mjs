@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 
 const shinchanSource = readFileSync(new URL("./ShinchanModel.tsx", import.meta.url), "utf8");
 const playerSource = readFileSync(new URL("../Player.tsx", import.meta.url), "utf8");
+const shinchanGlb = readFileSync(new URL("../../../../public/models/shinchan.glb", import.meta.url));
+const shinchanGlbJsonLength = shinchanGlb.readUInt32LE(12);
+const shinchanGlbJson = JSON.parse(shinchanGlb.toString("utf8", 20, 20 + shinchanGlbJsonLength));
 const loadedModelSource = shinchanSource.slice(
   shinchanSource.indexOf("function LoadedShinchanModel"),
   shinchanSource.indexOf("function ShinchanFallback"),
@@ -24,4 +27,15 @@ assert.doesNotMatch(
   playerSource,
   /setAnimationState\(\(current\)/,
   "Player does not invoke the React setter on every frame",
+);
+
+assert.ok(shinchanGlb.byteLength <= 1_000_000, "Shinchan stays below the 1 MB loading budget");
+assert.deepEqual(
+  shinchanGlbJson.animations.map((animation) => animation.name).sort(),
+  ["idle", "jump", "run", "walk"],
+  "the compressed model retains every locomotion clip",
+);
+assert.ok(
+  shinchanGlbJson.extensionsRequired?.includes("EXT_meshopt_compression"),
+  "the lightweight model keeps mesh compression enabled",
 );

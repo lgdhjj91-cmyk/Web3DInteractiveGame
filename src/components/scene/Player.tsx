@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState, type Ref } from "react";
+import { forwardRef, useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { getHotspotsForScene } from "../../data/hotspots";
@@ -9,7 +9,7 @@ import { useGameStore } from "../../store/gameStore";
 import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { getNextCharacterId } from "./characterSelection";
 import { getCharacterAnimationState, type CharacterAnimationState } from "./characterAnimation";
-import { createShinchanActionState, GREETING_DURATION_MS, reduceShinchanAction, type ShinchanActionState } from "./shinchanActions";
+import { createShinchanActionState, reduceShinchanAction, type ShinchanActionState } from "./shinchanActions";
 import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
@@ -64,9 +64,8 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     setShinchanAction((current) => reduceShinchanAction(current, event));
   };
 
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => dispatchShinchanAction({ type: "greeting-timeout" }), GREETING_DURATION_MS);
-    return () => window.clearTimeout(timeoutId);
+  const completeGreeting = useCallback(() => {
+    setShinchanAction((current) => reduceShinchanAction(current, { type: "greeting-timeout" }));
   }, []);
 
   useEffect(() => {
@@ -271,6 +270,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
           animationState={animationState}
           isGreeting={shinchanAction.isGreeting}
           isSitting={shinchanAction.isSitting}
+          onGreetingComplete={completeGreeting}
         />
       </group>
     </group>
@@ -310,14 +310,23 @@ function ActiveCharacterModel({
   animationState,
   isGreeting,
   isSitting,
+  onGreetingComplete,
 }: {
   characterId: "cubone" | "cat" | "shinchan";
   animationState: CharacterAnimationState;
   isGreeting: boolean;
   isSitting: boolean;
+  onGreetingComplete: () => void;
 }) {
   if (characterId === "shinchan") {
-    return <ShinchanModel animationState={animationState} isGreeting={isGreeting} isSitting={isSitting} />;
+    return (
+      <ShinchanModel
+        animationState={animationState}
+        isGreeting={isGreeting}
+        isSitting={isSitting}
+        onGreetingComplete={onGreetingComplete}
+      />
+    );
   }
 
   if (characterId === "cat") {

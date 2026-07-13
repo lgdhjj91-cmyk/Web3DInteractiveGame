@@ -6,6 +6,10 @@ export type ShinchanPoseBones = {
   rightArm: Bone | null;
   rightForeArm: Bone | null;
   rightHand: Bone | null;
+  leftShoulder: Bone | null;
+  leftArm: Bone | null;
+  leftForeArm: Bone | null;
+  leftHand: Bone | null;
   leftUpLeg: Bone | null;
   leftLeg: Bone | null;
   rightUpLeg: Bone | null;
@@ -19,6 +23,10 @@ export function resolveShinchanPoseBones(root: Object3D): ShinchanPoseBones {
     rightArm: findBone(root, "mixamorigRightArm"),
     rightForeArm: findBone(root, "mixamorigRightForeArm"),
     rightHand: findBone(root, "mixamorigRightHand"),
+    leftShoulder: findBone(root, "mixamorigLeftShoulder"),
+    leftArm: findBone(root, "mixamorigLeftArm"),
+    leftForeArm: findBone(root, "mixamorigLeftForeArm"),
+    leftHand: findBone(root, "mixamorigLeftHand"),
     leftUpLeg: findBone(root, "mixamorigLeftUpLeg"),
     leftLeg: findBone(root, "mixamorigLeftLeg"),
     rightUpLeg: findBone(root, "mixamorigRightUpLeg"),
@@ -33,10 +41,10 @@ export function applyShinchanProceduralPose(
   elapsedTime: number,
 ) {
   if (isGreeting) {
-    if (bones.rightShoulder) bones.rightShoulder.rotation.z -= 0.28;
-    if (bones.rightArm) bones.rightArm.rotation.z -= 1.7;
-    if (bones.rightForeArm) bones.rightForeArm.rotation.x += 0.45;
-    if (bones.rightHand) bones.rightHand.rotation.y += Math.sin(elapsedTime * 10) * 0.55;
+    if (bones.leftShoulder) bones.leftShoulder.rotation.z += -0.45 + Math.sin(elapsedTime * 8) * 0.22;
+    if (bones.leftArm) bones.leftArm.rotation.y -= 1.5;
+    if (bones.leftForeArm) bones.leftForeArm.rotation.x -= 0.7;
+    if (bones.leftHand) bones.leftHand.rotation.y += Math.sin(elapsedTime * 8) * 0.35;
   }
 
   if (isSitting) {

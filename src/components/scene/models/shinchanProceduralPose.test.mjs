@@ -4,6 +4,7 @@ import { applyShinchanProceduralPose, resolveShinchanPoseBones } from "./shincha
 
 const empty = resolveShinchanPoseBones(new Group());
 assert.equal(empty.rightArm, null, "missing wave bones are safe");
+assert.equal(empty.leftArm, null, "missing left wave bones are safe");
 assert.doesNotThrow(() => applyShinchanProceduralPose(empty, true, true, 0.5), "missing bones never crash poses");
 
 const root = new Group();
@@ -13,6 +14,10 @@ for (const name of [
   "mixamorigRightArm",
   "mixamorigRightForeArm",
   "mixamorigRightHand",
+  "mixamorigLeftShoulder",
+  "mixamorigLeftArm",
+  "mixamorigLeftForeArm",
+  "mixamorigLeftHand",
   "mixamorigLeftUpLeg",
   "mixamorigLeftLeg",
   "mixamorigRightUpLeg",
@@ -25,11 +30,17 @@ for (const name of [
 
 const bones = resolveShinchanPoseBones(root);
 assert.equal(bones.rightArm?.name, "mixamorigRightArm", "the skinned right arm is resolved exactly");
+assert.equal(bones.leftArm?.name, "mixamorigLeftArm", "the skinned left arm is resolved exactly");
 assert.equal(bones.hips?.name, "mixamorigHips", "the skinned hips are resolved exactly");
 
 applyShinchanProceduralPose(bones, true, false, 0.25);
-assert.notEqual(bones.rightArm?.rotation.z, 0, "greeting raises the right arm");
-assert.notEqual(bones.rightHand?.rotation.y, 0, "greeting waves the right hand");
+const firstWaveAngle = bones.leftShoulder?.rotation.z ?? 0;
+assert.ok((bones.leftArm?.rotation.y ?? 0) < -1, "greeting raises the visible left arm");
+assert.notEqual(bones.leftHand?.rotation.y, 0, "greeting waves the left hand");
+
+for (const bone of root.children) bone.rotation.set(0, 0, 0);
+applyShinchanProceduralPose(bones, true, false, 0.65);
+assert.notEqual(bones.leftShoulder?.rotation.z, firstWaveAngle, "greeting visibly sweeps the raised arm");
 
 for (const bone of root.children) {
   bone.rotation.set(0, 0, 0);
