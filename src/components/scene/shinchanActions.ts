@@ -23,5 +23,5 @@ export function reduceShinchanAction(state: ShinchanActionState, event: Shinchan
       : { isGreeting: false, isSitting: false };
   }
 
-  return { isGreeting: false, isSitting: false };
+  return state.isGreeting || state.isSitting ? { isGreeting: false, isSitting: false } : state;
 }

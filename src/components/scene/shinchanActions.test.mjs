@@ -34,3 +34,10 @@ for (const reason of ["movement", "jump", "scene-change", "character-change", "b
     `${reason} cancels greeting and sitting`,
   );
 }
+
+const inactive = { isGreeting: false, isSitting: false };
+assert.equal(
+  reduceShinchanAction(inactive, { type: "interrupt", reason: "blocked" }),
+  inactive,
+  "repeated blocked frames reuse inactive state without React updates",
+);
