@@ -10,6 +10,8 @@ import { useGameStore } from "../../store/gameStore";
 import { chooseAnimalWanderTarget, createAnimalWanderState, updateAnimalWander, type AnimalWanderState } from "./animalWander";
 import { getBarnAnimalHomes, loopedMotion } from "./worldMotion";
 import { AnimalModel, TownAssetModel } from "./models/WorldModels";
+import { IdleBob } from "../../animation/IdleBob";
+import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
 
 const ANIMAL_LABELS = {
   cow: "Cow: Moo!",
@@ -69,8 +71,24 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
   const selectAsset = useAdminLayoutStore((state) => state.selectAsset);
   const updateTransform = useAdminLayoutStore((state) => state.updateTransform);
   const selectPlacedObject = useEditorStore((state) => state.selectObject);
+  const nearHotspotId = useGameStore((state) => state.nearHotspotId);
+  const setScene = useGameStore((state) => state.setScene);
 
   if (mode !== "build" && !isAdminDragEnabled) {
+    const portalId = item.id === "main-welcome-tent" ? "tent-entrance" : item.id === "camp-collection" ? "camp-entrance" : null;
+    if (portalId) {
+      return (
+        <group position={item.position} rotation={item.rotation} scale={item.scale}>
+          <InteractiveObjectWrapper
+            active={nearHotspotId === portalId}
+            scaleFeedback={false}
+            onInteract={() => setScene(portalId === "tent-entrance" ? "tentRoom" : "campArea", portalId === "tent-entrance" ? [0, 0, 2.3] : [0, 0, 3.3])}
+          >
+            <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} />
+          </InteractiveObjectWrapper>
+        </group>
+      );
+    }
     return <TownAssetModel assetId={item.assetId} position={item.position} rotationY={item.rotation[1]} scale={item.scale} />;
   }
 
@@ -328,8 +346,12 @@ function WanderingAnimal({
 
   return (
     <group ref={groupRef} position={homePosition}>
-      <AnimalModel kind={kind} position={[0, 0, 0]} scale={scale} />
-      {!isBuildMode ? (
+      <InteractiveObjectWrapper active={isNear} disabled={isBuildMode} onInteract={() => openModal(hotspotId)}>
+        <IdleBob seed={seedOffset * 10}>
+          <AnimalModel kind={kind} position={[0, 0, 0]} scale={scale} />
+        </IdleBob>
+      </InteractiveObjectWrapper>
+      {isNear && !isBuildMode ? (
         <group ref={bubbleRef} position={[0, markerHeight, 0]}>
           <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[5, 0]}>
             <button

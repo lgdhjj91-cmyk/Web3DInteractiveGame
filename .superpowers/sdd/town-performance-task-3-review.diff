@@ -1,0 +1,224 @@
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-3-baseline\\src\\components\\GameCanvas.tsx" "b/src\\components\\GameCanvas.tsx"
+index 4acbe69..d214e24 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-3-baseline\\src\\components\\GameCanvas.tsx"
++++ "b/src\\components\\GameCanvas.tsx"
+@@ -1,29 +1,30 @@
+-import { Canvas } from "@react-three/fiber";
++import { Canvas, useThree } from "@react-three/fiber";
+ import { Suspense, useEffect, useRef } from "react";
+ import type { Group } from "three";
+ import { useEditorStore } from "../editor/editorStore";
+ import { BuildDragSurface } from "../world/BuildDragSurface";
+ import { SceneItem } from "../world/SceneItem";
+ import { FollowCamera } from "./scene/FollowCamera";
+ import { DailyCoins } from "./scene/DailyCoins";
+ import { HiddenStars } from "./scene/HiddenStars";
+ import { HotspotMarkers } from "./scene/HotspotMarkers";
+ import { Player } from "./scene/Player";
+ import { PlazaWorld } from "./scene/PlazaWorld";
+ import { RoomWorld } from "./scene/RoomWorld";
+ import { TentRoomScene } from "../scenes/TentRoomScene";
+ import { CampAreaScene } from "../scenes/CampAreaScene";
+ import { WorldFeatureObjects } from "../world/WorldFeatureObjects";
+ import { useGameStore } from "../store/gameStore";
+ import { useAdminLayoutStore } from "../store/adminLayoutStore";
+ import { ENVIRONMENT_PALETTES, useEnvironmentStore } from "../store/environmentStore";
++import { registerGameFrameRenderer } from "../utils/gameFrameCapture";
+ 
+ declare global {
+   interface Window {
+     __THREE_EDITOR_DIAGNOSTICS__?: {
+       mode: "walk" | "build";
+       transformMode: "translate" | "rotate" | "scale";
+       objectCount: number;
+       selectedObjectId: string | null;
+     };
+   }
+@@ -49,28 +50,29 @@ export function GameCanvas() {
+       objectCount,
+       selectedObjectId,
+     };
+   }, [editorMode, objectCount, selectedObjectId, transformMode]);
+ 
+   return (
+     <Canvas
+       className="game-canvas"
+       camera={{ position: [0, 7.8, 12.2], fov: 45, near: 0.1, far: 100 }}
+       dpr={[1, 1.75]}
+-      gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
++      gl={{ antialias: true, powerPreference: "high-performance" }}
+       onPointerMissed={() => {
+         const editor = useEditorStore.getState();
+         if (editor.mode === "build" && !editor.selectedObjectId) {
+           editor.selectObject(null);
+         }
+       }}
+-    >
++    >
++      <CaptureFrameBridge />
+       <color attach="background" args={[isTown ? palette.background : activeScene === "campArea" ? "#d8e8c7" : environmentMode === "day" ? "#fff5e7" : palette.background]} />
+       <fog attach="fog" args={[isTown ? palette.fog : activeScene === "campArea" ? "#d8e8c7" : environmentMode === "day" ? "#fff5e7" : palette.fog, isTown ? 46 : 18, isTown ? 96 : 42]} />
+       <ambientLight intensity={isTown ? palette.ambient : environmentMode === "day" ? 1.38 : palette.ambient} />
+       <hemisphereLight args={[palette.sky, isTown ? palette.ground : "#e7cdb4", isTown ? palette.ambient + 0.06 : 1.15]} />
+       <directionalLight position={[7, 10, 6]} intensity={isTown ? palette.directional : 0.75} />
+       {!isTown ? <pointLight position={[-2.6, 4.8, 2.6]} intensity={1.25} color="#ffe3b8" /> : null}
+       <Suspense fallback={null}>
+         {isTown ? <PlazaWorld /> : null}
+         {isRoom ? <RoomWorld /> : null}
+         {activeScene === "tentRoom" ? <TentRoomScene /> : null}
+@@ -79,23 +81,34 @@ export function GameCanvas() {
+         {isTown ? <WorldFeatureObjects /> : null}
+         {isTown ? <DailyCoins /> : null}
+         {isTown ? <HiddenStars /> : null}
+         {isTown ? <BuildDragSurface /> : null}
+         {editorMode === "walk" && !isAdminDragEnabled ? <HotspotMarkers /> : null}
+         <Player ref={playerRef} />
+         <FollowCamera targetRef={playerRef} />
+       </Suspense>
+     </Canvas>
+   );
+-}
+-
+-function EditableSceneItems() {
++}
++
++function CaptureFrameBridge() {
++  const { gl, scene, camera } = useThree();
++
++  useEffect(
++    () => registerGameFrameRenderer(() => gl.render(scene, camera)),
++    [camera, gl, scene],
++  );
++
++  return null;
++}
++
++function EditableSceneItems() {
+   const objects = useEditorStore((state) => state.objects);
+ 
+   return (
+     <>
+       {objects.map((item) => (
+         <SceneItem key={item.id} item={item} />
+       ))}
+     </>
+   );
+ }
+
+
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-3-baseline\\src\\ui\\PhotoModeOverlay.tsx" "b/src\\ui\\PhotoModeOverlay.tsx"
+index b97f604..e5e28dc 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-3-baseline\\src\\ui\\PhotoModeOverlay.tsx"
++++ "b/src\\ui\\PhotoModeOverlay.tsx"
+@@ -1,36 +1,40 @@
+ import { useState } from "react";
+ import { captureScreenshot, photoFrameOptions, type PhotoFrame } from "../utils/captureScreenshot";
++import { renderGameFrameForCapture } from "../utils/gameFrameCapture";
+ import { usePhotoModeStore } from "../game/photoModeStore";
+ 
+ export function PhotoModeOverlay() {
+   const isActive = usePhotoModeStore((state) => state.isActive);
+   const frame = usePhotoModeStore((state) => state.frame);
+   const zoom = usePhotoModeStore((state) => state.zoom);
+   const setFrame = usePhotoModeStore((state) => state.setFrame);
+   const setZoom = usePhotoModeStore((state) => state.setZoom);
+   const resetCamera = usePhotoModeStore((state) => state.resetCamera);
+   const exit = usePhotoModeStore((state) => state.exit);
+   const [status, setStatus] = useState("");
+   if (!isActive) return null;
+ 
+   const takePhoto = async () => {
+     const canvas = document.querySelector<HTMLCanvasElement>("canvas.game-canvas");
+     if (!canvas) { setStatus("The world canvas is not ready yet."); return; }
+-    try { await captureScreenshot(canvas, frame); setStatus("Photo saved."); } catch { setStatus("The photo could not be saved in this browser."); }
++    try {
++      if (!renderGameFrameForCapture()) { setStatus("The photo could not be saved in this browser."); return; }
++      await captureScreenshot(canvas, frame);
++      setStatus("Photo saved.");
++    } catch { setStatus("The photo could not be saved in this browser."); }
+   };
+ 
+   return (
+     <aside className="photo-mode" aria-label="Photo mode controls">
+       <div className="photo-mode__title"><strong>Photo mode</strong><span>Drag the world to change angle</span></div>
+       <label>Frame<select value={frame} onChange={(event) => setFrame(event.target.value as PhotoFrame)}>{photoFrameOptions.map((option) => <option key={option} value={option}>{formatOption(option)}</option>)}</select></label>
+       <div className="photo-mode__zoom"><button type="button" aria-label="Zoom out" onClick={() => setZoom(zoom - 0.1)}>?</button><span>{Math.round(zoom * 100)}%</span><button type="button" aria-label="Zoom in" onClick={() => setZoom(zoom + 0.1)}>+</button></div>
+       <button type="button" aria-label="Reset photo camera" onClick={resetCamera}>Reset camera</button>
+       <button className="photo-mode__capture" type="button" aria-label="Take screenshot" onClick={() => void takePhoto()}>Take photo</button>
+       <button type="button" aria-label="Exit photo mode" onClick={exit}>Exit</button>
+       {status ? <span className="photo-mode__status" role="status">{status}</span> : null}
+     </aside>
+   );
+ }
+ 
+ function formatOption(value: string) { return value === "none" ? "No frame" : `${value.charAt(0).toUpperCase()}${value.slice(1)} frame`; }
+-
+
+
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\codex-empty-task3.txt" "b/src\\utils\\gameFrameCapture.ts"
+index e69de29..6dad281 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\codex-empty-task3.txt"
++++ "b/src\\utils\\gameFrameCapture.ts"
+@@ -0,0 +1,22 @@
++let renderGameFrame: (() => void) | null = null;
++let activeRegistration: symbol | null = null;
++
++export function registerGameFrameRenderer(render: () => void): () => void {
++  const registration = Symbol();
++  renderGameFrame = render;
++  activeRegistration = registration;
++
++  return () => {
++    if (activeRegistration === registration) {
++      renderGameFrame = null;
++      activeRegistration = null;
++    }
++  };
++}
++
++export function renderGameFrameForCapture(): boolean {
++  if (!renderGameFrame) return false;
++
++  renderGameFrame();
++  return true;
++}
+
+
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\codex-empty-task3.txt" "b/src\\utils\\gameFrameCapture.test.mjs"
+index e69de29..3b4ed7b 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\codex-empty-task3.txt"
++++ "b/src\\utils\\gameFrameCapture.test.mjs"
+@@ -0,0 +1,31 @@
++import assert from "node:assert/strict";
++import { registerGameFrameRenderer, renderGameFrameForCapture } from "./gameFrameCapture.ts";
++
++assert.equal(renderGameFrameForCapture(), false);
++let renders = 0;
++const unregister = registerGameFrameRenderer(() => { renders += 1; });
++assert.equal(renderGameFrameForCapture(), true);
++assert.equal(renders, 1);
++unregister();
++assert.equal(renderGameFrameForCapture(), false);
++
++let firstRegistrationRenders = 0;
++let replacementRenders = 0;
++const unregisterFirst = registerGameFrameRenderer(() => { firstRegistrationRenders += 1; });
++const unregisterReplacement = registerGameFrameRenderer(() => { replacementRenders += 1; });
++unregisterFirst();
++assert.equal(renderGameFrameForCapture(), true);
++assert.equal(firstRegistrationRenders, 0);
++assert.equal(replacementRenders, 1);
++unregisterReplacement();
++assert.equal(renderGameFrameForCapture(), false);
++
++let sharedCallbackRenders = 0;
++const sharedRenderer = () => { sharedCallbackRenders += 1; };
++const unregisterSharedFirst = registerGameFrameRenderer(sharedRenderer);
++const unregisterSharedReplacement = registerGameFrameRenderer(sharedRenderer);
++unregisterSharedFirst();
++assert.equal(renderGameFrameForCapture(), true);
++assert.equal(sharedCallbackRenders, 1);
++unregisterSharedReplacement();
++assert.equal(renderGameFrameForCapture(), false);
+
+

@@ -3,8 +3,16 @@ import { hotspots } from "../../data/hotspots";
 import { recordQuestEvent } from "../../game/questStore";
 import { useGalleryContentStore } from "../../store/galleryContentStore";
 import { useGameStore } from "../../store/gameStore";
-import { useRoomContentStore } from "../../store/roomContentStore";
+import {
+  UNCATEGORIZED_BOOKMARK_GROUP_ID,
+  useRoomContentStore,
+  type RoomBookmarkGroup,
+} from "../../store/roomContentStore";
 import { TicTacToeGame } from "./TicTacToeGame";
+import { NpcDialogueModal } from "../../ui/NpcDialogueModal";
+import { StickerAlbum } from "../../ui/StickerAlbum";
+import { DailyMailModal } from "../../ui/DailyMailModal";
+import { NoticeBoardModal } from "../../ui/NoticeBoardModal";
 
 export function ModalOverlay() {
   const activeModalId = useGameStore((state) => state.activeModalId);
@@ -31,9 +39,10 @@ export function ModalOverlay() {
         </button>
         <p className="modal-kicker">{hotspot.label}</p>
         <h1 id="modal-title">{hotspot.modal.title}</h1>
-        <p>{hotspot.modal.body}</p>
+        {!isFeatureModalVariant(hotspot.modal.variant) ? <p>{hotspot.modal.body}</p> : null}
         {hotspot.modal.variant === "ticTacToe" ? <TicTacToeGame resetLabel={hotspot.modal.actionLabel ?? "Reset"} /> : null}
         {hotspot.modal.variant === "gallery" ? <GalleryModal /> : null}
+        <FeatureModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
         <RoomModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
         {hotspot.modal.actionLabel && !isManagedModalVariant(hotspot.modal.variant) ? (
           <button className="modal-action" type="button" onClick={closeModal}>
@@ -46,7 +55,19 @@ export function ModalOverlay() {
 }
 
 function isManagedModalVariant(variant?: string) {
-  return variant === "ticTacToe" || variant === "gallery" || isRoomModalVariant(variant);
+  return variant === "ticTacToe" || variant === "gallery" || isRoomModalVariant(variant) || isFeatureModalVariant(variant);
+}
+
+function isFeatureModalVariant(variant?: string) {
+  return variant === "animal" || variant === "stickerAlbum" || variant === "dailyMail" || variant === "dailyQuote";
+}
+
+function FeatureModalContent({ hotspotId, variant }: { hotspotId: string; variant?: string }) {
+  if (variant === "animal") return <NpcDialogueModal npcId={hotspotId} />;
+  if (variant === "stickerAlbum") return <StickerAlbum />;
+  if (variant === "dailyMail") return <DailyMailModal />;
+  if (variant === "dailyQuote") return <NoticeBoardModal />;
+  return null;
 }
 
 function isRoomModalVariant(variant?: string) {
@@ -250,18 +271,32 @@ function PhotoFrameModal() {
 
 function ComputerBookmarksModal() {
   const bookmarks = useRoomContentStore((state) => state.content.bookmarks);
+  const bookmarkGroups = useRoomContentStore((state) => state.content.bookmarkGroups);
+  const createBookmarkGroupEntry = useRoomContentStore((state) => state.createBookmarkGroupEntry);
+  const renameBookmarkGroupEntry = useRoomContentStore((state) => state.renameBookmarkGroupEntry);
+  const deleteBookmarkGroupEntry = useRoomContentStore((state) => state.deleteBookmarkGroupEntry);
   const addBookmarkEntry = useRoomContentStore((state) => state.addBookmarkEntry);
   const removeBookmarkEntry = useRoomContentStore((state) => state.removeBookmarkEntry);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
+  const [groupId, setGroupId] = useState(UNCATEGORIZED_BOOKMARK_GROUP_ID);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [editingGroupName, setEditingGroupName] = useState("");
   const [error, setError] = useState("");
+  const [groupError, setGroupError] = useState("");
+
+  const visibleGroups: Array<RoomBookmarkGroup> = [
+    { id: UNCATEGORIZED_BOOKMARK_GROUP_ID, name: "Uncategorized" },
+    ...bookmarkGroups,
+  ];
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
 
     try {
-      addBookmarkEntry({ title, url });
+      addBookmarkEntry({ title, url, groupId });
       setTitle("");
       setUrl("");
     } catch {
@@ -269,11 +304,47 @@ function ComputerBookmarksModal() {
     }
   };
 
+  const handleCreateGroup = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!newGroupName.trim()) {
+      setGroupError("Enter a group name.");
+      return;
+    }
+    createBookmarkGroupEntry(newGroupName);
+    setNewGroupName("");
+    setGroupError("");
+  };
+
+  const handleRenameGroup = (event: FormEvent<HTMLFormElement>, customGroupId: string) => {
+    event.preventDefault();
+    if (!editingGroupName.trim()) {
+      setGroupError("Enter a group name.");
+      return;
+    }
+    renameBookmarkGroupEntry(customGroupId, editingGroupName);
+    setEditingGroupId(null);
+    setEditingGroupName("");
+    setGroupError("");
+  };
+
   return (
     <div className="room-panel">
+      <form className="bookmark-group-manager" onSubmit={handleCreateGroup}>
+        <input
+          aria-label="New bookmark group name"
+          value={newGroupName}
+          placeholder="New group, e.g. AI"
+          onChange={(event) => setNewGroupName(event.target.value)}
+        />
+        <button type="submit">Add group</button>
+      </form>
+      {groupError ? <p className="room-panel__error">{groupError}</p> : null}
       <form className="bookmark-form" onSubmit={handleSubmit}>
         <input value={title} placeholder="Title" onChange={(event) => setTitle(event.target.value)} />
         <input value={url} placeholder="https://example.com" onChange={(event) => setUrl(event.target.value)} />
+        <select aria-label="Bookmark group" value={groupId} onChange={(event) => setGroupId(event.target.value)}>
+          {visibleGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+        </select>
         <button className="modal-action" type="submit">
           Add bookmark
         </button>
@@ -281,16 +352,49 @@ function ComputerBookmarksModal() {
       {error ? <p className="room-panel__error">{error}</p> : null}
       <div className="bookmark-list">
         {bookmarks.length === 0 ? <p className="room-panel__empty">No bookmarks yet.</p> : null}
-        {bookmarks.map((bookmark) => (
-          <div className="bookmark-item" key={bookmark.id}>
-            <a href={bookmark.url} target="_blank" rel="noreferrer">
-              {bookmark.title}
-            </a>
-            <button type="button" onClick={() => removeBookmarkEntry(bookmark.id)}>
-              Remove
-            </button>
-          </div>
-        ))}
+        {visibleGroups.map((group) => {
+          const groupBookmarks = bookmarks.filter((bookmark) => bookmark.groupId === group.id);
+          const isCustom = group.id !== UNCATEGORIZED_BOOKMARK_GROUP_ID;
+          return (
+            <section className="bookmark-group" key={group.id}>
+              <div className="bookmark-group__heading">
+                {editingGroupId === group.id ? (
+                  <form onSubmit={(event) => handleRenameGroup(event, group.id)}>
+                    <input
+                      aria-label={`Rename ${group.name}`}
+                      autoFocus
+                      value={editingGroupName}
+                      onChange={(event) => setEditingGroupName(event.target.value)}
+                    />
+                    <button type="submit">Save</button>
+                    <button type="button" onClick={() => setEditingGroupId(null)}>Cancel</button>
+                  </form>
+                ) : <h2>{group.name}</h2>}
+                {isCustom && editingGroupId !== group.id ? (
+                  <div>
+                    <button type="button" onClick={() => { setEditingGroupId(group.id); setEditingGroupName(group.name); }}>Rename</button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteBookmarkGroupEntry(group.id);
+                        if (groupId === group.id) setGroupId(UNCATEGORIZED_BOOKMARK_GROUP_ID);
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              {groupBookmarks.length === 0 ? <p className="bookmark-group__empty">No links in this group.</p> : null}
+              {groupBookmarks.map((bookmark) => (
+                <div className="bookmark-item" key={bookmark.id}>
+                  <a href={bookmark.url} target="_blank" rel="noreferrer">{bookmark.title}</a>
+                  <button type="button" onClick={() => removeBookmarkEntry(bookmark.id)}>Remove</button>
+                </div>
+              ))}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

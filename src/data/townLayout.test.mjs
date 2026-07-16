@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import * as townLayout from "./townLayout.ts";
 import {
   townHotspotPositions,
   townLayoutItems,
@@ -106,6 +107,21 @@ assert.deepEqual(
   getTownVisitAreas({ "camp-collection": { position: [-38.5, -0.83, 7.15] } }).find((area) => area.id === "camp"),
   { id: "camp", scene: "town", x: -38.5, z: 7.15, radius: 5.2 },
   "moving the camp through admin also moves its quest visit area"
+);
+
+assert.equal(typeof townLayout.getTownStickerLandmarkAreas, "function", "town exposes sticker landmark areas");
+const stickerLandmarks = townLayout.getTownStickerLandmarkAreas();
+assert.deepEqual(
+  [...new Set(stickerLandmarks.map((area) => area.eventId))].sort(),
+  ["collab-shop", "cozy-bench", "fountain", "pastel-windmill", "town-lantern", "welcome-tent"],
+  "all six Town sticker landmarks have discovery areas"
+);
+assert.equal(stickerLandmarks.filter((area) => area.eventId === "cozy-bench").length, 2, "either plaza bench unlocks Cozy Bench");
+assert.equal(stickerLandmarks.filter((area) => area.eventId === "town-lantern").length, 2, "either plaza lantern unlocks Town Lantern");
+assert.deepEqual(
+  townLayout.getTownStickerLandmarkAreas({ "village-windmill": { position: [20, 0, 21] } }).find((area) => area.eventId === "pastel-windmill")?.position,
+  [20, 0, 21],
+  "admin overrides move matching sticker discovery areas"
 );
 
 function distance2D(a, b) {

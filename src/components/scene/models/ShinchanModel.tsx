@@ -7,7 +7,7 @@ import { CHARACTER_VISUALS, SHINCHAN_MODEL_SCALE } from "../characterVisuals";
 import type { CharacterAnimationState } from "../characterAnimation";
 import { GREETING_DURATION_MS } from "../shinchanActions";
 import { ModelErrorBoundary } from "./LowPolyModel";
-import { getShinchanPlaybackConfig } from "./shinchanAnimation";
+import { correctShinchanAnimationClips, getShinchanPlaybackConfig } from "./shinchanAnimation";
 import {
   applyShinchanProceduralPose,
   captureShinchanSittingPose,
@@ -57,6 +57,7 @@ function LoadedShinchanModel({
   onReady,
 }: ShinchanVisualProps & { onReady: () => void }) {
   const { scene, animations } = useGLTF(SHINCHAN_MODEL);
+  const correctedAnimations = useMemo(() => correctShinchanAnimationClips(animations), [animations]);
   const clonedScene = useMemo(() => {
     const cloned = clone(scene);
     cloned.traverse((object) => {
@@ -67,7 +68,7 @@ function LoadedShinchanModel({
     });
     return cloned;
   }, [scene]);
-  const { actions } = useAnimations(animations, clonedScene);
+  const { actions } = useAnimations(correctedAnimations, clonedScene);
   const poseBones = useMemo(() => resolveShinchanPoseBones(clonedScene), [clonedScene]);
   const sittingPoseRef = useRef<ShinchanSittingPose | null>(null);
 

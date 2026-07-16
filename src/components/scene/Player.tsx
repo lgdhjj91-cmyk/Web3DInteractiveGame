@@ -1,8 +1,8 @@
-import { forwardRef, useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { getHotspotsForScene } from "../../data/hotspots";
-import { getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn } from "../../data/townLayout";
+import { getTownStickerLandmarkAreas, getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn } from "../../data/townLayout";
 import { useEditorStore } from "../../editor/editorStore";
 import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
@@ -14,12 +14,16 @@ import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type M
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
 import { ShinchanModel } from "./models/ShinchanModel";
+import type { SceneId } from "../../game/sceneIds";
+import { usePhotoModeStore } from "../../game/photoModeStore";
+import { setRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
+import { useStickerCollectionStore } from "../../game/stickerCollectionStore";
 
 declare global {
   interface Window {
     __THREE_GAME_DIAGNOSTICS__?: {
       activeCharacterId: "cubone" | "cat" | "shinchan";
-      activeScene: "town" | "room";
+      activeScene: SceneId;
       playerPosition: [number, number, number];
       isGrounded: boolean;
       isMoving: boolean;
@@ -38,6 +42,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const movementStateRef = useRef(createMovementState());
   const lastNearHotspot = useRef<string | null>(null);
   const activeVisitAreas = useRef(new Set<string>());
+  const activeStickerLandmarks = useRef(new Set<string>());
   const lastJumpRequestId = useRef(useGameStore.getState().jumpRequestId);
   const lastSitRequestId = useRef(useGameStore.getState().sitRequestId);
   const lastSceneChangeId = useRef(useGameStore.getState().sceneChangeId);
@@ -46,13 +51,16 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const activeScene = useGameStore((state) => state.activeScene);
   const sceneChangeId = useGameStore((state) => state.sceneChangeId);
   const sceneSpawnPosition = useGameStore((state) => state.sceneSpawnPosition);
-  const setPlayerPosition = useGameStore((state) => state.setPlayerPosition);
   const setNearHotspotId = useGameStore((state) => state.setNearHotspotId);
   const touchInput = useGameStore((state) => state.touchInput);
   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
   const sitRequestId = useGameStore((state) => state.sitRequestId);
+  const townOverrides = useAdminLayoutStore((state) => state.content.overrides);
   const [animationState, setAnimationState] = useState<CharacterAnimationState>("idle");
   const [shinchanAction, setShinchanAction] = useState<ShinchanActionState>(createShinchanActionState);
+  const resolvedHotspots = useMemo(() => getHotspotsForScene(activeScene, townOverrides), [activeScene, townOverrides]);
+  const townVisitAreas = useMemo(() => getTownVisitAreas(townOverrides), [activeScene, townOverrides]);
+  const townStickerLandmarks = useMemo(() => getTownStickerLandmarkAreas(townOverrides), [activeScene, townOverrides]);
 
   const dispatchAnimationState = (nextState: CharacterAnimationState) => {
     if (lastAnimationStateRef.current === nextState) return;
@@ -143,6 +151,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     if (lastSceneChangeId.current !== sceneChangeId) {
       lastSceneChangeId.current = sceneChangeId;
       group.position.set(sceneSpawnPosition[0], sceneSpawnPosition[1], sceneSpawnPosition[2]);
+      setRuntimePlayerPosition(group.position.x, group.position.y, group.position.z);
       movementStateRef.current = createMovementState();
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
@@ -153,7 +162,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       dispatchShinchanAction({ type: "interrupt", reason: "scene-change" });
     }
 
-    if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
+    if (useEditorStore.getState().mode === "build" || usePhotoModeStore.getState().isActive || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
       dispatchAnimationState("idle");
@@ -240,13 +249,13 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       visual.rotation.z = MathUtils.damp(visual.rotation.z, 0, 14, delta);
     }
 
-    setPlayerPosition([group.position.x, group.position.y, group.position.z]);
-    const townOverrides = useAdminLayoutStore.getState().content.overrides;
-    recordLocationVisits(activeScene, group.position.x, group.position.z, activeVisitAreas.current, townOverrides);
+    setRuntimePlayerPosition(group.position.x, group.position.y, group.position.z);
+    recordLocationVisits(activeScene, group.position.x, group.position.z, activeVisitAreas.current, townVisitAreas);
+    recordStickerLandmarkVisits(activeScene, group.position.x, group.position.z, activeStickerLandmarks.current, townStickerLandmarks);
 
     let closestId: string | null = null;
     let closestDistance = Infinity;
-    for (const hotspot of getHotspotsForScene(activeScene, townOverrides)) {
+    for (const hotspot of resolvedHotspots) {
       const dx = hotspot.position[0] - group.position.x;
       const dz = hotspot.position[2] - group.position.z;
       const distance = Math.hypot(dx, dz);
@@ -277,19 +286,25 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   );
 });
 
-const MOVEMENT_BOUNDS_BY_SCENE: Record<"town" | "room", MovementBounds> = {
+const MOVEMENT_BOUNDS_BY_SCENE: Record<SceneId, MovementBounds> = {
   town: TOWN_MOVEMENT_BOUNDS,
   room: { minX: -3.4, maxX: 3.5, minZ: -2.15, maxZ: 4.1 },
+  tentRoom: { minX: -3.55, maxX: 3.55, minZ: -3.05, maxZ: 3.75 },
+  campArea: { minX: -6.2, maxX: 6.2, minZ: -5.8, maxZ: 5.35 },
 };
 
 function recordLocationVisits(
-  activeScene: "town" | "room",
+  activeScene: SceneId,
   x: number,
   z: number,
   activeVisitAreas: Set<string>,
-  townOverrides: ReturnType<typeof useAdminLayoutStore.getState>["content"]["overrides"]
+  townVisitAreas: ReturnType<typeof getTownVisitAreas>
 ) {
-  for (const area of getTownVisitAreas(townOverrides)) {
+  if (activeScene !== "town") {
+    activeVisitAreas.clear();
+    return;
+  }
+  for (const area of townVisitAreas) {
     if (area.scene !== activeScene) {
       activeVisitAreas.delete(area.id);
       continue;
@@ -301,6 +316,29 @@ function recordLocationVisits(
       recordQuestEvent("VISIT_LOCATION", 1, { id: area.id });
     } else if (!isInside) {
       activeVisitAreas.delete(area.id);
+    }
+  }
+}
+
+function recordStickerLandmarkVisits(
+  activeScene: SceneId,
+  x: number,
+  z: number,
+  activeLandmarks: Set<string>,
+  landmarks: ReturnType<typeof getTownStickerLandmarkAreas>
+) {
+  if (activeScene !== "town") {
+    activeLandmarks.clear();
+    return;
+  }
+
+  for (const landmark of landmarks) {
+    const isInside = Math.hypot(landmark.position[0] - x, landmark.position[2] - z) <= landmark.radius;
+    if (isInside && !activeLandmarks.has(landmark.id)) {
+      activeLandmarks.add(landmark.id);
+      useStickerCollectionStore.getState().collectForEvent({ type: "DISCOVER_LANDMARK", id: landmark.eventId });
+    } else if (!isInside) {
+      activeLandmarks.delete(landmark.id);
     }
   }
 }

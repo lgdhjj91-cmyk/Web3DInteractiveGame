@@ -1,0 +1,268 @@
+﻿# Task 2 review package
+
+Base: post-Task-1 snapshots
+Head: current worktree (no task commit; dirty-file safety exception)
+
+## Scoped diffs
+
+### src\components\scene\DailyCoins.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\DailyCoins.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\DailyCoins.tsx"
+index af9ee41..1f94b2f 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\DailyCoins.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\DailyCoins.tsx"
+@@ -44,20 +44,19 @@ function DailyCoin({ spawn }: { spawn: DailyCoinSpawn }) {
+ 
+     const playerPosition = getRuntimePlayerPosition();
+     const horizontalDistance = Math.hypot(playerPosition[0] - spawn.position[0], playerPosition[2] - spawn.position[2]);
+     if (horizontalDistance <= 0.75 && playerPosition[1] >= 0.35) {
+       if (useQuestStore.getState().collectDailyCoin(spawn.id)) playSound("coin");
+     }
+   });
+ 
+   return (
+     <group ref={groupRef} position={spawn.position}>
+-      <pointLight color="#ffd75e" intensity={0.72} distance={4.5} />
+       <TownAssetModel assetId="coin" />
+       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
+         <ringGeometry args={[0.48, 0.68, 24]} />
+         <meshBasicMaterial color="#ffe98a" transparent opacity={0.88} />
+       </mesh>
+       <mesh scale={0.72}><sphereGeometry args={[0.55, 16, 12]} /><meshBasicMaterial color="#ffd85b" transparent opacity={0.12} depthWrite={false} /></mesh>
+     </group>
+   );
+ }
+
+### src\components\scene\HiddenStars.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\HiddenStars.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\HiddenStars.tsx"
+index bfcbd5d..e87364c 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\HiddenStars.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\HiddenStars.tsx"
+@@ -1,23 +1,24 @@
+ import { Html } from "@react-three/drei";
+ import { useFrame } from "@react-three/fiber";
+-import { useRef } from "react";
++import { useRef, useState } from "react";
+ import type { Group } from "three";
+ import { getHiddenStarSpawns, HIDDEN_STAR_PICKUP_RADIUS, type HiddenStarSpawn } from "../../data/hiddenStars";
+ import { useQuestStore } from "../../game/questStore";
+ import { useGameStore } from "../../store/gameStore";
+ import { TownAssetModel } from "./models/WorldModels";
+ import { hiddenStarStickerMap } from "../../data/stickerDefinitions";
+ import { useStickerCollectionStore } from "../../game/stickerCollectionStore";
+ import { playSound } from "../../audio/soundManager";
+ import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
+ import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
++import { shouldShowWorldLabel } from "./worldLabelVisibility";
+ 
+ export function HiddenStars() {
+   const activeScene = useGameStore((state) => state.activeScene);
+   const collectedHiddenStarIds = useQuestStore((state) => state.collectedHiddenStarIds);
+ 
+   if (activeScene !== "town") {
+     return null;
+   }
+ 
+   return (
+@@ -26,48 +27,57 @@ export function HiddenStars() {
+         .filter((star) => !collectedHiddenStarIds.includes(star.id))
+         .map((star) => (
+           <HiddenStar key={star.id} star={star} />
+         ))}
+     </>
+   );
+ }
+ 
+ function HiddenStar({ star }: { star: HiddenStarSpawn }) {
+   const groupRef = useRef<Group>(null);
++  const isNearRef = useRef(false);
++  const [isNear, setIsNear] = useState(false);
+ 
+   useFrame(({ clock }) => {
+     const group = groupRef.current;
+     if (!group) {
+       return;
+     }
+ 
+     group.rotation.y = star.rotationY + clock.elapsedTime * 1.7;
+     group.position.y = star.position[1] + Math.sin(clock.elapsedTime * 2.4 + star.position[0]) * 0.16;
+ 
+     const playerPosition = getRuntimePlayerPosition();
+     const distance = Math.hypot(playerPosition[0] - star.position[0], playerPosition[2] - star.position[2]);
++    const nextIsNear = shouldShowWorldLabel(distance, 4);
++    if (nextIsNear !== isNearRef.current) {
++      isNearRef.current = nextIsNear;
++      setIsNear(nextIsNear);
++    }
++
+     if (distance <= HIDDEN_STAR_PICKUP_RADIUS) {
+       const collected = useQuestStore.getState().collectHiddenStar(star.id);
+       if (collected) {
+         const stickerId = hiddenStarStickerMap[star.id];
+         if (stickerId) useStickerCollectionStore.getState().collectSticker(stickerId);
+         playSound("collect");
+       }
+     }
+   });
+ 
+   return (
+     <group ref={groupRef} position={star.position}>
+-      <pointLight color="#ffe58f" intensity={0.55} distance={4} />
+       <InteractiveObjectWrapper>
+         <TownAssetModel assetId="hidden-star" scale={star.scale} />
+       </InteractiveObjectWrapper>
+       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.35, 0]}>
+         <ringGeometry args={[0.58, 0.74, 20]} />
+         <meshBasicMaterial color="#fff0a8" transparent opacity={0.78} />
+       </mesh>
+-      <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[5, 0]}>
+-        <span className="star-pickup-label">Star</span>
+-      </Html>
++      {isNear ? (
++        <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[5, 0]}>
++          <span className="star-pickup-label">Star</span>
++        </Html>
++      ) : null}
+     </group>
+   );
+ }
+
+### src\components\scene\HotspotMarkers.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\HotspotMarkers.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\HotspotMarkers.tsx"
+index 1f1497b..4867160 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\HotspotMarkers.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\HotspotMarkers.tsx"
+@@ -56,26 +56,28 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
+         rotation={[-Math.PI / 2, 0, 0]}
+         onClick={(event) => {
+           event.stopPropagation();
+           handleInteract();
+         }}
+       >
+         <circleGeometry args={[hotspot.radius, 24]} />
+         <meshBasicMaterial color={markerVisual.color} transparent opacity={markerVisual.opacity} />
+       </mesh>
+       <group ref={groupRef}>
+-        <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>
+-          <button
+-            className={`floating-label${isAnimal ? " floating-label--animal" : ""}${isNear ? " floating-label--near" : ""}`}
+-            type="button"
+-            onClick={(event) => {
+-              event.stopPropagation();
+-              handleInteract();
+-            }}
+-          >
+-            {hotspot.label}
+-          </button>
+-        </Html>
++        {isNear ? (
++          <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>
++            <button
++              className={`floating-label${isAnimal ? " floating-label--animal" : ""}${isNear ? " floating-label--near" : ""}`}
++              type="button"
++              onClick={(event) => {
++                event.stopPropagation();
++                handleInteract();
++              }}
++            >
++              {hotspot.label}
++            </button>
++          </Html>
++        ) : null}
+       </group>
+     </group>
+   );
+ });
+
+### src\components\scene\PlazaWorld.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\PlazaWorld.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\PlazaWorld.tsx"
+index 57ee859..36453c3 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\components\\scene\\PlazaWorld.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\PlazaWorld.tsx"
+@@ -343,21 +343,21 @@ function WanderingAnimal({
+     }
+   });
+ 
+   return (
+     <group ref={groupRef} position={homePosition}>
+       <InteractiveObjectWrapper active={isNear} disabled={isBuildMode} onInteract={() => openModal(hotspotId)}>
+         <IdleBob seed={seedOffset * 10}>
+           <AnimalModel kind={kind} position={[0, 0, 0]} scale={scale} />
+         </IdleBob>
+       </InteractiveObjectWrapper>
+-      {!isBuildMode ? (
++      {isNear && !isBuildMode ? (
+         <group ref={bubbleRef} position={[0, markerHeight, 0]}>
+           <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[5, 0]}>
+             <button
+               className={`floating-label floating-label--animal${isNear ? " floating-label--near" : ""}`}
+               type="button"
+               onClick={(event) => {
+                 event.stopPropagation();
+                 openModal(hotspotId);
+               }}
+             >
+
+### src\world\InteractiveObjectWrapper.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\world\\InteractiveObjectWrapper.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\world\\InteractiveObjectWrapper.tsx"
+index d63b07f..8d73898 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\src\\world\\InteractiveObjectWrapper.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\world\\InteractiveObjectWrapper.tsx"
+@@ -35,14 +35,13 @@ export function InteractiveObjectWrapper({
+   const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
+ 
+   return (
+     <group
+       ref={groupRef}
+       onPointerOver={(event) => { stop(event); if (!disabled) setHovered(true); }}
+       onPointerOut={() => setHovered(false)}
+       onClick={(event) => { stop(event); if (!disabled) onInteract?.(); }}
+     >
+       {children}
+-      {hovered || active ? <pointLight position={[0, 1.4, 0]} color="#fff2ba" intensity={0.55} distance={4.5} /> : null}
+     </group>
+   );
+ }
+
+### src\components\scene\worldLabelVisibility.ts (new)
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\empty" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\worldLabelVisibility.ts"
+index e69de29..f0fc05d 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\empty"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\worldLabelVisibility.ts"
+@@ -0,0 +1,3 @@
++export function shouldShowWorldLabel(distance: number, radius: number) {
++  return Number.isFinite(distance) && Number.isFinite(radius) && radius >= 0 && distance <= radius;
++}
+
+### src\components\scene\worldLabelVisibility.test.mjs (new)
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\empty" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\worldLabelVisibility.test.mjs"
+index e69de29..0698790 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\empty"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\worldLabelVisibility.test.mjs"
+@@ -0,0 +1,7 @@
++import assert from "node:assert/strict";
++import { shouldShowWorldLabel } from "./worldLabelVisibility.ts";
++
++assert.equal(shouldShowWorldLabel(3, 4), true);
++assert.equal(shouldShowWorldLabel(4, 4), true);
++assert.equal(shouldShowWorldLabel(4.01, 4), false);
++assert.equal(shouldShowWorldLabel(Number.NaN, 4), false);
+
+### src\game\worldPerformanceContracts.test.mjs (new)
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\empty" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\game\\worldPerformanceContracts.test.mjs"
+index e69de29..4c22e67 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-2-baseline\\empty"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\game\\worldPerformanceContracts.test.mjs"
+@@ -0,0 +1,13 @@
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++
++const sourceFiles = [
++  new URL("../components/scene/DailyCoins.tsx", import.meta.url),
++  new URL("../components/scene/HiddenStars.tsx", import.meta.url),
++  new URL("../world/InteractiveObjectWrapper.tsx", import.meta.url),
++];
++
++for (const sourceFile of sourceFiles) {
++  const source = readFileSync(sourceFile, "utf8");
++  assert.equal(source.includes("<pointLight"), false, `${sourceFile.pathname} must not contain <pointLight`);
++}

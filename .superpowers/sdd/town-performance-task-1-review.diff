@@ -1,0 +1,415 @@
+﻿# Task 1 review package
+
+Base commit: 51e1f04387761867f9733600189b2ee68815f15d
+Head commit: 51e1f04387761867f9733600189b2ee68815f15d (no task commit; dirty-file safety exception)
+
+## Scoped diffs
+
+### src\components\scene\Player.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\scene\\Player.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\Player.tsx"
+index 28a641d..396b52a 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\scene\\Player.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\Player.tsx"
+@@ -1,28 +1,29 @@
+-import { forwardRef, useCallback, useEffect, useRef, useState, type Ref } from "react";
++import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
+ import { useFrame } from "@react-three/fiber";
+ import { MathUtils, type Group } from "three";
+ import { getHotspotsForScene } from "../../data/hotspots";
+ import { getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn } from "../../data/townLayout";
+ import { useEditorStore } from "../../editor/editorStore";
+ import { recordQuestEvent } from "../../game/questStore";
+ import { useGameStore } from "../../store/gameStore";
+ import { useAdminLayoutStore } from "../../store/adminLayoutStore";
+ import { getNextCharacterId } from "./characterSelection";
+ import { getCharacterAnimationState, type CharacterAnimationState } from "./characterAnimation";
+ import { createShinchanActionState, reduceShinchanAction, type ShinchanActionState } from "./shinchanActions";
+ import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
+ import { CharacterModel } from "./models/CharacterModel";
+ import { CatPlayerModel } from "./models/CatPlayerModel";
+ import { ShinchanModel } from "./models/ShinchanModel";
+ import type { SceneId } from "../../game/sceneIds";
+ import { usePhotoModeStore } from "../../game/photoModeStore";
++import { setRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
+ 
+ declare global {
+   interface Window {
+     __THREE_GAME_DIAGNOSTICS__?: {
+       activeCharacterId: "cubone" | "cat" | "shinchan";
+       activeScene: SceneId;
+       playerPosition: [number, number, number];
+       isGrounded: boolean;
+       isMoving: boolean;
+       isGreeting: boolean;
+@@ -41,27 +42,29 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
+   const lastNearHotspot = useRef<string | null>(null);
+   const activeVisitAreas = useRef(new Set<string>());
+   const lastJumpRequestId = useRef(useGameStore.getState().jumpRequestId);
+   const lastSitRequestId = useRef(useGameStore.getState().sitRequestId);
+   const lastSceneChangeId = useRef(useGameStore.getState().sceneChangeId);
+   const lastAnimationStateRef = useRef<CharacterAnimationState>("idle");
+   const activeCharacterId = useGameStore((state) => state.activeCharacterId);
+   const activeScene = useGameStore((state) => state.activeScene);
+   const sceneChangeId = useGameStore((state) => state.sceneChangeId);
+   const sceneSpawnPosition = useGameStore((state) => state.sceneSpawnPosition);
+-  const setPlayerPosition = useGameStore((state) => state.setPlayerPosition);
+   const setNearHotspotId = useGameStore((state) => state.setNearHotspotId);
+   const touchInput = useGameStore((state) => state.touchInput);
+   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
+   const sitRequestId = useGameStore((state) => state.sitRequestId);
++  const townOverrides = useAdminLayoutStore((state) => state.content.overrides);
+   const [animationState, setAnimationState] = useState<CharacterAnimationState>("idle");
+   const [shinchanAction, setShinchanAction] = useState<ShinchanActionState>(createShinchanActionState);
++  const resolvedHotspots = useMemo(() => getHotspotsForScene(activeScene, townOverrides), [activeScene, townOverrides]);
++  const townVisitAreas = useMemo(() => getTownVisitAreas(townOverrides), [activeScene, townOverrides]);
+ 
+   const dispatchAnimationState = (nextState: CharacterAnimationState) => {
+     if (lastAnimationStateRef.current === nextState) return;
+     lastAnimationStateRef.current = nextState;
+     setAnimationState(nextState);
+   };
+ 
+   const dispatchShinchanAction = (event: Parameters<typeof reduceShinchanAction>[1]) => {
+     setShinchanAction((current) => reduceShinchanAction(current, event));
+   };
+@@ -138,20 +141,21 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
+ 
+   useFrame((state, delta) => {
+     const group = localRef.current;
+     if (!group) {
+       return;
+     }
+ 
+     if (lastSceneChangeId.current !== sceneChangeId) {
+       lastSceneChangeId.current = sceneChangeId;
+       group.position.set(sceneSpawnPosition[0], sceneSpawnPosition[1], sceneSpawnPosition[2]);
++      setRuntimePlayerPosition(group.position.x, group.position.y, group.position.z);
+       movementStateRef.current = createMovementState();
+       pressedKeys.current.clear();
+       jumpQueuedRef.current = false;
+       lastNearHotspot.current = null;
+       activeVisitAreas.current.clear();
+       setNearHotspotId(null);
+       dispatchAnimationState("idle");
+       dispatchShinchanAction({ type: "interrupt", reason: "scene-change" });
+     }
+ 
+@@ -235,27 +239,26 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
+       isSitting: activeCharacterId === "shinchan" && shinchanAction.isSitting,
+     };
+ 
+     const visual = visualRef.current;
+     if (visual) {
+       const targetBob = movement.isMoving && movement.isGrounded ? Math.sin(state.clock.elapsedTime * 11) * 0.035 : 0;
+       visual.position.y = MathUtils.damp(visual.position.y, targetBob, 16, delta);
+       visual.rotation.z = MathUtils.damp(visual.rotation.z, 0, 14, delta);
+     }
+ 
+-    setPlayerPosition([group.position.x, group.position.y, group.position.z]);
+-    const townOverrides = useAdminLayoutStore.getState().content.overrides;
+-    recordLocationVisits(activeScene, group.position.x, group.position.z, activeVisitAreas.current, townOverrides);
++    setRuntimePlayerPosition(group.position.x, group.position.y, group.position.z);
++    recordLocationVisits(activeScene, group.position.x, group.position.z, activeVisitAreas.current, townVisitAreas);
+ 
+     let closestId: string | null = null;
+     let closestDistance = Infinity;
+-    for (const hotspot of getHotspotsForScene(activeScene, townOverrides)) {
++    for (const hotspot of resolvedHotspots) {
+       const dx = hotspot.position[0] - group.position.x;
+       const dz = hotspot.position[2] - group.position.z;
+       const distance = Math.hypot(dx, dz);
+       if (distance <= hotspot.radius && distance < closestDistance) {
+         closestId = hotspot.id;
+         closestDistance = distance;
+       }
+     }
+ 
+     if (closestId !== lastNearHotspot.current) {
+@@ -284,27 +287,27 @@ const MOVEMENT_BOUNDS_BY_SCENE: Record<SceneId, MovementBounds> = {
+   room: { minX: -3.4, maxX: 3.5, minZ: -2.15, maxZ: 4.1 },
+   tentRoom: { minX: -3.55, maxX: 3.55, minZ: -3.05, maxZ: 3.75 },
+   campArea: { minX: -6.2, maxX: 6.2, minZ: -5.8, maxZ: 5.35 },
+ };
+ 
+ function recordLocationVisits(
+   activeScene: SceneId,
+   x: number,
+   z: number,
+   activeVisitAreas: Set<string>,
+-  townOverrides: ReturnType<typeof useAdminLayoutStore.getState>["content"]["overrides"]
++  townVisitAreas: ReturnType<typeof getTownVisitAreas>
+ ) {
+   if (activeScene !== "town") {
+     activeVisitAreas.clear();
+     return;
+   }
+-  for (const area of getTownVisitAreas(townOverrides)) {
++  for (const area of townVisitAreas) {
+     if (area.scene !== activeScene) {
+       activeVisitAreas.delete(area.id);
+       continue;
+     }
+ 
+     const isInside = Math.hypot(area.x - x, area.z - z) <= area.radius;
+     if (isInside && !activeVisitAreas.has(area.id)) {
+       activeVisitAreas.add(area.id);
+       recordQuestEvent("VISIT_LOCATION", 1, { id: area.id });
+     } else if (!isInside) {
+
+### src\components\scene\DailyCoins.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\scene\\DailyCoins.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\DailyCoins.tsx"
+index b7e22e2..af9ee41 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\scene\\DailyCoins.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\DailyCoins.tsx"
+@@ -1,17 +1,18 @@
+ import { useFrame } from "@react-three/fiber";
+ import { useMemo, useRef } from "react";
+ import type { Group } from "three";
+ import { getDailyCoinSpawns, type DailyCoinSpawn } from "../../data/dailyCoins";
+ import { getTodayDateKey, useQuestStore } from "../../game/questStore";
+ import { useGameStore } from "../../store/gameStore";
+ import { playSound } from "../../audio/soundManager";
++import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
+ import { TownAssetModel } from "./models/WorldModels";
+ 
+ export function DailyCoins() {
+   const activeScene = useGameStore((state) => state.activeScene);
+   const dailyCoinDate = useQuestStore((state) => state.dailyCoinDate);
+   const collectedDailyCoinIds = useQuestStore((state) => state.collectedDailyCoinIds);
+   const dateKey = dailyCoinDate || getTodayDateKey();
+   const spawns = useMemo(() => getDailyCoinSpawns(dateKey), [dateKey]);
+ 
+   if (activeScene !== "town") {
+@@ -34,21 +35,21 @@ function DailyCoin({ spawn }: { spawn: DailyCoinSpawn }) {
+ 
+   useFrame(({ clock }) => {
+     const group = groupRef.current;
+     if (!group) {
+       return;
+     }
+ 
+     group.rotation.y = clock.elapsedTime * 2.2;
+     group.position.y = spawn.position[1] + Math.sin(clock.elapsedTime * 2.6 + spawn.position[0]) * 0.12;
+ 
+-    const playerPosition = useGameStore.getState().playerPosition;
++    const playerPosition = getRuntimePlayerPosition();
+     const horizontalDistance = Math.hypot(playerPosition[0] - spawn.position[0], playerPosition[2] - spawn.position[2]);
+     if (horizontalDistance <= 0.75 && playerPosition[1] >= 0.35) {
+       if (useQuestStore.getState().collectDailyCoin(spawn.id)) playSound("coin");
+     }
+   });
+ 
+   return (
+     <group ref={groupRef} position={spawn.position}>
+       <pointLight color="#ffd75e" intensity={0.72} distance={4.5} />
+       <TownAssetModel assetId="coin" />
+
+### src\components\scene\HiddenStars.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\scene\\HiddenStars.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\HiddenStars.tsx"
+index 93c7569..bfcbd5d 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\scene\\HiddenStars.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\scene\\HiddenStars.tsx"
+@@ -3,20 +3,21 @@ import { useFrame } from "@react-three/fiber";
+ import { useRef } from "react";
+ import type { Group } from "three";
+ import { getHiddenStarSpawns, HIDDEN_STAR_PICKUP_RADIUS, type HiddenStarSpawn } from "../../data/hiddenStars";
+ import { useQuestStore } from "../../game/questStore";
+ import { useGameStore } from "../../store/gameStore";
+ import { TownAssetModel } from "./models/WorldModels";
+ import { hiddenStarStickerMap } from "../../data/stickerDefinitions";
+ import { useStickerCollectionStore } from "../../game/stickerCollectionStore";
+ import { playSound } from "../../audio/soundManager";
+ import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
++import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
+ 
+ export function HiddenStars() {
+   const activeScene = useGameStore((state) => state.activeScene);
+   const collectedHiddenStarIds = useQuestStore((state) => state.collectedHiddenStarIds);
+ 
+   if (activeScene !== "town") {
+     return null;
+   }
+ 
+   return (
+@@ -35,21 +36,21 @@ function HiddenStar({ star }: { star: HiddenStarSpawn }) {
+ 
+   useFrame(({ clock }) => {
+     const group = groupRef.current;
+     if (!group) {
+       return;
+     }
+ 
+     group.rotation.y = star.rotationY + clock.elapsedTime * 1.7;
+     group.position.y = star.position[1] + Math.sin(clock.elapsedTime * 2.4 + star.position[0]) * 0.16;
+ 
+-    const playerPosition = useGameStore.getState().playerPosition;
++    const playerPosition = getRuntimePlayerPosition();
+     const distance = Math.hypot(playerPosition[0] - star.position[0], playerPosition[2] - star.position[2]);
+     if (distance <= HIDDEN_STAR_PICKUP_RADIUS) {
+       const collected = useQuestStore.getState().collectHiddenStar(star.id);
+       if (collected) {
+         const stickerId = hiddenStarStickerMap[star.id];
+         if (stickerId) useStickerCollectionStore.getState().collectSticker(stickerId);
+         playSound("collect");
+       }
+     }
+   });
+
+### src\components\ui\AdminLayoutPanel.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\ui\\AdminLayoutPanel.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\ui\\AdminLayoutPanel.tsx"
+index 39e9f69..b8e3cc4 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\components\\ui\\AdminLayoutPanel.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\components\\ui\\AdminLayoutPanel.tsx"
+@@ -3,22 +3,22 @@ import type { SceneId } from "../../store/gameStore";
+ import {
+   type AdminLayoutAssetId,
+   ADMIN_LAYOUT_ASSET_IDS,
+   type AdminLayoutTransform,
+   getAdminLayoutTransform,
+   useAdminLayoutStore,
+ } from "../../store/adminLayoutStore";
+ import { getAdminAssetPickerLabel, getAdminAssetsForScene } from "./adminLayoutAssets";
+ import { assets, type AssetId } from "../../data/assets";
+ import { useEditorStore } from "../../editor/editorStore";
+-import { useGameStore } from "../../store/gameStore";
+ import { createLayoutExportJson, downloadLayoutExport } from "./layoutExport";
++import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
+ 
+ const QUICK_ASSET_LABELS: Record<string, string> = {
+   "camp-collection": "Camp",
+   "camp-nature-island": "Nature",
+   "camp-barn": "Barn",
+ };
+ 
+ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
+   const content = useAdminLayoutStore((state) => state.content);
+   const isUnlocked = useAdminLayoutStore((state) => state.isUnlocked);
+@@ -34,21 +34,20 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
+   const [isOpen, setIsOpen] = useState(false);
+   const [password, setPasswordInput] = useState("");
+   const [confirmation, setConfirmation] = useState("");
+   const [message, setMessage] = useState("");
+   const [assetToAdd, setAssetToAdd] = useState<AssetId>(assets[0].id);
+   const placedObjects = useEditorStore((state) => state.objects);
+   const selectedPlacedId = useEditorStore((state) => state.selectedObjectId);
+   const selectPlaced = useEditorStore((state) => state.selectObject);
+   const updatePlaced = useEditorStore((state) => state.updateObjectTransform);
+   const addAdminObject = useEditorStore((state) => state.addAdminObject);
+-  const playerPosition = useGameStore((state) => state.playerPosition);
+ 
+   const sceneAssets = getAdminAssetsForScene(activeScene);
+   const activeAssetId = sceneAssets.some((asset) => asset.id === selectedAssetId) ? selectedAssetId : sceneAssets[0].id;
+   const selectedPlaced = activeScene === "town" ? placedObjects.find((object) => object.id === selectedPlacedId) : undefined;
+   const activeTransform = selectedPlaced ? {
+     position: selectedPlaced.position,
+     rotationY: selectedPlaced.rotation[1],
+     scaleMultiplier: selectedPlaced.scale[0],
+   } : getAdminLayoutTransform(activeAssetId, content.overrides);
+   const selectedAsset = sceneAssets.find((asset) => asset.id === activeAssetId);
+@@ -248,21 +247,21 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
+                   value={typeof selectedPlaced.metadata.opacity === "number" ? selectedPlaced.metadata.opacity : 0.7}
+                   step={0.1}
+                   onChange={(value) => updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, opacity: value } })}
+                 /> : null}
+               </div>
+               {!selectedPlaced ? <button className="admin-layout-panel__reset" type="button" onClick={() => resetTransform(activeAssetId)}>
+                 Reset {selectedAssetLabel}
+               </button> : null}
+               {activeScene === "town" ? <div className="admin-layout-panel__add">
+                 <label>Add asset for free<select value={assetToAdd} onChange={(event) => setAssetToAdd(event.target.value as AssetId)}>{assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>
+-                <button className="admin-layout-panel__primary" type="button" onClick={() => addAdminObject(assetToAdd, playerPosition)}>Add free</button>
++                <button className="admin-layout-panel__primary" type="button" onClick={() => addAdminObject(assetToAdd, [...getRuntimePlayerPosition()])}>Add free</button>
+               </div> : null}
+               {activeScene === "town" ? <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button> : null}
+             </section>
+           )}
+         </aside>
+       ) : null}
+     </>
+   );
+ }
+ 
+
+### src\editor\AssetLibrary.tsx
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\editor\\AssetLibrary.tsx" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\editor\\AssetLibrary.tsx"
+index 72c46f3..5da3dc3 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\src\\editor\\AssetLibrary.tsx"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\editor\\AssetLibrary.tsx"
+@@ -1,40 +1,41 @@
+ import { useState } from "react";
+ import { assets, type AssetId } from "../data/assets";
+-import { useGameStore } from "../store/gameStore";
++import { getRuntimePlayerPosition } from "../game/runtimePlayerPosition";
+ import { useEditorStore } from "./editorStore";
+ import { playSound } from "../audio/soundManager";
+ 
+ export function AssetLibrary() {
+   const mode = useEditorStore((state) => state.mode);
+   const addObject = useEditorStore((state) => state.addObject);
+   const addStoredObject = useEditorStore((state) => state.addStoredObject);
+   const storedItems = useEditorStore((state) => state.storedItems);
+-  const playerPosition = useGameStore((state) => state.playerPosition);
+   const [message, setMessage] = useState("");
+ 
+   if (mode !== "build") {
+     return null;
+   }
+ 
+   const handleAddAsset = (assetId: AssetId) => {
++    const playerPosition = [...getRuntimePlayerPosition()] as [number, number, number];
+     if (addObject(assetId, playerPosition)) {
+       setMessage("");
+       playSound("place");
+       return;
+     }
+ 
+     playSound("error");
+     setMessage("Not enough coins. Complete daily quests or collect coins.");
+   };
+ 
+   const handleAddStoredAsset = (assetId: AssetId) => {
++    const playerPosition = [...getRuntimePlayerPosition()] as [number, number, number];
+     if (addStoredObject(assetId, playerPosition)) {
+       setMessage("");
+       return;
+     }
+     setMessage("That item is no longer in your bag.");
+   };
+ 
+   const storedAssets = assets.filter((asset) => (storedItems[asset.id] ?? 0) > 0);
+ 
+   return (
+
+### src\game\runtimePlayerPosition.ts (new)
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\empty" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\game\\runtimePlayerPosition.ts"
+index e69de29..01c539e 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\empty"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\game\\runtimePlayerPosition.ts"
+@@ -0,0 +1,13 @@
++import type { Vec3 } from "../types";
++
++const runtimePlayerPosition: Vec3 = [0, 0, 3.6];
++
++export function getRuntimePlayerPosition(): readonly [number, number, number] {
++  return runtimePlayerPosition;
++}
++
++export function setRuntimePlayerPosition(x: number, y: number, z: number): void {
++  runtimePlayerPosition[0] = x;
++  runtimePlayerPosition[1] = y;
++  runtimePlayerPosition[2] = z;
++}
+
+### src\game\runtimePlayerPosition.test.mjs (new)
+diff --git "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\empty" "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\game\\runtimePlayerPosition.test.mjs"
+index e69de29..ca15e17 100644
+--- "a/C:\\Users\\hjj\\AppData\\Local\\Temp\\town-performance-task-1-baseline\\empty"
++++ "b/D:\\Development\\Web3DInteractiveGame\\Web3DInteractiveGame\\src\\game\\runtimePlayerPosition.test.mjs"
+@@ -0,0 +1,7 @@
++import assert from "node:assert/strict";
++import { getRuntimePlayerPosition, setRuntimePlayerPosition } from "./runtimePlayerPosition.ts";
++
++const reference = getRuntimePlayerPosition();
++setRuntimePlayerPosition(2.5, 1.25, -4);
++assert.strictEqual(getRuntimePlayerPosition(), reference);
++assert.deepEqual([...getRuntimePlayerPosition()], [2.5, 1.25, -4]);

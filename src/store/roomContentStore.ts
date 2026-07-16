@@ -172,8 +172,9 @@ export function saveWallFramePhoto(content: RoomContent, frameId: WallFrameId, p
 export function addBookmark(content: RoomContent, input: BookmarkInput): RoomContent {
   const url = new URL(input.url);
   const title = input.title.trim() || url.hostname;
-  const groupId = input.groupId === UNCATEGORIZED_BOOKMARK_GROUP_ID || content.bookmarkGroups.some((group) => group.id === input.groupId)
-    ? input.groupId
+  const requestedGroupId = input.groupId;
+  const groupId = requestedGroupId && (requestedGroupId === UNCATEGORIZED_BOOKMARK_GROUP_ID || content.bookmarkGroups.some((group) => group.id === requestedGroupId))
+    ? requestedGroupId
     : UNCATEGORIZED_BOOKMARK_GROUP_ID;
 
   return {

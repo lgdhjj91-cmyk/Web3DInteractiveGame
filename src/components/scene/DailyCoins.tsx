@@ -4,7 +4,10 @@ import type { Group } from "three";
 import { getDailyCoinSpawns, type DailyCoinSpawn } from "../../data/dailyCoins";
 import { getTodayDateKey, useQuestStore } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
+import { playSound } from "../../audio/soundManager";
+import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
 import { TownAssetModel } from "./models/WorldModels";
+import { useStickerCollectionStore } from "../../game/stickerCollectionStore";
 
 export function DailyCoins() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -40,16 +43,20 @@ function DailyCoin({ spawn }: { spawn: DailyCoinSpawn }) {
     group.rotation.y = clock.elapsedTime * 2.2;
     group.position.y = spawn.position[1] + Math.sin(clock.elapsedTime * 2.6 + spawn.position[0]) * 0.12;
 
-    const playerPosition = useGameStore.getState().playerPosition;
+    const playerPosition = getRuntimePlayerPosition();
     const horizontalDistance = Math.hypot(playerPosition[0] - spawn.position[0], playerPosition[2] - spawn.position[2]);
     if (horizontalDistance <= 0.75 && playerPosition[1] >= 0.35) {
-      useQuestStore.getState().collectDailyCoin(spawn.id);
+      if (useQuestStore.getState().collectDailyCoin(spawn.id)) {
+        playSound("coin");
+        if (useQuestStore.getState().collectedDailyCoinIds.length >= 5) {
+          useStickerCollectionStore.getState().collectForEvent({ type: "COLLECT_DAILY_COIN_SET", id: "all-five" });
+        }
+      }
     }
   });
 
   return (
     <group ref={groupRef} position={spawn.position}>
-      <pointLight color="#ffd75e" intensity={0.72} distance={4.5} />
       <TownAssetModel assetId="coin" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
         <ringGeometry args={[0.48, 0.68, 24]} />

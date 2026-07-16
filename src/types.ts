@@ -13,5 +13,10 @@ export type ModalContent = {
     | "wallFrame"
     | "computerBookmarks"
     | "whiteboardMemo"
-    | "bedSleep";
+    | "bedSleep"
+    | "stickerAlbum"
+    | "dailyMail"
+    | "dailyQuote"
+    | "eventBoard"
+    | "campfire";
 };

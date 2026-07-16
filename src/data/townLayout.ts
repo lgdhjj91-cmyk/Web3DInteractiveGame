@@ -27,6 +27,13 @@ export type TownVisitArea = {
   radius: number;
 };
 
+export type TownStickerLandmarkArea = {
+  id: string;
+  eventId: "fountain" | "welcome-tent" | "collab-shop" | "cozy-bench" | "town-lantern" | "pastel-windmill";
+  position: Vec3;
+  radius: number;
+};
+
 export type TownLayoutPositionOverrides = Partial<Record<string, { position: Vec3 }>>;
 
 export const townPlayerSpawn: Vec3 = [0, 0, 3.6];
@@ -60,6 +67,25 @@ export function getTownVisitAreas(overrides: TownLayoutPositionOverrides = {}): 
       ? { ...area, x: campPosition[0], z: campPosition[2] }
       : area
   );
+}
+
+const stickerLandmarkDescriptors: Array<Omit<TownStickerLandmarkArea, "position"> & { objectId: string }> = [
+  { id: "sticker-landmark-fountain", eventId: "fountain", objectId: "plaza-fountain", radius: 3.2 },
+  { id: "sticker-landmark-welcome-tent", eventId: "welcome-tent", objectId: "main-welcome-tent", radius: 4.2 },
+  { id: "sticker-landmark-collab-shop", eventId: "collab-shop", objectId: "market-collab-shop", radius: 3.4 },
+  { id: "sticker-landmark-bench-west", eventId: "cozy-bench", objectId: "plaza-bench-west", radius: 2.2 },
+  { id: "sticker-landmark-bench-east", eventId: "cozy-bench", objectId: "plaza-bench-east", radius: 2.2 },
+  { id: "sticker-landmark-lantern-west", eventId: "town-lantern", objectId: "plaza-lantern-west", radius: 2.1 },
+  { id: "sticker-landmark-lantern-east", eventId: "town-lantern", objectId: "plaza-lantern-east", radius: 2.1 },
+  { id: "sticker-landmark-windmill", eventId: "pastel-windmill", objectId: "village-windmill", radius: 4 },
+];
+
+export function getTownStickerLandmarkAreas(overrides: TownLayoutPositionOverrides = {}): TownStickerLandmarkArea[] {
+  return stickerLandmarkDescriptors.flatMap(({ objectId, ...descriptor }) => {
+    const item = townLayoutItems.find((candidate) => candidate.id === objectId);
+    if (!item) return [];
+    return [{ ...descriptor, position: [...(overrides[objectId]?.position ?? item.position)] }];
+  });
 }
 
 // Layout logic:

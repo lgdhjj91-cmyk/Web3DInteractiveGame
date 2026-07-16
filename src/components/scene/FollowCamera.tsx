@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { useEditorStore } from "../../editor/editorStore";
 import { useGameStore } from "../../store/gameStore";
 import { DEFAULT_CAMERA_PITCH, cameraOffsetForOrbit, clampCameraPitch } from "./cameraControls";
+import { usePhotoModeStore } from "../../game/photoModeStore";
 
 const lookAtOffset = new Vector3(0, 1.0, 0);
 const desiredPosition = new Vector3();
@@ -18,9 +19,18 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
   const setCameraYaw = useGameStore((state) => state.setCameraYaw);
+  const activeScene = useGameStore((state) => state.activeScene);
+  const photoZoom = usePhotoModeStore((state) => state.zoom);
+  const cameraResetId = usePhotoModeStore((state) => state.cameraResetId);
   const yawRef = useRef(0);
   const pitchRef = useRef(DEFAULT_CAMERA_PITCH);
   const dragRef = useRef({ active: false, pointerId: -1, lastX: 0, lastY: 0 });
+
+  useEffect(() => {
+    yawRef.current = 0;
+    pitchRef.current = DEFAULT_CAMERA_PITCH;
+    setCameraYaw(0);
+  }, [cameraResetId, setCameraYaw]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -89,14 +99,16 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
       return;
     }
 
-    desiredPosition.copy(target.position).add(cameraOffsetForOrbit(yawRef.current, pitchRef.current));
+    const sceneScale = activeScene === "town" ? 1 : activeScene === "campArea" ? 0.82 : 0.7;
+    desiredPosition.copy(target.position).add(cameraOffsetForOrbit(yawRef.current, pitchRef.current).multiplyScalar(sceneScale));
     desiredLookAt.copy(target.position).add(lookAtOffset);
 
     const smoothing = 1 - Math.exp(-delta * 4);
     camera.position.lerp(desiredPosition, smoothing);
     camera.lookAt(desiredLookAt);
     if (camera instanceof PerspectiveCamera) {
-      camera.fov = MathUtils.lerp(camera.fov, 42, smoothing);
+      const baseFov = activeScene === "town" ? 42 : 46;
+      camera.fov = MathUtils.lerp(camera.fov, baseFov / photoZoom, smoothing);
     }
     camera.updateProjectionMatrix();
   });

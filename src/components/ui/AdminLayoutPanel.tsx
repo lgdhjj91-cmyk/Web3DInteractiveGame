@@ -10,8 +10,8 @@ import {
 import { getAdminAssetPickerLabel, getAdminAssetsForScene } from "./adminLayoutAssets";
 import { assets, type AssetId } from "../../data/assets";
 import { useEditorStore } from "../../editor/editorStore";
-import { useGameStore } from "../../store/gameStore";
 import { createLayoutExportJson, downloadLayoutExport } from "./layoutExport";
+import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
 
 const QUICK_ASSET_LABELS: Record<string, string> = {
   "camp-collection": "Camp",
@@ -41,7 +41,6 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const selectPlaced = useEditorStore((state) => state.selectObject);
   const updatePlaced = useEditorStore((state) => state.updateObjectTransform);
   const addAdminObject = useEditorStore((state) => state.addAdminObject);
-  const playerPosition = useGameStore((state) => state.playerPosition);
 
   const sceneAssets = getAdminAssetsForScene(activeScene);
   const activeAssetId = sceneAssets.some((asset) => asset.id === selectedAssetId) ? selectedAssetId : sceneAssets[0].id;
@@ -255,7 +254,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
               </button> : null}
               {activeScene === "town" ? <div className="admin-layout-panel__add">
                 <label>Add asset for free<select value={assetToAdd} onChange={(event) => setAssetToAdd(event.target.value as AssetId)}>{assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>
-                <button className="admin-layout-panel__primary" type="button" onClick={() => addAdminObject(assetToAdd, playerPosition)}>Add free</button>
+                <button className="admin-layout-panel__primary" type="button" onClick={() => addAdminObject(assetToAdd, [...getRuntimePlayerPosition()])}>Add free</button>
               </div> : null}
               {activeScene === "town" ? <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button> : null}
             </section>

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { assets, type AssetId } from "../data/assets";
-import { useGameStore } from "../store/gameStore";
+import { getRuntimePlayerPosition } from "../game/runtimePlayerPosition";
 import { useEditorStore } from "./editorStore";
+import { playSound } from "../audio/soundManager";
 
 export function AssetLibrary() {
   const mode = useEditorStore((state) => state.mode);
   const addObject = useEditorStore((state) => state.addObject);
   const addStoredObject = useEditorStore((state) => state.addStoredObject);
   const storedItems = useEditorStore((state) => state.storedItems);
-  const playerPosition = useGameStore((state) => state.playerPosition);
   const [message, setMessage] = useState("");
 
   if (mode !== "build") {
@@ -16,15 +16,19 @@ export function AssetLibrary() {
   }
 
   const handleAddAsset = (assetId: AssetId) => {
+    const playerPosition = [...getRuntimePlayerPosition()] as [number, number, number];
     if (addObject(assetId, playerPosition)) {
       setMessage("");
+      playSound("place");
       return;
     }
 
+    playSound("error");
     setMessage("Not enough coins. Complete daily quests or collect coins.");
   };
 
   const handleAddStoredAsset = (assetId: AssetId) => {
+    const playerPosition = [...getRuntimePlayerPosition()] as [number, number, number];
     if (addStoredObject(assetId, playerPosition)) {
       setMessage("");
       return;

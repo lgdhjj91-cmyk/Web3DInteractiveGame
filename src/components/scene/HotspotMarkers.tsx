@@ -15,7 +15,7 @@ export function HotspotMarkers() {
   return (
     <>
       {getHotspotsForScene(activeScene, townOverrides)
-        .filter((hotspot) => hotspot.modal.variant !== "animal")
+        .filter((hotspot) => hotspot.modal.variant !== "animal" && !hotspot.modalOnly)
         .map((hotspot) => (
           <HotspotMarker key={hotspot.id} hotspot={hotspot} />
         ))}
@@ -63,18 +63,20 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
         <meshBasicMaterial color={markerVisual.color} transparent opacity={markerVisual.opacity} />
       </mesh>
       <group ref={groupRef}>
-        <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>
-          <button
-            className={`floating-label${isAnimal ? " floating-label--animal" : ""}${isNear ? " floating-label--near" : ""}`}
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              handleInteract();
-            }}
-          >
-            {hotspot.label}
-          </button>
-        </Html>
+        {isNear ? (
+          <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>
+            <button
+              className={`floating-label${isAnimal ? " floating-label--animal" : ""}${isNear ? " floating-label--near" : ""}`}
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                handleInteract();
+              }}
+            >
+              {hotspot.label}
+            </button>
+          </Html>
+        ) : null}
       </group>
     </group>
   );

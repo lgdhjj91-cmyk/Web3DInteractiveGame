@@ -1,5 +1,6 @@
 import { dailyQuestDefinitionsById } from "../data/questDefinitions.ts";
 import { useQuestStore } from "../game/questStore";
+import { playSound } from "../audio/soundManager";
 
 export function DailyQuestPanel() {
   const dailyQuestDate = useQuestStore((state) => state.dailyQuestDate);
@@ -48,7 +49,7 @@ export function DailyQuestPanel() {
                 </span>
                 {isClaimed ? <strong className="daily-quest__claimed">Claimed</strong> : null}
                 {isComplete && !isClaimed ? (
-                  <button type="button" onClick={() => claimQuestReward(quest.id)}>
+                  <button type="button" onClick={() => { claimQuestReward(quest.id); playSound("questComplete"); }}>
                     Claim
                   </button>
                 ) : null}

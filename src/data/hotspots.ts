@@ -12,6 +12,7 @@ export type Hotspot = {
   radius: number;
   markerHeight?: number;
   actionLabel?: string;
+  modalOnly?: boolean;
   action?: {
     type: "scene";
     targetScene: SceneId;
@@ -21,6 +22,104 @@ export type Hotspot = {
 };
 
 export const hotspots: Hotspot[] = [
+  {
+    id: "tent-entrance",
+    label: "Enter Tent",
+    scene: "town",
+    position: [0, 0, -7.7],
+    radius: 2.25,
+    markerHeight: 1.9,
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "tentRoom", spawnPosition: [0, 0, 2.3] },
+    modal: { title: "Tent Room", body: "Enter the craft and event tent.", actionLabel: "Enter" },
+  },
+  {
+    id: "camp-entrance",
+    label: "Visit Camp",
+    scene: "town",
+    position: [-38.5, 0, 7.1],
+    radius: 3.4,
+    markerHeight: 2.2,
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "campArea", spawnPosition: [0, 0, 3.3] },
+    modal: { title: "Camp Area", body: "Enter the cozy camp mini area.", actionLabel: "Enter" },
+  },
+  {
+    id: "town-mailbox",
+    label: "Daily Mail",
+    scene: "town",
+    position: [-3.9, 0, 6.1],
+    radius: 1.65,
+    markerHeight: 1.65,
+    modal: { title: "Daily Mail", body: "A fresh note is waiting for you.", variant: "dailyMail" },
+  },
+  {
+    id: "town-notice-board",
+    label: "Notice Board",
+    scene: "town",
+    position: [5.4, 0, 6.1],
+    radius: 1.8,
+    markerHeight: 2.1,
+    modal: { title: "Today's Notice", body: "A small thought for today.", variant: "dailyQuote" },
+  },
+  {
+    id: "sticker-album",
+    label: "Sticker Album",
+    scene: "town",
+    position: [0, -99, 0],
+    radius: 0,
+    modalOnly: true,
+    modal: { title: "Sticker Album", body: "Every little find has a page here.", variant: "stickerAlbum" },
+  },
+  {
+    id: "tent-exit",
+    label: "Tent Door",
+    scene: "tentRoom",
+    position: [0, 0, 3.65],
+    radius: 1.35,
+    markerHeight: 1.8,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [0, 0, -6.7] },
+    modal: { title: "Leave Tent", body: "Return to the plaza.", actionLabel: "Leave" },
+  },
+  {
+    id: "tent-event-board",
+    label: "Event Board",
+    scene: "tentRoom",
+    position: [-2.4, 0, -1.7],
+    radius: 1.25,
+    markerHeight: 2.1,
+    modal: { title: "Event Board", body: "Today's craft prompt: make one corner feel extra cozy.", variant: "eventBoard" },
+  },
+  {
+    id: "tent-sticker-display",
+    label: "Sticker Display",
+    scene: "tentRoom",
+    position: [2.35, 0, -1.65],
+    radius: 1.25,
+    markerHeight: 1.85,
+    modal: { title: "Sticker Album", body: "Browse the stickers you have discovered.", variant: "stickerAlbum" },
+  },
+  {
+    id: "camp-exit",
+    label: "Camp Trail",
+    scene: "campArea",
+    position: [0, 0, 5.15],
+    radius: 1.5,
+    markerHeight: 1.6,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [-34.8, 0, 7.3] },
+    modal: { title: "Leave Camp", body: "Return to the outside trail.", actionLabel: "Leave" },
+  },
+  {
+    id: "camp-fireplace",
+    label: "Campfire",
+    scene: "campArea",
+    position: [0, 0, -0.2],
+    radius: 1.8,
+    markerHeight: 1.4,
+    modal: { title: "Cozy Campfire", body: "The fire crackles softly. This is a good place to rest for a moment.", variant: "campfire" },
+  },
   {
     id: "circus",
     label: "Welcome Tent",

@@ -12,6 +12,10 @@ import { useGameStore } from "./store/gameStore";
 import { DailyQuestPanel } from "./ui/DailyQuestPanel";
 import { TopRightHUD } from "./ui/TopRightHUD";
 import { EnvironmentModeControl } from "./ui/EnvironmentModeControl";
+import { WorldFeatureDock } from "./ui/WorldFeatureDock";
+import { PhotoModeOverlay } from "./ui/PhotoModeOverlay";
+import { FadeTransition } from "./ui/FadeTransition";
+import { usePhotoModeStore } from "./game/photoModeStore";
 
 export default function App() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -22,24 +26,32 @@ export default function App() {
   const selectedObject = useEditorStore((state) => state.objects.find((object) => object.id === state.selectedObjectId));
   const isBuildMode = mode === "build";
   const isTown = activeScene === "town";
+  const isPhotoMode = usePhotoModeStore((state) => state.isActive);
 
   return (
     <main className="app-shell">
       <GameCanvas />
-      <div className="brand-pill" aria-label="Homepage title">
-        {isTown ? "Pastel Plaza" : "Jason's Room"}
-      </div>
-      <TopRightHUD />
-      <EnvironmentModeControl />
-      <DailyQuestPanel />
-      <AdminLayoutPanel activeScene={activeScene} />
-      {isTown ? <BuildModeToolbar /> : null}
-      {isTown ? <AssetLibrary /> : null}
-      {!isBuildMode ? <CharacterSwitcher /> : null}
-      {!isBuildMode ? <PlayerControlHint /> : null}
-      {!isBuildMode ? <InteractionPrompt /> : null}
-      {!isBuildMode ? <TouchControls /> : null}
-      <ModalOverlay />
+      {!isPhotoMode ? (
+        <>
+          <div className="brand-pill" aria-label="Homepage title">
+            {sceneLabel(activeScene)}
+          </div>
+          <TopRightHUD />
+          <EnvironmentModeControl />
+          <DailyQuestPanel />
+          <AdminLayoutPanel activeScene={activeScene} />
+          {isTown ? <BuildModeToolbar /> : null}
+          {isTown ? <AssetLibrary /> : null}
+          {!isBuildMode ? <CharacterSwitcher /> : null}
+          {!isBuildMode ? <PlayerControlHint /> : null}
+          {!isBuildMode ? <InteractionPrompt /> : null}
+          {!isBuildMode ? <TouchControls /> : null}
+          <WorldFeatureDock />
+          <ModalOverlay />
+        </>
+      ) : null}
+      <PhotoModeOverlay />
+      <FadeTransition />
       <div
         className="editor-diagnostics"
         data-mode={mode}
@@ -53,4 +65,11 @@ export default function App() {
       />
     </main>
   );
+}
+
+function sceneLabel(scene: "town" | "room" | "tentRoom" | "campArea") {
+  if (scene === "room") return "Jason's Room";
+  if (scene === "tentRoom") return "Craft Tent";
+  if (scene === "campArea") return "Cozy Camp";
+  return "Pastel Plaza";
 }
