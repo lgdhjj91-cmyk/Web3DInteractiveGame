@@ -52,7 +52,43 @@ export type TownAssetId =
   | "canal"
   | "animated-smoke"
   | "river-flow"
-  | "lightbulb";
+  | "lightbulb"
+  | "town-hall"
+  | "coffee-shop"
+  | "umbrella-purple"
+  | "umbrella-yellow"
+  | "gardening-shop"
+  | "ice-cream-cart"
+  | "kiosk-shop"
+  | "misc-shop"
+  | "hospital"
+  | "hotel"
+  | "bunny-balloon"
+  | "stone-long"
+  | "light-chain"
+  | "gate-bubbles"
+  | "railway"
+  | "railway-tunnel"
+  | "train-barrier"
+  | "train"
+  | "train-station"
+  | "train-station-floor"
+  | "water-floor"
+  | "grass-floor"
+  | "sand-floor"
+  | "path-stone-glb"
+  | "stone-path-corner"
+  | "stone-path-cross"
+  | "stone-path-cross-alt"
+  | "stone-path-end"
+  | "stone-path-slope"
+  | "stone-path-stairs"
+  | "stone-path-straight"
+  | "stone-path-turn"
+  | "hot-air-balloon-blue"
+  | "hot-air-balloon-red"
+  | "chicken"
+  | "custom-model";
 
 export type TownAssetKind = "glb" | "fbx" | "primitive" | "custom";
 
@@ -87,6 +123,40 @@ export const buildAssetIds = [
   "animated-smoke",
   "river-flow",
   "lightbulb",
+  "water-floor",
+  "grass-floor",
+  "sand-floor",
+  "path-stone-glb",
+  "stone-long",
+  "stone-path-corner",
+  "stone-path-cross",
+  "stone-path-cross-alt",
+  "stone-path-end",
+  "stone-path-slope",
+  "stone-path-stairs",
+  "stone-path-straight",
+  "stone-path-turn",
+  "town-hall",
+  "coffee-shop",
+  "umbrella-purple",
+  "umbrella-yellow",
+  "gardening-shop",
+  "ice-cream-cart",
+  "kiosk-shop",
+  "misc-shop",
+  "hospital",
+  "hotel",
+  "bunny-balloon",
+  "light-chain",
+  "gate-bubbles",
+  "railway",
+  "railway-tunnel",
+  "train-barrier",
+  "train",
+  "train-station",
+  "train-station-floor",
+  "hot-air-balloon-blue",
+  "hot-air-balloon-red",
 ] as const satisfies readonly TownAssetId[];
 
 export const townAssetRegistry = {
@@ -113,7 +183,8 @@ export const townAssetRegistry = {
   "stall-bench": model("stall-bench", "Craft Table", "/models/stall-bench.glb", [1.05, 1.05, 1.05], "#fff0df", 0.06),
   cow: fbx("cow", "Cow", "/models/cow.fbx", [1.18, 1.18, 1.18], "#fff5df", 0.04),
   sheep: fbx("sheep", "Sheep", "/models/sheep.fbx", [1.02, 1.02, 1.02], "#fff5df", 0.04),
-  pig: fbx("pig", "Pig", "/models/pig.fbx", [0.92, 0.92, 0.92], "#fff5df", 0.04),
+  pig: model("pig", "Pig", "/models/town-expansion/Pig.glb", [1, 1, 1], "#fff5df", 0.02),
+  chicken: model("chicken", "Chicken", "/models/town-expansion/Chicken.glb", [1.15, 1.15, 1.15], "#fff5df", 0.02),
   llama: fbx("llama", "Llama", "/models/llama.fbx", [1.08, 1.08, 1.08], "#fff5df", 0.04),
   gallery: model("gallery", "Gallery", "/models/gallery-frame.glb", [1.2, 1.2, 1.2], "#fff5df", 0.08, { role: "gallery" }),
   signboard: model("signboard", "Signboard", "/models/park-info-board.glb", [1.08, 1.08, 1.08], "#fff2df", 0.08),
@@ -150,6 +221,41 @@ export const townAssetRegistry = {
   "animated-smoke": primitive("animated-smoke", "Animated Smoke", [1, 1, 1], "#eef1ef", 0, { buildCost: 0, opacity: 0.7 }),
   "river-flow": primitive("river-flow", "River Flow", [1.8, 1, 0.7], "#8edfed", 0, { buildCost: 0 }),
   lightbulb: primitive("lightbulb", "Lightbulb", [1, 1, 1], "#ffe58f", 0, { buildCost: 0 }),
+  "town-hall": model("town-hall", "Town Hall", "/models/town-expansion/TownHall.glb", [0.9, 0.9, 0.9], "#fff4e7", 0.02),
+  "coffee-shop": model("coffee-shop", "Coffee Shop", "/models/town-expansion/Coffee_Shop.glb", [1, 1, 1], "#fff5ed", 0.02),
+  "umbrella-purple": model("umbrella-purple", "Purple Umbrella", "/models/town-expansion/Umbrella_Purple.glb", [1, 1, 1], "#fff5ed", 0.01),
+  "umbrella-yellow": model("umbrella-yellow", "Yellow Umbrella", "/models/town-expansion/Umbrella_Yellow.glb", [1, 1, 1], "#fff5ed", 0.01),
+  "gardening-shop": model("gardening-shop", "Gardening Shop", "/models/town-expansion/Gardening_Shop.glb", [1, 1, 1], "#f3ffe9", 0.02),
+  "ice-cream-cart": model("ice-cream-cart", "Ice Cream Cart", "/models/town-expansion/IceCreamCart.glb", [1, 1, 1], "#fff5ed", 0.01),
+  "kiosk-shop": model("kiosk-shop", "Kiosk Shop", "/models/town-expansion/Kiosk_Shop.glb", [0.85, 0.85, 0.85], "#fff5ed", 0.02),
+  "misc-shop": model("misc-shop", "Corner Shop", "/models/town-expansion/Misc_Shop_1.glb", [1, 1, 1], "#fff5ed", 0.02),
+  hospital: model("hospital", "Hospital", "/models/town-expansion/Hospital.glb", [0.92, 0.92, 0.92], "#f4fbff", 0.02),
+  hotel: model("hotel", "Hotel", "/models/town-expansion/Hotel.glb", [0.92, 0.92, 0.92], "#fff5ed", 0.02),
+  "bunny-balloon": model("bunny-balloon", "Flying Bunny Balloon", "/models/town-expansion/White_BunnyBalloon-Flying.glb", [1, 1, 1], "#ffffff", 0.01),
+  "stone-long": model("stone-long", "Long Stone Path", "/models/town-expansion/StoneLong_x1.glb", [3, 1, 3], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "light-chain": model("light-chain", "Light Chain", "/models/town-expansion/LightChain.glb", [1.7, 1.7, 1.7], "#fff8dd", 0.01),
+  "gate-bubbles": model("gate-bubbles", "Bubble Welcome Gate", "/models/town-expansion/Gate_Bubbles.glb", [0.95, 0.95, 0.95], "#fff6ee", 0.01),
+  railway: model("railway", "Railway", "/models/town-expansion/Railway.glb", [1, 1, 1], "#f5efe7", 0.02),
+  "railway-tunnel": model("railway-tunnel", "Railway Tunnel", "/models/town-expansion/Railway_Tunnel.glb", [0.75, 0.75, 0.75], "#f5efe7", 0.02),
+  "train-barrier": model("train-barrier", "Train Barrier", "/models/town-expansion/TrainBarrier.glb", [0.75, 0.75, 0.75], "#fff4e8", 0.01),
+  train: model("train", "Train", "/models/town-expansion/Train.glb", [0.72, 0.72, 0.72], "#fff4e8", 0.01),
+  "train-station": model("train-station", "Train Station", "/models/town-expansion/TrainStation.glb", [1.1, 1.1, 1.1], "#fff4e8", 0.02),
+  "train-station-floor": model("train-station-floor", "Station Platform", "/models/town-expansion/TrainStationFloor.glb", [1.2, 1.2, 1.2], "#f5efe7", 0.02),
+  "water-floor": model("water-floor", "Water Floor", "/models/town-expansion/Water.glb", [1, 1, 1], "#dffaff", 0.02, { buildCost: 0 }),
+  "grass-floor": model("grass-floor", "Grass Floor", "/models/town-expansion/Floor_Grass.glb", [1, 1, 1], "#edffe4", 0.02, { buildCost: 0 }),
+  "sand-floor": custom("sand-floor", "Sand Floor", "/models/town-expansion/Sand_Plane.png", [6, 1, 6], "#fff0c9", { buildCost: 0 }),
+  "path-stone-glb": model("path-stone-glb", "Small Stone Path", "/models/town-expansion/PathStone.glb", [3, 1, 3], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-corner": model("stone-path-corner", "Stone Path Corner", "/models/town-expansion/StonePath_Corner.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-cross": model("stone-path-cross", "Stone Path Cross", "/models/town-expansion/StonePath_Cross (1).glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-cross-alt": model("stone-path-cross-alt", "Stone Path Cross Alternate", "/models/town-expansion/StonePath_Cross.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-end": model("stone-path-end", "Stone Path End", "/models/town-expansion/StonePath_End.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-slope": model("stone-path-slope", "Stone Path Slope", "/models/town-expansion/StonePath_Slope.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-stairs": model("stone-path-stairs", "Stone Path Stairs", "/models/town-expansion/StonePath_Stairs.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-straight": model("stone-path-straight", "Stone Path Straight", "/models/town-expansion/StonePath_Straight.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "stone-path-turn": model("stone-path-turn", "Stone Path Turn", "/models/town-expansion/StonePath_Turn.glb", [1, 1, 1], "#f6f0e7", 0.02, { buildCost: 0 }),
+  "hot-air-balloon-blue": model("hot-air-balloon-blue", "Blue Hot Air Balloon", "/models/town-expansion/HotAirBalloon_Blue.glb", [0.9, 0.9, 0.9], "#ffffff", 0.01),
+  "hot-air-balloon-red": model("hot-air-balloon-red", "Red Hot Air Balloon", "/models/town-expansion/HotAirBalloon_Red.glb", [0.9, 0.9, 0.9], "#ffffff", 0.01),
+  "custom-model": custom("custom-model", "Custom Model", undefined, [1, 1, 1], "#ffffff", { buildCost: 0 }),
 } as const satisfies Record<TownAssetId, TownAssetDefinition>;
 
 function model(
@@ -184,6 +290,17 @@ function primitive(
   metadata?: Record<string, unknown>
 ): TownAssetDefinition {
   return { id, name, kind: "primitive", defaultScale, tint, tintStrength, metadata, buildCost: getBuildCost(metadata) };
+}
+
+function custom(
+  id: TownAssetId,
+  name: string,
+  modelUrl: string | undefined,
+  defaultScale: Vec3,
+  tint: string,
+  metadata?: Record<string, unknown>
+): TownAssetDefinition {
+  return { id, name, kind: "custom", modelUrl, defaultScale, tint, tintStrength: 0, metadata, buildCost: getBuildCost(metadata) };
 }
 
 function getBuildCost(metadata?: Record<string, unknown>) {

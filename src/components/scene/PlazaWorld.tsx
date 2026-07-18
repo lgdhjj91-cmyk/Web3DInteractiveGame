@@ -8,8 +8,8 @@ import { useEditorStore } from "../../editor/editorStore";
 import { applyAdminLayoutOverrides, getAdminLayoutTransform, useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { useGameStore } from "../../store/gameStore";
 import { chooseAnimalWanderTarget, createAnimalWanderState, updateAnimalWander, type AnimalWanderState } from "./animalWander";
-import { getBarnAnimalHomes, loopedMotion } from "./worldMotion";
-import { AnimalModel, TownAssetModel } from "./models/WorldModels";
+import { cloudDriftPosition } from "./worldMotion";
+import { AnimalModel, TownAssetModel, type AnimalKind } from "./models/WorldModels";
 import { IdleBob } from "../../animation/IdleBob";
 import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
 
@@ -18,6 +18,7 @@ const ANIMAL_LABELS = {
   sheep: "Sheep: Baa!",
   pig: "Pig: Oink!",
   llama: "Llama: Hi!",
+  chicken: "Chicken: Cluck!",
 } as const;
 
 const ANIMAL_MARKER_HEIGHTS = {
@@ -25,6 +26,7 @@ const ANIMAL_MARKER_HEIGHTS = {
   sheep: 2.65,
   pig: 2.45,
   llama: 3.3,
+  chicken: 2.1,
 } as const;
 
 const ANIMAL_SPEEDS = {
@@ -32,6 +34,7 @@ const ANIMAL_SPEEDS = {
   sheep: 0.28,
   pig: 0.3,
   llama: 0.27,
+  chicken: 0.34,
 } as const;
 
 export function PlazaWorld() {
@@ -52,7 +55,7 @@ export function PlazaWorld() {
         ))}
       </Suspense>
       <Suspense fallback={null}>
-        <Animals items={animalItems} barnPosition={staticItems.find((item) => item.id === "camp-barn")?.position ?? [-35.9, 0.1, 35.5]} />
+        <Animals items={animalItems} />
       </Suspense>
     </group>
   );
@@ -176,13 +179,13 @@ function partitionTownItems(items: TownLayoutItem[]) {
 }
 
 type AnimalTownItem = TownLayoutItem & {
-  assetId: "cow" | "sheep" | "pig" | "llama";
+  assetId: AnimalKind;
   hotspotId: string;
 };
 
 function isAnimalTownItem(item: TownLayoutItem): item is AnimalTownItem {
   return (
-    (item.assetId === "cow" || item.assetId === "sheep" || item.assetId === "pig" || item.assetId === "llama") &&
+    (item.assetId === "cow" || item.assetId === "sheep" || item.assetId === "pig" || item.assetId === "llama" || item.assetId === "chicken") &&
     typeof item.hotspotId === "string"
   );
 }
@@ -227,17 +230,17 @@ function WaterFeatures() {
 
 function CloudBand() {
   const clouds = [
-    [-10.5, 4.8, -11.5, 1.6],
-    [-5.5, 5.2, -12.7, 1.2],
-    [1.2, 5.0, -13, 1.45],
-    [5.8, 5.35, -13.7, 1.2],
-    [15.6, 5.25, -13.4, 1.35],
+    [4.8, -11.5, 1.6, 0.58, 4],
+    [5.2, -12.7, 1.2, 0.7, 23],
+    [5.0, -13, 1.45, 0.62, 43],
+    [5.35, -13.7, 1.2, 0.76, 63],
+    [5.25, -13.4, 1.35, 0.66, 80],
   ] as const;
 
   return (
     <>
-      {clouds.map(([x, y, z, scale], index) => (
-        <MovingCloud key={index} position={[x, y, z]} scale={scale} speed={0.35 + index * 0.04}>
+      {clouds.map(([baseY, z, scale, speed, phase], index) => (
+        <MovingCloud key={index} baseY={baseY} z={z} scale={scale} speed={speed} phase={phase}>
           <mesh>
             <dodecahedronGeometry args={[0.95, 0]} />
             <meshBasicMaterial color="#c3edff" />
@@ -256,16 +259,24 @@ function CloudBand() {
   );
 }
 
-function MovingCloud({ position, scale, speed, children }: { position: readonly [number, number, number]; scale: number; speed: number; children: React.ReactNode }) {
+function MovingCloud({ baseY, z, scale, speed, phase, children }: { baseY: number; z: number; scale: number; speed: number; phase: number; children: React.ReactNode }) {
   const ref = useRef<Group>(null);
   useFrame(({ clock }) => {
-    if (ref.current) ref.current.position.x = position[0] + loopedMotion(clock.elapsedTime * speed, 18, 5);
+    if (!ref.current) return;
+    const [x, y] = cloudDriftPosition(clock.elapsedTime, {
+      minX: -44,
+      maxX: 44,
+      baseY,
+      speed,
+      phase,
+      bobAmplitude: 0.12,
+    });
+    ref.current.position.set(x, y, z);
   });
-  return <group ref={ref} position={position} scale={scale}>{children}</group>;
+  return <group ref={ref} position={[-44 + phase, baseY, z]} scale={scale}>{children}</group>;
 }
 
-function Animals({ items, barnPosition }: { items: AnimalTownItem[]; barnPosition: readonly [number, number, number] }) {
-  const homes = getBarnAnimalHomes([...barnPosition]);
+function Animals({ items }: { items: AnimalTownItem[] }) {
   return (
     <>
       {items.map((item, index) => (
@@ -274,9 +285,9 @@ function Animals({ items, barnPosition }: { items: AnimalTownItem[]; barnPositio
           kind={item.assetId}
           hotspotId={item.hotspotId}
           label={ANIMAL_LABELS[item.assetId]}
-          homePosition={homes[item.assetId]}
+          homePosition={item.position}
           scale={item.scale[0]}
-          wanderRadius={3.4}
+          wanderRadius={item.wanderRadius ?? 3.4}
           speed={ANIMAL_SPEEDS[item.assetId]}
           markerHeight={ANIMAL_MARKER_HEIGHTS[item.assetId]}
           seedOffset={index * 0.17}
@@ -297,7 +308,7 @@ function WanderingAnimal({
   markerHeight,
   seedOffset,
 }: {
-  kind: "cow" | "sheep" | "pig" | "llama";
+  kind: AnimalKind;
   hotspotId: string;
   label: string;
   homePosition: readonly [number, number, number];

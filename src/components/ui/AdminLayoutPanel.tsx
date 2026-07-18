@@ -12,6 +12,7 @@ import { assets, type AssetId } from "../../data/assets";
 import { useEditorStore } from "../../editor/editorStore";
 import { createLayoutExportJson, downloadLayoutExport } from "./layoutExport";
 import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
+import { useCustomModelAssets } from "../../editor/useCustomModelAssets";
 
 const QUICK_ASSET_LABELS: Record<string, string> = {
   "camp-collection": "Camp",
@@ -36,11 +37,15 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const [assetToAdd, setAssetToAdd] = useState<AssetId>(assets[0].id);
+  const [customAssetUrl, setCustomAssetUrl] = useState("");
+  const customModels = useCustomModelAssets();
   const placedObjects = useEditorStore((state) => state.objects);
   const selectedPlacedId = useEditorStore((state) => state.selectedObjectId);
   const selectPlaced = useEditorStore((state) => state.selectObject);
   const updatePlaced = useEditorStore((state) => state.updateObjectTransform);
   const addAdminObject = useEditorStore((state) => state.addAdminObject);
+  const addAdminCustomObject = useEditorStore((state) => state.addAdminCustomObject);
+  const selectedCustomAsset = customModels.assets.find((asset) => asset.url === customAssetUrl) ?? customModels.assets[0];
 
   const sceneAssets = getAdminAssetsForScene(activeScene);
   const activeAssetId = sceneAssets.some((asset) => asset.id === selectedAssetId) ? selectedAssetId : sceneAssets[0].id;
@@ -255,6 +260,18 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
               {activeScene === "town" ? <div className="admin-layout-panel__add">
                 <label>Add asset for free<select value={assetToAdd} onChange={(event) => setAssetToAdd(event.target.value as AssetId)}>{assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>
                 <button className="admin-layout-panel__primary" type="button" onClick={() => addAdminObject(assetToAdd, [...getRuntimePlayerPosition()])}>Add free</button>
+              </div> : null}
+              {activeScene === "town" ? <div className="admin-layout-panel__add">
+                <label>Custom folder model
+                  <select value={selectedCustomAsset?.url ?? ""} onChange={(event) => setCustomAssetUrl(event.target.value)}>
+                    {customModels.assets.length === 0 ? <option value="">No custom GLB files found</option> : null}
+                    {customModels.assets.map((asset) => <option key={asset.url} value={asset.url}>{asset.name}</option>)}
+                  </select>
+                </label>
+                <button className="admin-layout-panel__primary" type="button" disabled={!selectedCustomAsset} onClick={() => {
+                  if (selectedCustomAsset) addAdminCustomObject(selectedCustomAsset, [...getRuntimePlayerPosition()]);
+                }}>Add custom free</button>
+                {customModels.error ? <p className="admin-layout-panel__message">{customModels.error}</p> : null}
               </div> : null}
               {activeScene === "town" ? <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button> : null}
             </section>

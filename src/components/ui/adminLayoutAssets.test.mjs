@@ -12,8 +12,11 @@ assert.deepEqual(
   "room picker exposes exactly the requested decorations"
 );
 assert.equal(getAdminAssetPickerLabel("town"), "Town asset");
+assert.equal(townAssets.find((asset) => asset.id === "street-coffee-shop")?.label, "Coffee Shop", "expansion assets use clean Admin labels without technical zone prefixes");
 const panelSource = readFileSync(new URL("./AdminLayoutPanel.tsx", import.meta.url), "utf8");
 assert.match(panelSource, /User-placed asset/);
 assert.match(panelSource, /Add asset for free/);
+assert.match(panelSource, /addAdminCustomObject/);
+assert.match(panelSource, /Custom folder model/);
 assert.match(panelSource, /Opacity/);
 assert.equal(getAdminAssetPickerLabel("room"), "Room asset");

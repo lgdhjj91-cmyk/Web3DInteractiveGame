@@ -2,7 +2,18 @@ import type { Vec3 } from "../types";
 import type { TownAssetId } from "./assetRegistry";
 import { AUTHORED_ADMIN_TRANSFORMS } from "./authoredAdminTransforms.ts";
 
-export const townZones = ["entrance", "central_plaza", "main_tent", "market", "nature_camp", "village", "gallery"] as const;
+export const townZones = [
+  "entrance",
+  "central_plaza",
+  "main_tent",
+  "market",
+  "nature_camp",
+  "village",
+  "gallery",
+  "shopping_street",
+  "rail_station",
+  "sky_park",
+] as const;
 
 export type TownZone = (typeof townZones)[number];
 
@@ -38,7 +49,7 @@ export type TownLayoutPositionOverrides = Partial<Record<string, { position: Vec
 
 export const townPlayerSpawn: Vec3 = [0, 0, 3.6];
 export const TOWN_OUTER_GROUND_RADIUS = 90;
-export const TOWN_MOVEMENT_BOUNDS = { minX: -54, maxX: 30, minZ: -18, maxZ: 64 } as const;
+export const TOWN_MOVEMENT_BOUNDS = { minX: -54, maxX: 34, minZ: -18, maxZ: 78 } as const;
 
 export const townHotspotPositions = {
   circus: authoredPosition("main-welcome-tent", [0, 0, -10.2]),
@@ -52,6 +63,7 @@ export const townHotspotPositions = {
   "animal-sheep": [-30.5, 0.05, 26],
   "animal-pig": [-38.5, 0.05, 30],
   "animal-llama": [-42, 0.05, 27],
+  "animal-chicken": [-34.5, 0.05, 32],
 } as const satisfies Record<string, Vec3>;
 
 export const townVisitAreas: TownVisitArea[] = [
@@ -98,6 +110,7 @@ export const townLayoutItems: TownLayoutItem[] = [
   item("entrance-bench-left", "bench-short", "entrance", [-3.2, 0, 7.7], 0.35, [0.78, 0.78, 0.78]),
   item("entrance-bench-right", "bench-short", "entrance", [3.1, 0, 7.65], -0.32, [0.78, 0.78, 0.78]),
   item("contact-sign", "contact-sign", "entrance", townHotspotPositions.sign, -0.15, [1.2, 1.2, 1.2], "sign"),
+  item("entrance-bubble-gate", "gate-bubbles", "entrance", [0, 0, 11.5], Math.PI, [0.95, 0.95, 0.95]),
 
   item("plaza-fountain", "fountain", "central_plaza", townHotspotPositions.fountain, -0.2, [1.25, 1.25, 1.25], "fountain", true),
   item("plaza-bench-west", "bench", "central_plaza", [-3.1, 0, 0.35], Math.PI / 2, [0.82, 0.82, 0.82]),
@@ -105,7 +118,7 @@ export const townLayoutItems: TownLayoutItem[] = [
   item("plaza-lantern-west", "lantern", "central_plaza", [-2.65, 0, -2.15], -0.45, [0.82, 0.82, 0.82]),
   item("plaza-lantern-east", "lantern", "central_plaza", [2.65, 0, 1.9], 0.45, [0.82, 0.82, 0.82]),
 
-  item("main-welcome-tent", "tent", "main_tent", townHotspotPositions.circus, Math.PI, [1.55, 1.55, 1.55], "circus", true),
+  item("main-welcome-tent", "town-hall", "main_tent", townHotspotPositions.circus, Math.PI, [0.9, 0.9, 0.9], "circus", true),
   item("tent-banner-left", "lantern", "main_tent", [-2.9, 0, -8.25], 0.3, [0.85, 0.85, 0.85]),
   item("tent-banner-right", "lantern", "main_tent", [2.9, 0, -8.25], -0.3, [0.85, 0.85, 0.85]),
 
@@ -129,6 +142,7 @@ export const townLayoutItems: TownLayoutItem[] = [
   item("camp-sheep", "sheep", "nature_camp", townHotspotPositions["animal-sheep"], 0, [1.02, 1.02, 1.02], "animal-sheep", false, 10),
   item("camp-pig", "pig", "nature_camp", townHotspotPositions["animal-pig"], 0, [0.92, 0.92, 0.92], "animal-pig", false, 11),
   item("camp-llama", "llama", "nature_camp", townHotspotPositions["animal-llama"], 0, [1.08, 1.08, 1.08], "animal-llama", false, 12),
+  item("camp-chicken", "chicken", "nature_camp", townHotspotPositions["animal-chicken"], 0, [1.15, 1.15, 1.15], "animal-chicken", false, 10),
   item("camp-rock-small", "rock-small", "nature_camp", [-19.25, 0, 6.1], 0.2, [0.85, 0.85, 0.85]),
   item("camp-rock-wide", "rock-wide", "nature_camp", [-30.4, 0, 11.6], -0.35, [0.95, 0.95, 0.95]),
   item("camp-hidden-star-a", "hidden-star", "nature_camp", [-31.9, 0.8, 19.85], 0.4, [0.78, 0.78, 0.78]),
@@ -148,6 +162,11 @@ export const townLayoutItems: TownLayoutItem[] = [
   item("gallery-game-board", "info-board", "gallery", townHotspotPositions["tic-tac-toe"], -2.55, [1.02, 1.02, 1.02], "tic-tac-toe"),
   item("gallery-frame-a", "display-frame", "gallery", [1.25, 0, 5.95], 2.82, [0.92, 0.92, 0.92]),
   item("gallery-bench", "bench-short", "gallery", [3.65, 0, 4.15], -0.5, [0.78, 0.78, 0.78]),
+
+  ...shoppingStreetItems(),
+  ...railStationItems(),
+  item("sky-balloon-blue", "hot-air-balloon-blue", "sky_park", [-12, 14, 22], 0.25, [0.9, 0.9, 0.9]),
+  item("sky-balloon-red", "hot-air-balloon-red", "sky_park", [8, 16, 36], -0.3, [0.9, 0.9, 0.9]),
 
   ...treeItems(),
   ...grassItems(),
@@ -199,11 +218,15 @@ function authoredPosition(id: keyof typeof AUTHORED_ADMIN_TRANSFORMS, fallback: 
 }
 
 function isRoamingAnimalAsset(assetId: TownAssetId) {
-  return assetId === "cow" || assetId === "sheep" || assetId === "pig" || assetId === "llama";
+  return assetId === "cow" || assetId === "sheep" || assetId === "pig" || assetId === "llama" || assetId === "chicken";
 }
 
 function formatTownAssetLabel(id: string) {
-  return id
+  const normalizedId = id === "rail-train"
+    ? "train"
+    : id.replace(/^rail-/, "train-").replace(/^(street|sky)-/, "");
+
+  return normalizedId
     .replace(/^(entrance|plaza|tent|market|camp|village|gallery|town)-/, "")
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -256,4 +279,48 @@ function grassItems(): TownLayoutItem[] {
       scale,
     ])
   );
+}
+
+function shoppingStreetItems(): TownLayoutItem[] {
+  const items: TownLayoutItem[] = [
+    item("street-crossing", "stone-path-cross", "shopping_street", [20.25, 0, 5], 0, [1, 1, 1]),
+    item("street-coffee-shop", "coffee-shop", "shopping_street", [14.5, 0, 10], Math.PI / 2, [1, 1, 1]),
+    item("street-gardening-shop", "gardening-shop", "shopping_street", [26.5, 0, 10], -Math.PI / 2, [1, 1, 1]),
+    item("street-misc-shop", "misc-shop", "shopping_street", [14.5, 0, 20], Math.PI / 2, [1, 1, 1]),
+    item("street-kiosk-a", "kiosk-shop", "shopping_street", [26.5, 0, 19], -Math.PI / 2, [0.85, 0.85, 0.85]),
+    item("street-hospital", "hospital", "shopping_street", [14.5, 0, 31], Math.PI / 2, [0.92, 0.92, 0.92]),
+    item("street-hotel", "hotel", "shopping_street", [26.5, 0, 30], -Math.PI / 2, [0.92, 0.92, 0.92]),
+    item("street-kiosk-b", "kiosk-shop", "shopping_street", [14.5, 0, 39], Math.PI / 2, [0.82, 0.82, 0.82]),
+    item("street-kiosk-c", "kiosk-shop", "shopping_street", [26.5, 0, 39], -Math.PI / 2, [0.82, 0.82, 0.82]),
+    item("street-ice-cream-cart", "ice-cream-cart", "shopping_street", [19, 0, 15.5], 0.25, [1, 1, 1]),
+    item("street-umbrella-purple", "umbrella-purple", "shopping_street", [18.2, 0, 24], 0.2, [1, 1, 1]),
+    item("street-umbrella-yellow", "umbrella-yellow", "shopping_street", [22.2, 0, 24], -0.25, [1, 1, 1]),
+    item("street-bunny-balloon", "bunny-balloon", "shopping_street", [22.6, 0, 33], 0.15, [1, 1, 1]),
+    item("street-light-chain-a", "light-chain", "shopping_street", [20.25, 4.1, 14], 0, [1.7, 1.7, 1.7]),
+    item("street-light-chain-b", "light-chain", "shopping_street", [20.25, 4.1, 25], 0, [1.7, 1.7, 1.7]),
+    item("street-light-chain-c", "light-chain", "shopping_street", [20.25, 4.1, 36], 0, [1.7, 1.7, 1.7]),
+  ];
+
+  for (let index = 0; index < 7; index += 1) {
+    items.push(item(`street-stone-${index}`, "stone-long", "shopping_street", [20.25, 0, 9.5 + index * 4.8], Math.PI / 2, [3, 1, 3]));
+  }
+
+  return items;
+}
+
+function railStationItems(): TownLayoutItem[] {
+  const items: TownLayoutItem[] = [
+    item("rail-tunnel", "railway-tunnel", "rail_station", [20.25, 0, 69], 0, [0.75, 0.75, 0.75]),
+    item("rail-train", "train", "rail_station", [20.25, 0, 55], 0, [0.72, 0.72, 0.72]),
+    item("rail-station-floor", "train-station-floor", "rail_station", [27, 0, 51], 0, [1.2, 1.2, 1.2]),
+    item("rail-station", "train-station", "rail_station", [27, 0.55, 51], 0, [1.1, 1.1, 1.1]),
+    item("rail-barrier-west", "train-barrier", "rail_station", [15.5, 0, 41], 0, [0.75, 0.75, 0.75]),
+    item("rail-barrier-east", "train-barrier", "rail_station", [25, 0, 41], Math.PI, [0.75, 0.75, 0.75]),
+  ];
+
+  for (let index = 0; index < 4; index += 1) {
+    items.push(item(`rail-track-${index}`, "railway", "rail_station", [20.25, 0, 44 + index * 6], 0, [1, 1, 1]));
+  }
+
+  return items;
 }

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { assetsById, type AssetId } from "../data/assets";
+import { createCustomModelMetadata, type CustomModelAsset } from "../data/customModelAssets";
 import type { DefaultBuildObject } from "../data/defaultBuildLayout";
 import { recordQuestEvent, useQuestStore } from "../game/questStore";
 import type { Vec3 } from "../types";
@@ -32,6 +33,8 @@ type EditorState = {
   addObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
   addStoredObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
   addAdminObject: (assetId: AssetId, nearPosition?: Vec3) => boolean;
+  addCustomObject: (asset: CustomModelAsset, nearPosition?: Vec3) => boolean;
+  addAdminCustomObject: (asset: CustomModelAsset, nearPosition?: Vec3) => boolean;
   selectObject: (id: string | null) => void;
   updateObjectTransform: (id: string, transform: Partial<Pick<SceneObject, "position" | "rotation" | "scale" | "metadata">>) => void;
   deleteObject: (id: string) => void;
@@ -78,6 +81,14 @@ function createPlacedObject(assetId: AssetId, objects: SceneObject[], nearPositi
     scale: [...asset.defaultScale],
     label: asset.name,
     metadata: asset.metadata ?? {},
+  };
+}
+
+function createCustomPlacedObject(asset: CustomModelAsset, objects: SceneObject[], nearPosition?: Vec3): SceneObject {
+  return {
+    ...createPlacedObject("custom-model", objects, nearPosition),
+    label: asset.name,
+    metadata: createCustomModelMetadata(asset),
   };
 }
 
@@ -140,6 +151,19 @@ export const useEditorStore = create<EditorState>()(
         set({ objects: [...objects, object], selectedObjectId: object.id });
         return true;
       },
+      addCustomObject: (asset, nearPosition) => {
+        const objects = get().objects;
+        const object = createCustomPlacedObject(asset, objects, nearPosition);
+        set({ objects: [...objects, object], selectedObjectId: object.id, mode: "build" });
+        recordQuestEvent("PLACE_ITEM", 1, { id: "custom-model", objectId: object.id });
+        return true;
+      },
+      addAdminCustomObject: (asset, nearPosition) => {
+        const objects = get().objects;
+        const object = createCustomPlacedObject(asset, objects, nearPosition);
+        set({ objects: [...objects, object], selectedObjectId: object.id });
+        return true;
+      },
       selectObject: (selectedObjectId) => set({ selectedObjectId }),
       updateObjectTransform: (id, transform) =>
         set((state) => ({
@@ -185,6 +209,10 @@ export const useEditorStore = create<EditorState>()(
       storeSelectedObject: () => {
         const selectedObjectId = get().selectedObjectId;
         if (!selectedObjectId) {
+          return false;
+        }
+
+        if (get().objects.find((object) => object.id === selectedObjectId)?.assetId === "custom-model") {
           return false;
         }
 

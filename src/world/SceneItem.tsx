@@ -111,7 +111,7 @@ export function SceneItem({ item }: SceneItemProps) {
         hasMovedDuringDragRef.current = false;
       }}
     >
-      <TownAssetModel assetId={item.assetId} metadata={item.metadata} />
+      <TownAssetModel assetId={item.assetId} metadata={item.metadata} scale={[1, 1, 1]} />
       {isSelected ? <SelectionRing isDragging={isDraggingRef.current} /> : null}
     </group>
   );
@@ -146,7 +146,7 @@ function SelectionRing({ isDragging }: { isDragging: boolean }) {
 }
 
 assets.forEach((asset) => {
-  if (asset.modelUrl) {
+  if (asset.kind === "glb" && asset.modelUrl) {
     useGLTF.preload(asset.modelUrl);
   }
 });

@@ -69,7 +69,7 @@
 ### Task 4: Automatic custom GLB discovery
 
 **Files:**
-- Create: `scripts/customModelManifest.mjs`
+- Create: `scripts/customModelManifest.ts`
 - Modify: `vite.config.ts`
 - Create: `public/models/custom/README.md`
 - Create: `public/models/custom/manifest.json`
@@ -117,4 +117,3 @@
 - [ ] Start the local app and inspect the town and Admin/Build workflows in a browser at desktop and narrow viewport sizes.
 - [ ] Add a temporary GLB to `public/models/custom/`, verify the manifest/library refresh, then remove only that verified temporary copy.
 - [ ] Compare the final diff and a requirement checklist to all nine user items before reporting completion.
-

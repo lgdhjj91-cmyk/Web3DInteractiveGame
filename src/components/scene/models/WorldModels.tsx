@@ -1,7 +1,7 @@
-import { useGLTF } from "@react-three/drei";
+import { useGLTF, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
-import type { Group } from "three";
+import { RepeatWrapping, type Group } from "three";
 import { townAssetRegistry, type TownAssetId } from "../../../data/assetRegistry";
 import type { Vec3 } from "../../../types";
 import { LowPolyFbxModel } from "./LowPolyFbxModel";
@@ -34,9 +34,10 @@ const FBX_MODEL_PATHS = {
   smallBarn: "/models/small-barn.fbx",
   cow: "/models/cow.fbx",
   sheep: "/models/sheep.fbx",
-  pig: "/models/pig.fbx",
   llama: "/models/llama.fbx",
 } as const;
+
+export type AnimalKind = "cow" | "sheep" | "pig" | "llama" | "chicken";
 
 type ModelTransformProps = {
   position?: readonly [number, number, number];
@@ -73,8 +74,18 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
   if (assetId === "lightbulb") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><LightbulbAsset /></group>;
   if (assetId === "farm-building") return <FarmBuildingModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "tree") return <PineTreeModel position={position} rotationY={rotationY} scale={resolvedScale} />;
-  if (assetId === "cow" || assetId === "sheep" || assetId === "pig" || assetId === "llama") {
+  if (assetId === "cow" || assetId === "sheep" || assetId === "pig" || assetId === "llama" || assetId === "chicken") {
     return <AnimalModel kind={assetId} position={position} rotationY={rotationY} scale={asUniformScale(resolvedScale)} />;
+  }
+  if (assetId === "sand-floor") {
+    return <SandFloorAsset position={position} rotationY={rotationY} scale={resolvedScale} />;
+  }
+  if (assetId === "custom-model") {
+    const modelUrl = typeof metadata?.modelUrl === "string" ? metadata.modelUrl : "";
+    return <CustomFolderModel modelUrl={modelUrl} position={position} rotationY={rotationY} scale={resolvedScale} />;
+  }
+  if (assetId === "bunny-balloon" || assetId === "hot-air-balloon-blue" || assetId === "hot-air-balloon-red") {
+    return <FloatingGlbAsset assetId={assetId} position={position} rotationY={rotationY} scale={resolvedScale} />;
   }
   if (asset.kind === "primitive") {
     return <PrimitiveTownAsset assetId={assetId} position={position} rotationY={rotationY} scale={resolvedScale} />;
@@ -258,11 +269,27 @@ export function AnimalModel({
   rotationY = 0,
   scale = 1,
 }: {
-  kind: "cow" | "sheep" | "pig" | "llama";
+  kind: AnimalKind;
   position: readonly [number, number, number];
   rotationY?: number;
   scale?: number;
 }) {
+  if (kind === "pig" || kind === "chicken") {
+    const asset = townAssetRegistry[kind];
+    return (
+      <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+        <LowPolyModel
+          url={asset.modelUrl ?? ""}
+          fallback={<AnimalFallback kind={kind} />}
+          pastelTint={asset.tint}
+          tintStrength={asset.tintStrength}
+          alignBottomToGround
+          centerOnGround
+        />
+      </group>
+    );
+  }
+
   const url = FBX_MODEL_PATHS[kind];
 
   return (
@@ -360,6 +387,69 @@ export function PineTreeModel({
     // Adjust tree scale/rotation from the parent placement.
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <LowPolyModel url={MODEL_PATHS.treePine} fallback={<TreeFallback />} pastelTint="#e6f1df" tintStrength={0.2} />
+    </group>
+  );
+}
+
+function FloatingGlbAsset({ assetId, position = [0, 0, 0], rotationY = 0, scale = 1 }: TownAssetModelProps) {
+  const ref = useRef<Group>(null);
+  const asset = townAssetRegistry[assetId];
+  const phase = assetId === "hot-air-balloon-red" ? 2.1 : assetId === "bunny-balloon" ? 4.2 : 0.4;
+
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const time = clock.elapsedTime;
+    ref.current.position.y = Math.sin(time * 0.34 + phase) * (assetId === "bunny-balloon" ? 0.12 : 0.28);
+    ref.current.rotation.y = Math.sin(time * 0.12 + phase) * 0.08;
+  });
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <group ref={ref}>
+        <LowPolyModel
+          url={asset.modelUrl ?? ""}
+          fallback={<ShopFallback />}
+          pastelTint={asset.tint}
+          tintStrength={asset.tintStrength}
+          alignBottomToGround
+          centerOnGround
+        />
+      </group>
+    </group>
+  );
+}
+
+function CustomFolderModel({ modelUrl, position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps & { modelUrl: string }) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {modelUrl ? (
+        <LowPolyModel
+          url={modelUrl}
+          fallback={<ShopFallback />}
+          pastelTint="#ffffff"
+          tintStrength={0}
+          alignBottomToGround
+          centerOnGround
+        />
+      ) : (
+        <ShopFallback />
+      )}
+    </group>
+  );
+}
+
+function SandFloorAsset({ position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps) {
+  const texture = useTexture(townAssetRegistry["sand-floor"].modelUrl ?? "");
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.set(2, 2);
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[1, 1]} />
+        <meshStandardMaterial map={texture} color="#fff4d6" roughness={1} />
+      </mesh>
     </group>
   );
 }
@@ -608,8 +698,8 @@ function BarnFallback() {
   );
 }
 
-function AnimalFallback({ kind }: { kind: "cow" | "sheep" | "pig" | "llama" }) {
-  const color = kind === "pig" ? "#e8a2a2" : kind === "cow" ? "#f0ece3" : "#e9dfcf";
+function AnimalFallback({ kind }: { kind: AnimalKind }) {
+  const color = kind === "pig" ? "#e8a2a2" : kind === "chicken" ? "#f3d98a" : kind === "cow" ? "#f0ece3" : "#e9dfcf";
 
   return (
     <group>

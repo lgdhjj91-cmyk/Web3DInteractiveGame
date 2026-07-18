@@ -22,6 +22,10 @@ assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-wall-frame-left"), "the left wal
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-wall-frame-right"), "the right wall frame is admin editable");
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-photo-frame"), "the photo frame is admin editable");
 assert.equal(ADMIN_LAYOUT_ASSET_IDS.includes("camp-cow"), false, "roaming animals retain their gameplay behavior");
+assert.equal(ADMIN_LAYOUT_ASSET_IDS.includes("camp-chicken"), false, "the roaming chicken retains its gameplay behavior");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("street-coffee-shop"), "new street buildings are editable without paying coins");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("rail-station"), "the train station is editable without paying coins");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("sky-balloon-blue"), "hot-air balloons are editable without paying coins");
 assert.equal(defaults.passwordHash, null, "a new browser starts with no admin password");
 assert.deepEqual(defaults.overrides, {}, "a new browser keeps the authored town layout");
 

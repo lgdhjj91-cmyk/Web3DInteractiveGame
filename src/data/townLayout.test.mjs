@@ -12,13 +12,15 @@ import {
 } from "./townLayout.ts";
 import { AUTHORED_ADMIN_TRANSFORMS } from "./authoredAdminTransforms.ts";
 
-const requiredZones = ["entrance", "central_plaza", "main_tent", "market", "nature_camp", "village", "gallery"];
+const requiredZones = ["entrance", "central_plaza", "main_tent", "market", "nature_camp", "village", "gallery", "shopping_street", "rail_station", "sky_park"];
 
 assert.deepEqual(townZones, requiredZones, "town layout exposes the required zone order");
 assert.deepEqual(townPlayerSpawn, [0, 0, 3.6], "player keeps the original working town spawn");
 assert.ok(TOWN_OUTER_GROUND_RADIUS >= 90, "the outer grass ground covers the full northern nature and river walk area");
 assert.ok(TOWN_MOVEMENT_BOUNDS.minX <= -54, "the player can reach the west side of the nature reserve");
 assert.ok(TOWN_MOVEMENT_BOUNDS.maxZ >= 64, "the player can walk beyond the old northern nature limit");
+assert.ok(TOWN_MOVEMENT_BOUNDS.maxX >= 32, "the player can reach the eastern shopping street");
+assert.ok(TOWN_MOVEMENT_BOUNDS.maxZ >= 74, "the player can reach the railway tunnel");
 
 for (const zone of requiredZones) {
   assert.ok(townLayoutItems.some((item) => item.zone === zone), `${zone} has at least one placed object`);
@@ -53,8 +55,8 @@ for (const fence of villageFenceItems) {
   assert.ok(Math.hypot(fence.position[0] - townHotspotPositions.house[0], fence.position[2] - townHotspotPositions.house[2]) >= 3.2, `${fence.id} does not overlap the house front`);
 }
 
-const pathItems = townLayoutItems.filter((item) => item.assetId.includes("path") || item.assetId.includes("road"));
-assert.equal(pathItems.length, 0, "static grey road/path tiles are removed from the town layout");
+const legacyPathItems = townLayoutItems.filter((item) => item.assetId === "road" || item.assetId === "road-bend" || item.assetId === "path-stone");
+assert.equal(legacyPathItems.length, 0, "legacy grey road/path tiles stay out of the curated town layout");
 assert.equal(townLayoutItems.some((item) => item.assetId === "floor-stone"), false, "static plaza floor tiles are removed from the town layout");
 assert.equal(townLayoutItems.some((item) => item.assetId === "town-center"), false, "wooden deer statue is not a static plaza object");
 
@@ -69,20 +71,47 @@ for (const [id, transform] of authoredTownTransforms) {
 assert.equal(townLayoutItems.find((item) => item.id === "entrance-arch-left")?.scale[0], 2.7);
 assert.equal(townLayoutItems.find((item) => item.id === "plaza-fountain")?.scale[0], 2.5);
 assert.equal(townLayoutItems.find((item) => item.id === "plaza-bench-west")?.scale[0], 1.23);
-assert.equal(townLayoutItems.find((item) => item.id === "main-welcome-tent")?.scale[0], 2.325);
+assert.equal(townLayoutItems.find((item) => item.id === "main-welcome-tent")?.scale[0], 1.35);
 assert.equal(townLayoutItems.find((item) => item.id === "market-stalls-large")?.scale[0], 1.56);
 assert.ok((natureIsland?.scale[0] ?? 0) >= 7, "nature backdrop is large enough to make the character feel small");
 assert.ok((natureIsland?.scale[0] ?? 0) >= 11, "nature uses the approved larger admin default");
 assert.equal(natureIsland?.position[1], -7.815, "nature height matches the approved admin default");
 assert.equal(natureIsland?.position[2], 49, "nature Z position matches the approved admin default");
 
-const habitatAnimals = townLayoutItems.filter((item) => item.id.startsWith("camp-") && ["cow", "sheep", "pig", "llama"].includes(item.assetId));
-assert.equal(habitatAnimals.length, 4, "the habitat keeps all four animals");
+const habitatAnimals = townLayoutItems.filter((item) => item.id.startsWith("camp-") && ["cow", "sheep", "pig", "llama", "chicken"].includes(item.assetId));
+assert.equal(habitatAnimals.length, 5, "the habitat includes the supplied chicken and four existing animals");
 for (const animal of habitatAnimals) {
   assert.ok(animal.position[0] <= -30, `${animal.id} stays in the nature paddock, away from the camp tent`);
   assert.ok(animal.position[2] >= 24, `${animal.id} starts inside the nature meadow instead of beside the barn`);
   assert.ok(distance2D(animal, campfire) >= 8, `${animal.id} remains separated from the camp clearing`);
   assert.ok((animal.wanderRadius ?? 0) >= 10, `${animal.id} can roam broadly across the nature habitat`);
+}
+
+assert.equal(townLayoutItems.find((item) => item.id === "main-welcome-tent")?.assetId, "town-hall", "the Town Hall replaces the exterior tent without breaking the stable portal ID");
+assert.ok(townLayoutItems.some((item) => item.assetId === "gate-bubbles" && item.zone === "entrance"), "the town entrance uses Gate Bubbles");
+
+const shoppingStreet = townLayoutItems.filter((item) => item.zone === "shopping_street");
+for (const assetId of ["coffee-shop", "umbrella-purple", "umbrella-yellow", "gardening-shop", "ice-cream-cart", "misc-shop", "hospital", "hotel", "bunny-balloon", "stone-path-cross", "stone-long", "light-chain"]) {
+  assert.ok(shoppingStreet.some((item) => item.assetId === assetId), `${assetId} is composed into the shopping street`);
+}
+assert.equal(shoppingStreet.filter((item) => item.assetId === "kiosk-shop").length, 3, "the street uses three kiosk shops");
+assert.ok(shoppingStreet.every((item) => item.position[0] >= 12 && item.position[0] <= 30), "the shopping street stays in the empty eastern strip");
+
+const railwayDistrict = townLayoutItems.filter((item) => item.zone === "rail_station");
+for (const assetId of ["railway", "railway-tunnel", "train-barrier", "train", "train-station", "train-station-floor"]) {
+  assert.ok(railwayDistrict.some((item) => item.assetId === assetId), `${assetId} is composed into the railway district`);
+}
+assert.ok(railwayDistrict.every((item) => item.position[2] >= 40), "the railway district stays beyond the shopping street");
+
+const skyPark = townLayoutItems.filter((item) => item.zone === "sky_park");
+assert.deepEqual(skyPark.map((item) => item.assetId).sort(), ["hot-air-balloon-blue", "hot-air-balloon-red"], "both hot-air balloons occupy the open skyline");
+assert.ok(skyPark.every((item) => item.position[1] >= 12), "hot-air balloons float above ground assets");
+
+const curatedExpansionIds = townLayoutItems
+  .filter((item) => ["shopping_street", "rail_station", "sky_park"].includes(item.zone) || item.assetId === "gate-bubbles" || item.assetId === "town-hall")
+  .map((item) => item.id);
+for (const id of curatedExpansionIds) {
+  assert.ok(townLayout.townEditableAssetIds.includes(id), `${id} is editable through Admin`);
 }
 
 const hiddenStars = townLayoutItems.filter((item) => item.assetId === "hidden-star");
