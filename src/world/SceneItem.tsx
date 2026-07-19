@@ -9,6 +9,7 @@ import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
 import { positionOnGroundDrag } from "./sceneItemPosition";
 import { useAdminLayoutStore } from "../store/adminLayoutStore";
+import { getGameplayColliderConfig } from "../game/gameplaySurfaces";
 
 type SceneItemProps = {
   item: SceneObject;
@@ -28,8 +29,11 @@ export function SceneItem({ item }: SceneItemProps) {
   const selectObject = useEditorStore((state) => state.selectObject);
   const updateObjectTransform = useEditorStore((state) => state.updateObjectTransform);
   const isAdminEditing = useAdminLayoutStore((state) => state.isUnlocked && state.isDragEnabled);
+  const isMovementUnlocked = useAdminLayoutStore((state) => state.isMovementUnlocked);
+  const setObjectDragging = useAdminLayoutStore((state) => state.setObjectDragging);
   const canEdit = mode === "build" || isAdminEditing;
   const isSelected = canEdit && selectedObjectId === item.id;
+  const canMove = mode === "build" || (isAdminEditing && isMovementUnlocked);
 
   const moveToPointer = (event: ThreeEvent<PointerEvent>) => {
     const group = groupRef.current;
@@ -77,6 +81,11 @@ export function SceneItem({ item }: SceneItemProps) {
 
         event.stopPropagation();
         selectObject(item.id);
+        if (!canMove) {
+          return;
+        }
+
+        setObjectDragging(true);
         isDraggingRef.current = true;
         dragStartRef.current = [...item.position];
         hasMovedDuringDragRef.current = false;
@@ -85,7 +94,7 @@ export function SceneItem({ item }: SceneItemProps) {
         getPointerCaptureTarget(event)?.setPointerCapture?.(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (!canEdit || !isDraggingRef.current) {
+        if (!canMove || !isDraggingRef.current) {
           return;
         }
 
@@ -101,17 +110,20 @@ export function SceneItem({ item }: SceneItemProps) {
         }
 
         isDraggingRef.current = false;
+        setObjectDragging(false);
         dragStartRef.current = null;
         hasMovedDuringDragRef.current = false;
         getPointerCaptureTarget(event)?.releasePointerCapture?.(event.pointerId);
       }}
       onPointerCancel={() => {
         isDraggingRef.current = false;
+        setObjectDragging(false);
         dragStartRef.current = null;
         hasMovedDuringDragRef.current = false;
       }}
     >
       <TownAssetModel assetId={item.assetId} metadata={item.metadata} scale={[1, 1, 1]} />
+      {isSelected && isAdminEditing ? <GameplayColliderPreview item={item} /> : null}
       {isSelected ? <SelectionRing isDragging={isDraggingRef.current} /> : null}
     </group>
   );
@@ -130,6 +142,32 @@ function vectorToVec3(value: number[]): Vec3 {
 
 function roundTransform(value: number) {
   return Math.round(value * 1000) / 1000;
+}
+
+function GameplayColliderPreview({ item }: { item: SceneObject }) {
+  const collider = getGameplayColliderConfig(item.assetId, item.metadata);
+  if (!collider) return null;
+  const safeScale = item.scale.map((value) => Math.max(Math.abs(value), 0.000001)) as Vec3;
+  const color = collider.mode === "ramp" ? "#67b6d1" : collider.mode === "platform" ? "#78b88a" : "#ef8f72";
+  return (
+    <mesh
+      name="GameplayColliderPreview"
+      position={[
+        collider.offset[0] / safeScale[0],
+        (collider.offset[1] + collider.height / 2) / safeScale[1],
+        collider.offset[2] / safeScale[2],
+      ]}
+      scale={[
+        collider.width / safeScale[0],
+        collider.height / safeScale[1],
+        collider.depth / safeScale[2],
+      ]}
+      raycast={() => null}
+    >
+      <boxGeometry />
+      <meshBasicMaterial color={color} transparent opacity={0.28} wireframe depthWrite={false} />
+    </mesh>
+  );
 }
 
 function distance2D(a: Vec3, b: Vec3) {

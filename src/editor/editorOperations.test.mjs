@@ -3,6 +3,8 @@ import {
   adjustHeight,
   adjustScale,
   getAssetTransformLimits,
+  getNextDuplicateLabel,
+  normalizeLegacyDuplicateLabels,
   normalizeStoredItemCounts,
   storeSceneObject,
   takeStoredItem,
@@ -44,3 +46,14 @@ assert.deepEqual(removeRetiredBaseObjects([
   { ...object, id: "old-bulb", assetId: "lightbulb" },
   object,
 ]).map((item) => item.id), ["one"]);
+
+const roadObjects = [
+  { ...object, id: "road-0", assetId: "road", label: "Grey Road Tile" },
+  { ...object, id: "road-1", assetId: "road", label: "Grey Road Tile Copy" },
+  { ...object, id: "road-2", assetId: "road", label: "Grey Road Tile Copy Copy" },
+];
+const normalizedRoads = normalizeLegacyDuplicateLabels(roadObjects);
+assert.deepEqual(normalizedRoads.map((item) => item.label), ["Grey Road Tile", "Grey Road Tile 1", "Grey Road Tile 2"]);
+assert.equal(getNextDuplicateLabel(normalizedRoads[1], normalizedRoads), "Grey Road Tile 3", "copying a numbered copy uses the next family number");
+const numberedCustomModel = { ...object, id: "custom-2024", assetId: "custom-model", label: "Robot 2024", metadata: { customAssetName: "Robot 2024" } };
+assert.equal(getNextDuplicateLabel(numberedCustomModel, [numberedCustomModel]), "Robot 2024 1", "natural numbers in custom model names remain part of the base label");

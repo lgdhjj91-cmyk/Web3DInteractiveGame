@@ -18,6 +18,8 @@ import { useGameStore } from "../store/gameStore";
 import { useAdminLayoutStore } from "../store/adminLayoutStore";
 import { ENVIRONMENT_PALETTES, useEnvironmentStore } from "../store/environmentStore";
 import { registerGameFrameRenderer } from "../utils/gameFrameCapture";
+import { StickerPlacementController } from "./scene/StickerPlacementController";
+import { PlacedStickerLayer } from "./scene/PlacedStickerLayer";
 
 declare global {
   interface Window {
@@ -82,6 +84,10 @@ export function GameCanvas() {
         {isTown ? <DailyCoins /> : null}
         {isTown ? <HiddenStars /> : null}
         {isTown ? <BuildDragSurface /> : null}
+        <Suspense fallback={null}>
+          <PlacedStickerLayer />
+        </Suspense>
+        <StickerPlacementController />
         {editorMode === "walk" && !isAdminDragEnabled ? <HotspotMarkers /> : null}
         <Player ref={playerRef} />
         <FollowCamera targetRef={playerRef} />

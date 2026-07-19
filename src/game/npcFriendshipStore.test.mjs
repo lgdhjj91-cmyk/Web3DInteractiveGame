@@ -15,7 +15,8 @@ class MemoryStorage {
   setItem(key, value) { this.values.set(key, value); }
 }
 
-assert.ok(npcAnimals.length >= 4, "the existing farm animals receive NPC definitions");
+assert.equal(npcAnimals.length, 5, "every roaming barn animal receives an NPC definition");
+assert.ok(npcAnimals.some((npc) => npc.id === "animal-chicken"), "the new chicken receives dialogue and friendship data");
 assert.equal(getFriendshipLevel(0), 1);
 assert.equal(getFriendshipLevel(3), 3);
 assert.equal(getFriendshipLevel(5), 5);
@@ -40,4 +41,3 @@ const storage = new MemoryStorage();
 saveFriendshipState(storage, levelThree.state);
 assert.deepEqual(loadFriendshipState(storage), levelThree.state);
 assert.ok(storage.values.has(FRIENDSHIP_STORAGE_KEY));
-

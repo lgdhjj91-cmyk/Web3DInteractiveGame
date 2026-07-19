@@ -9,7 +9,7 @@ export type NpcUnlockReward = {
 export type NpcAnimalDefinition = {
   id: string;
   name: string;
-  species: "cow" | "sheep" | "pig" | "llama";
+  species: "cow" | "sheep" | "pig" | "llama" | "chicken";
   position: Vec3;
   linkedObjectId: string;
   role: string;
@@ -68,7 +68,18 @@ export const npcAnimals: NpcAnimalDefinition[] = [
     friendshipLevelDialogues: { 3: ["You unlocked my tallest sticker!"], 5: ["The view is always better with a friend nearby."] },
     unlockRewards: [{ level: 3, id: "sticker-animal-llama", label: "Lumi sticker" }],
   },
+  {
+    id: "animal-chicken",
+    name: "Clover",
+    species: "chicken",
+    position: [-34.5, 0.05, 32],
+    linkedObjectId: "camp-chicken",
+    role: "Barn scout",
+    defaultDialogues: ["Cluck! I patrol the meadow for tiny bits of magic."],
+    dailyDialoguePool: ["The best seeds hide near the barn path.", "I can wander far, but the barn is always home."],
+    friendshipLevelDialogues: { 3: ["You found my lucky chicken sticker!"], 5: ["Cluck-cluck! You are part of the flock now."] },
+    unlockRewards: [{ level: 3, id: "sticker-animal-chicken", label: "Clover sticker" }],
+  },
 ];
 
 export const npcAnimalsById = Object.fromEntries(npcAnimals.map((npc) => [npc.id, npc])) as Record<string, NpcAnimalDefinition>;
-

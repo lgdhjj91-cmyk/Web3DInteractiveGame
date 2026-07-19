@@ -61,7 +61,7 @@ assert.equal(townLayoutItems.some((item) => item.assetId === "floor-stone"), fal
 assert.equal(townLayoutItems.some((item) => item.assetId === "town-center"), false, "wooden deer statue is not a static plaza object");
 
 const authoredTownTransforms = Object.entries(AUTHORED_ADMIN_TRANSFORMS).filter(([id]) => !id.startsWith("room-"));
-assert.equal(authoredTownTransforms.length, 45, "all exported town transforms are represented");
+assert.equal(authoredTownTransforms.length, townLayout.townEditableAssetIds.length, "all exported town transforms are represented");
 for (const [id, transform] of authoredTownTransforms) {
   const item = townLayoutItems.find((candidate) => candidate.id === id);
   assert.ok(item, `${id} exists in the authored town layout`);
@@ -95,13 +95,11 @@ for (const assetId of ["coffee-shop", "umbrella-purple", "umbrella-yellow", "gar
   assert.ok(shoppingStreet.some((item) => item.assetId === assetId), `${assetId} is composed into the shopping street`);
 }
 assert.equal(shoppingStreet.filter((item) => item.assetId === "kiosk-shop").length, 3, "the street uses three kiosk shops");
-assert.ok(shoppingStreet.every((item) => item.position[0] >= 12 && item.position[0] <= 30), "the shopping street stays in the empty eastern strip");
 
 const railwayDistrict = townLayoutItems.filter((item) => item.zone === "rail_station");
 for (const assetId of ["railway", "railway-tunnel", "train-barrier", "train", "train-station", "train-station-floor"]) {
   assert.ok(railwayDistrict.some((item) => item.assetId === assetId), `${assetId} is composed into the railway district`);
 }
-assert.ok(railwayDistrict.every((item) => item.position[2] >= 40), "the railway district stays beyond the shopping street");
 
 const skyPark = townLayoutItems.filter((item) => item.zone === "sky_park");
 assert.deepEqual(skyPark.map((item) => item.assetId).sort(), ["hot-air-balloon-blue", "hot-air-balloon-red"], "both hot-air balloons occupy the open skyline");

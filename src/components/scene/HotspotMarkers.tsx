@@ -7,14 +7,16 @@ import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
 import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { HOTSPOT_MARKER_VISUALS } from "./hotspotMarkerVisuals";
+import { useEditorStore } from "../../editor/editorStore";
 
 export function HotspotMarkers() {
   const activeScene = useGameStore((state) => state.activeScene);
   const townOverrides = useAdminLayoutStore((state) => state.content.overrides);
+  const sceneObjects = useEditorStore((state) => state.objects);
 
   return (
     <>
-      {getHotspotsForScene(activeScene, townOverrides)
+      {getHotspotsForScene(activeScene, townOverrides, sceneObjects)
         .filter((hotspot) => hotspot.modal.variant !== "animal" && !hotspot.modalOnly)
         .map((hotspot) => (
           <HotspotMarker key={hotspot.id} hotspot={hotspot} />

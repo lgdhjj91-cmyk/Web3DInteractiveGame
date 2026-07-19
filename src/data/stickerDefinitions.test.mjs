@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { stickerDefinitions } from "./stickerDefinitions.ts";
+import { stickerDefinitions, stickerSets } from "./stickerDefinitions.ts";
 
-assert.equal(stickerDefinitions.length, 21, "the album keeps all 21 designed stickers");
+assert.deepEqual(stickerSets.map((set) => [set.id, set.size]), [["nature", 6], ["town", 6], ["animal", 7], ["rare", 3], ["special", 4]]);
+assert.equal(stickerDefinitions.length, 26, "the album includes Clover and four Barnyard Magic stickers");
 assert.equal(
   new Set(stickerDefinitions.map((sticker) => sticker.imageSrc)).size,
   stickerDefinitions.length,
@@ -18,4 +19,17 @@ assert.ok(
 assert.ok(
   stickerDefinitions.every((sticker) => sticker.unlockEvent && typeof sticker.unlockEvent.type === "string" && typeof sticker.unlockEvent.id === "string"),
   "every sticker has a reachable unlock event"
+);
+
+const specialStickers = stickerDefinitions.filter((sticker) => sticker.setId === "special");
+assert.deepEqual(
+  specialStickers.map((sticker) => sticker.unlockEvent),
+  ["nature", "town", "animal", "rare"].map((id) => ({ type: "COMPLETE_SET", id })),
+  "Barnyard Magic unlocks from four different completed sets without a cycle",
+);
+assert.ok(stickerDefinitions.some((sticker) => sticker.id === "sticker-animal-chicken" && sticker.unlockEvent.id === "animal-chicken"));
+assert.match(
+  stickerDefinitions.find((sticker) => sticker.id === "sticker-rare-frame")?.unlockHint ?? "",
+  /seven/i,
+  "Animal completion hints stay accurate after adding Clover",
 );

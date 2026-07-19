@@ -16,6 +16,7 @@ import { WorldFeatureDock } from "./ui/WorldFeatureDock";
 import { PhotoModeOverlay } from "./ui/PhotoModeOverlay";
 import { FadeTransition } from "./ui/FadeTransition";
 import { usePhotoModeStore } from "./game/photoModeStore";
+import { StickerPlacementHud } from "./ui/StickerPlacementHud";
 
 export default function App() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -47,6 +48,7 @@ export default function App() {
           {!isBuildMode ? <InteractionPrompt /> : null}
           {!isBuildMode ? <TouchControls /> : null}
           <WorldFeatureDock />
+          <StickerPlacementHud />
           <ModalOverlay />
         </>
       ) : null}

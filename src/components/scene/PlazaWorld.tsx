@@ -1,17 +1,24 @@
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import { MathUtils, Plane, Vector3, type Group } from "three";
 import { TOWN_OUTER_GROUND_RADIUS, townLayoutItems, type TownLayoutItem } from "../../data/townLayout";
 import { useEditorStore } from "../../editor/editorStore";
 import { applyAdminLayoutOverrides, getAdminLayoutTransform, useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { useGameStore } from "../../store/gameStore";
-import { chooseAnimalWanderTarget, createAnimalWanderState, updateAnimalWander, type AnimalWanderState } from "./animalWander";
+import { chooseAnimalWanderTargetInHabitat, createAnimalWanderState, updateAnimalWander, type AnimalHabitat, type AnimalWanderState } from "./animalWander";
 import { cloudDriftPosition } from "./worldMotion";
 import { AnimalModel, TownAssetModel, type AnimalKind } from "./models/WorldModels";
 import { IdleBob } from "../../animation/IdleBob";
 import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
+import { removeRuntimeAnimalPosition, setRuntimeAnimalPosition } from "../../game/runtimeAnimalPositions";
+
+const BARN_ANIMAL_HABITAT: AnimalHabitat = {
+  center: { x: -35.9, z: 33 },
+  radiusX: 17.5,
+  radiusZ: 15.5,
+};
 
 const ANIMAL_LABELS = {
   cow: "Cow: Moo!",
@@ -69,15 +76,19 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
   const dragOffsetRef = useRef(new Vector3());
   const isDraggingRef = useRef(false);
   const mode = useEditorStore((state) => state.mode);
-  const isAdminDragEnabled = useAdminLayoutStore((state) => state.isDragEnabled);
+  const isAdminEditing = useAdminLayoutStore((state) => state.isUnlocked && state.isDragEnabled);
+  const isMovementUnlocked = useAdminLayoutStore((state) => state.isMovementUnlocked);
+  const setObjectDragging = useAdminLayoutStore((state) => state.setObjectDragging);
   const overrides = useAdminLayoutStore((state) => state.content.overrides);
   const selectAsset = useAdminLayoutStore((state) => state.selectAsset);
   const updateTransform = useAdminLayoutStore((state) => state.updateTransform);
   const selectPlacedObject = useEditorStore((state) => state.selectObject);
   const nearHotspotId = useGameStore((state) => state.nearHotspotId);
   const setScene = useGameStore((state) => state.setScene);
+  const canEdit = mode === "build" || isAdminEditing;
+  const canMove = mode === "build" || (isAdminEditing && isMovementUnlocked);
 
-  if (mode !== "build" && !isAdminDragEnabled) {
+  if (!canEdit) {
     const portalId = item.id === "main-welcome-tent" ? "tent-entrance" : item.id === "camp-collection" ? "camp-entrance" : null;
     if (portalId) {
       return (
@@ -122,13 +133,18 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
         event.stopPropagation();
         selectPlacedObject(null);
         selectAsset(item.id);
+        if (!canMove) {
+          return;
+        }
+
+        setObjectDragging(true);
         isDraggingRef.current = true;
         dragOffsetRef.current.set(item.position[0], 0, item.position[2]).sub(dragPointerGround);
         dragOffsetRef.current.y = 0;
         getPointerCaptureTarget(event)?.setPointerCapture?.(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (!isDraggingRef.current) {
+        if (!canMove || !isDraggingRef.current) {
           return;
         }
 
@@ -137,10 +153,12 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
       }}
       onPointerUp={(event) => {
         isDraggingRef.current = false;
+        setObjectDragging(false);
         getPointerCaptureTarget(event)?.releasePointerCapture?.(event.pointerId);
       }}
       onPointerCancel={() => {
         isDraggingRef.current = false;
+        setObjectDragging(false);
       }}
     >
       <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} />
@@ -287,7 +305,6 @@ function Animals({ items }: { items: AnimalTownItem[] }) {
           label={ANIMAL_LABELS[item.assetId]}
           homePosition={item.position}
           scale={item.scale[0]}
-          wanderRadius={item.wanderRadius ?? 3.4}
           speed={ANIMAL_SPEEDS[item.assetId]}
           markerHeight={ANIMAL_MARKER_HEIGHTS[item.assetId]}
           seedOffset={index * 0.17}
@@ -303,7 +320,6 @@ function WanderingAnimal({
   label,
   homePosition,
   scale,
-  wanderRadius,
   speed,
   markerHeight,
   seedOffset,
@@ -313,7 +329,6 @@ function WanderingAnimal({
   label: string;
   homePosition: readonly [number, number, number];
   scale: number;
-  wanderRadius: number;
   speed: number;
   markerHeight: number;
   seedOffset: number;
@@ -323,13 +338,15 @@ function WanderingAnimal({
   const stateRef = useRef<AnimalWanderState>(
     createAnimalWanderState(
       { x: homePosition[0], z: homePosition[2] },
-      chooseAnimalWanderTarget({ x: homePosition[0], z: homePosition[2] }, wanderRadius, seedOffset, 0.82)
+      chooseAnimalWanderTargetInHabitat(BARN_ANIMAL_HABITAT, seedOffset, 0.82)
     )
   );
   const openModal = useGameStore((state) => state.openModal);
   const nearHotspotId = useGameStore((state) => state.nearHotspotId);
   const isBuildMode = useEditorStore((state) => state.mode === "build");
   const isNear = nearHotspotId === hotspotId;
+
+  useEffect(() => () => removeRuntimeAnimalPosition(hotspotId), [hotspotId]);
 
   useFrame(({ clock }, delta) => {
     const group = groupRef.current;
@@ -339,8 +356,7 @@ function WanderingAnimal({
 
     const next = updateAnimalWander({
       state: stateRef.current,
-      home: { x: homePosition[0], z: homePosition[2] },
-      radius: wanderRadius,
+      habitat: BARN_ANIMAL_HABITAT,
       speed,
       delta: Math.min(delta, 0.05),
       nextRandom: Math.random,
@@ -348,6 +364,7 @@ function WanderingAnimal({
 
     stateRef.current = next;
     group.position.set(next.position.x, homePosition[1], next.position.z);
+    setRuntimeAnimalPosition(hotspotId, next.position.x, homePosition[1], next.position.z);
     group.rotation.y = MathUtils.damp(group.rotation.y, next.rotationY, 7.5, delta);
 
     if (bubbleRef.current) {
@@ -356,7 +373,7 @@ function WanderingAnimal({
   });
 
   return (
-    <group ref={groupRef} position={homePosition}>
+    <group ref={groupRef} position={homePosition} userData={{ ignoreStickerPlacement: true }}>
       <InteractiveObjectWrapper active={isNear} disabled={isBuildMode} onInteract={() => openModal(hotspotId)}>
         <IdleBob seed={seedOffset * 10}>
           <AnimalModel kind={kind} position={[0, 0, 0]} scale={scale} />

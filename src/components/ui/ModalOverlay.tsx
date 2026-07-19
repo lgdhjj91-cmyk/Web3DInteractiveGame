@@ -13,6 +13,7 @@ import { NpcDialogueModal } from "../../ui/NpcDialogueModal";
 import { StickerAlbum } from "../../ui/StickerAlbum";
 import { DailyMailModal } from "../../ui/DailyMailModal";
 import { NoticeBoardModal } from "../../ui/NoticeBoardModal";
+import { SkyCourierGame } from "./SkyCourierGame";
 
 export function ModalOverlay() {
   const activeModalId = useGameStore((state) => state.activeModalId);
@@ -33,7 +34,7 @@ export function ModalOverlay() {
         }
       }}
     >
-      <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <section className={`modal-card${hotspot.modal.variant === "skyCourier" ? " modal-card--sky-courier" : ""}`} role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button className="modal-close" type="button" aria-label="Close modal" onClick={closeModal}>
           x
         </button>
@@ -42,6 +43,7 @@ export function ModalOverlay() {
         {!isFeatureModalVariant(hotspot.modal.variant) ? <p>{hotspot.modal.body}</p> : null}
         {hotspot.modal.variant === "ticTacToe" ? <TicTacToeGame resetLabel={hotspot.modal.actionLabel ?? "Reset"} /> : null}
         {hotspot.modal.variant === "gallery" ? <GalleryModal /> : null}
+        {hotspot.modal.variant === "skyCourier" ? <SkyCourierGame /> : null}
         <FeatureModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
         <RoomModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
         {hotspot.modal.actionLabel && !isManagedModalVariant(hotspot.modal.variant) ? (
@@ -55,7 +57,7 @@ export function ModalOverlay() {
 }
 
 function isManagedModalVariant(variant?: string) {
-  return variant === "ticTacToe" || variant === "gallery" || isRoomModalVariant(variant) || isFeatureModalVariant(variant);
+  return variant === "ticTacToe" || variant === "gallery" || variant === "skyCourier" || isRoomModalVariant(variant) || isFeatureModalVariant(variant);
 }
 
 function isFeatureModalVariant(variant?: string) {

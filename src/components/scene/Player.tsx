@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
-import { getHotspotsForScene } from "../../data/hotspots";
+import { getHotspotsForScene, isPositionWithinHotspot } from "../../data/hotspots";
 import { getTownStickerLandmarkAreas, getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn } from "../../data/townLayout";
 import { useEditorStore } from "../../editor/editorStore";
 import { recordQuestEvent } from "../../game/questStore";
@@ -18,6 +18,8 @@ import type { SceneId } from "../../game/sceneIds";
 import { usePhotoModeStore } from "../../game/photoModeStore";
 import { setRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
 import { useStickerCollectionStore } from "../../game/stickerCollectionStore";
+import { getRuntimeAnimalPosition } from "../../game/runtimeAnimalPositions";
+import { resolveGameplaySurfaces } from "../../game/gameplaySurfaces";
 
 declare global {
   interface Window {
@@ -56,11 +58,16 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
   const sitRequestId = useGameStore((state) => state.sitRequestId);
   const townOverrides = useAdminLayoutStore((state) => state.content.overrides);
+  const sceneObjects = useEditorStore((state) => state.objects);
   const [animationState, setAnimationState] = useState<CharacterAnimationState>("idle");
   const [shinchanAction, setShinchanAction] = useState<ShinchanActionState>(createShinchanActionState);
-  const resolvedHotspots = useMemo(() => getHotspotsForScene(activeScene, townOverrides), [activeScene, townOverrides]);
+  const resolvedHotspots = useMemo(() => getHotspotsForScene(activeScene, townOverrides, sceneObjects), [activeScene, sceneObjects, townOverrides]);
   const townVisitAreas = useMemo(() => getTownVisitAreas(townOverrides), [activeScene, townOverrides]);
   const townStickerLandmarks = useMemo(() => getTownStickerLandmarkAreas(townOverrides), [activeScene, townOverrides]);
+  const gameplaySurfaces = useMemo(
+    () => activeScene === "town" ? resolveGameplaySurfaces(sceneObjects) : [],
+    [activeScene, sceneObjects],
+  );
 
   const dispatchAnimationState = (nextState: CharacterAnimationState) => {
     if (lastAnimationStateRef.current === nextState) return;
@@ -84,7 +91,11 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (useEditorStore.getState().mode === "build" || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
+      if (
+        useEditorStore.getState().mode === "build" ||
+        useAdminLayoutStore.getState().isDragEnabled ||
+        isPlayerInputBlocked(useGameStore.getState().activeModalId)
+      ) {
         pressedKeys.current.clear();
         jumpQueuedRef.current = false;
         return;
@@ -162,7 +173,12 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       dispatchShinchanAction({ type: "interrupt", reason: "scene-change" });
     }
 
-    if (useEditorStore.getState().mode === "build" || usePhotoModeStore.getState().isActive || isPlayerInputBlocked(useGameStore.getState().activeModalId)) {
+    if (
+      useEditorStore.getState().mode === "build" ||
+      useAdminLayoutStore.getState().isDragEnabled ||
+      usePhotoModeStore.getState().isActive ||
+      isPlayerInputBlocked(useGameStore.getState().activeModalId)
+    ) {
       pressedKeys.current.clear();
       jumpQueuedRef.current = false;
       dispatchAnimationState("idle");
@@ -221,6 +237,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       rotationY: group.rotation.y,
       state: movementStateRef.current,
       bounds: MOVEMENT_BOUNDS_BY_SCENE[activeScene],
+      surfaces: gameplaySurfaces,
     });
     jumpQueuedRef.current = false;
     movementStateRef.current = movement.state;
@@ -256,10 +273,10 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     let closestId: string | null = null;
     let closestDistance = Infinity;
     for (const hotspot of resolvedHotspots) {
-      const dx = hotspot.position[0] - group.position.x;
-      const dz = hotspot.position[2] - group.position.z;
-      const distance = Math.hypot(dx, dz);
-      if (distance <= hotspot.radius && distance < closestDistance) {
+      const hotspotPosition = getRuntimeAnimalPosition(hotspot.id) ?? hotspot.position;
+      const distance = Math.hypot(hotspotPosition[0] - group.position.x, hotspotPosition[2] - group.position.z);
+      const resolvedPositionHotspot = hotspotPosition === hotspot.position ? hotspot : { ...hotspot, position: hotspotPosition };
+      if (isPositionWithinHotspot(resolvedPositionHotspot, [group.position.x, group.position.y, group.position.z]) && distance < closestDistance) {
         closestId = hotspot.id;
         closestDistance = distance;
       }
@@ -272,7 +289,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   });
 
   return (
-    <group ref={mergeRefs(localRef, ref)} position={townPlayerSpawn}>
+    <group ref={mergeRefs(localRef, ref)} position={townPlayerSpawn} userData={{ ignoreStickerPlacement: true }}>
       <group ref={visualRef} scale={0.86}>
         <ActiveCharacterModel
           characterId={activeCharacterId}

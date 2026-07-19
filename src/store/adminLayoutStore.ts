@@ -3,7 +3,8 @@ import { townEditableAssetIds, townLayoutItems, type TownEditableAssetId, type T
 import { ROOM_EDITABLE_ASSET_IDS, roomLayoutItems, type RoomEditableAssetId } from "../data/roomLayout.ts";
 import type { Vec3 } from "../types";
 
-export const ADMIN_LAYOUT_STORAGE_KEY = "pastel-plaza-admin-layout:v1";
+export const ADMIN_LAYOUT_STORAGE_KEY = "pastel-plaza-admin-layout:v2";
+export const ADMIN_SESSION_STORAGE_KEY = "pastel-plaza-admin-session:v1";
 export const ADMIN_LAYOUT_ASSET_IDS = [...townEditableAssetIds, ...ROOM_EDITABLE_ASSET_IDS] as const;
 
 export type AdminLayoutAssetId = TownEditableAssetId | RoomEditableAssetId;
@@ -22,17 +23,21 @@ export type AdminLayoutContent = {
 type StorageLike = {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
+  removeItem?: (key: string) => void;
 };
 
 type AdminLayoutStore = {
   content: AdminLayoutContent;
   isUnlocked: boolean;
   isDragEnabled: boolean;
+  isMovementUnlocked: boolean;
+  isObjectDragging: boolean;
   selectedAssetId: AdminLayoutAssetId;
-  setPassword: (password: string) => boolean;
   unlock: (password: string) => boolean;
   lock: () => void;
   setDragEnabled: (isEnabled: boolean) => void;
+  setMovementUnlocked: (isUnlocked: boolean) => void;
+  setObjectDragging: (isDragging: boolean) => void;
   selectAsset: (assetId: AdminLayoutAssetId) => void;
   updateTransform: (assetId: AdminLayoutAssetId, transform: AdminLayoutTransform) => void;
   resetTransform: (assetId: AdminLayoutAssetId) => void;
@@ -40,28 +45,27 @@ type AdminLayoutStore = {
 
 export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
   content: loadAdminLayoutContent(),
-  isUnlocked: false,
+  isUnlocked: isAdminSessionUnlocked(),
   isDragEnabled: false,
+  isMovementUnlocked: false,
+  isObjectDragging: false,
   selectedAssetId: "camp-nature-island",
-  setPassword: (password) => {
-    if (password.trim().length < 4) {
-      return false;
-    }
-
-    const content = saveAdminPassword(get().content, password);
-    saveAdminLayoutContent(undefined, content);
-    set({ content, isUnlocked: true });
-    return true;
-  },
   unlock: (password) => {
-    const isUnlocked = verifyAdminPassword(get().content, password);
+    const configuredPassword = getConfiguredAdminPassword();
+    const isUnlocked = isAdminPasswordAccepted(password, configuredPassword);
     if (isUnlocked) {
+      rememberAdminSession(undefined, configuredPassword);
       set({ isUnlocked: true });
     }
     return isUnlocked;
   },
-  lock: () => set({ isUnlocked: false, isDragEnabled: false }),
-  setDragEnabled: (isDragEnabled) => set({ isDragEnabled }),
+  lock: () => {
+    clearAdminSession();
+    set({ isUnlocked: false, isDragEnabled: false, isMovementUnlocked: false, isObjectDragging: false });
+  },
+  setDragEnabled: (isDragEnabled) => set({ isDragEnabled, ...(isDragEnabled ? {} : { isObjectDragging: false }) }),
+  setMovementUnlocked: (isMovementUnlocked) => set({ isMovementUnlocked }),
+  setObjectDragging: (isObjectDragging) => set({ isObjectDragging }),
   selectAsset: (selectedAssetId) => set({ selectedAssetId }),
   updateTransform: (assetId, transform) => {
     const content = saveAdminLayoutTransform(get().content, assetId, transform);
@@ -115,6 +119,50 @@ export function createPasswordHash(password: string) {
   }
 
   return (hash >>> 0).toString(16);
+}
+
+export function getConfiguredAdminPassword() {
+  return typeof import.meta.env?.VITE_ADMIN_PASSWORD === "string" ? import.meta.env.VITE_ADMIN_PASSWORD : "";
+}
+
+export function isAdminPasswordAccepted(password: string, configuredPassword = getConfiguredAdminPassword()) {
+  return configuredPassword.length > 0 && password === configuredPassword;
+}
+
+export function createAdminSessionMarker(password: string) {
+  return createPasswordHash(`admin-session:${password}`);
+}
+
+export function rememberAdminSession(
+  storage: StorageLike | undefined = getBrowserSessionStorage(),
+  configuredPassword = getConfiguredAdminPassword()
+) {
+  if (!storage || !configuredPassword) return;
+  try {
+    storage.setItem(ADMIN_SESSION_STORAGE_KEY, createAdminSessionMarker(configuredPassword));
+  } catch {
+    // Admin login still works for the current page if session storage is unavailable.
+  }
+}
+
+export function isAdminSessionUnlocked(
+  storage: StorageLike | undefined = getBrowserSessionStorage(),
+  configuredPassword = getConfiguredAdminPassword()
+) {
+  if (!storage || !configuredPassword) return false;
+  try {
+    return storage.getItem(ADMIN_SESSION_STORAGE_KEY) === createAdminSessionMarker(configuredPassword);
+  } catch {
+    return false;
+  }
+}
+
+export function clearAdminSession(storage: StorageLike | undefined = getBrowserSessionStorage()) {
+  try {
+    storage?.removeItem?.(ADMIN_SESSION_STORAGE_KEY);
+  } catch {
+    // An explicit logout can still lock the in-memory store.
+  }
 }
 
 export function saveAdminPassword(content: AdminLayoutContent, password: string): AdminLayoutContent {
@@ -262,4 +310,8 @@ function cloneTransform(transform: AdminLayoutTransform): AdminLayoutTransform {
 
 function getBrowserStorage(): StorageLike | undefined {
   return typeof window === "undefined" ? undefined : window.localStorage;
+}
+
+function getBrowserSessionStorage(): StorageLike | undefined {
+  return typeof window === "undefined" ? undefined : window.sessionStorage;
 }

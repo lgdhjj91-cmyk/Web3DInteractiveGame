@@ -3,6 +3,7 @@ import type { SceneId } from "../store/gameStore";
 import type { AdminLayoutContent } from "../store/adminLayoutStore";
 import { getRoomLayoutTransform, roomExitPosition, type RoomEditableAssetId } from "./roomLayout.ts";
 import { townHotspotPositions, townLayoutItems, type TownLayoutPositionOverrides } from "./townLayout.ts";
+import type { DefaultBuildObject } from "./defaultBuildLayout.ts";
 
 export type Hotspot = {
   id: string;
@@ -10,6 +11,7 @@ export type Hotspot = {
   scene: SceneId;
   position: Vec3;
   radius: number;
+  verticalRadius?: number;
   markerHeight?: number;
   actionLabel?: string;
   modalOnly?: boolean;
@@ -70,6 +72,20 @@ export const hotspots: Hotspot[] = [
     radius: 0,
     modalOnly: true,
     modal: { title: "Sticker Album", body: "Every little find has a page here.", variant: "stickerAlbum" },
+  },
+  {
+    id: "balloon-flight",
+    label: "Fly Sky Courier",
+    scene: "town",
+    position: [30.565, 3.8, -17.914],
+    radius: 2.4,
+    verticalRadius: 1.35,
+    markerHeight: 1.35,
+    modal: {
+      title: "Sky Courier",
+      body: "Heat the balloon, pass the cloud gates, and collect coins on the way to the finish.",
+      variant: "skyCourier",
+    },
   },
   {
     id: "tent-exit",
@@ -372,16 +388,34 @@ export const hotspots: Hotspot[] = [
       variant: "animal",
     },
   },
+  {
+    id: "animal-chicken",
+    label: "Chicken: Cluck!",
+    scene: "town",
+    position: townPosition("animal-chicken"),
+    radius: 3,
+    markerHeight: 2.1,
+    modal: {
+      title: "Clover",
+      body: "Cluck! Clover keeps an eye on the barn meadow.",
+      actionLabel: "Pet Clover",
+      variant: "animal",
+    },
+  },
 ];
 
 function townPosition(id: keyof typeof townHotspotPositions): Vec3 {
   return [...townHotspotPositions[id]];
 }
 
-export function getHotspotsForScene(scene: SceneId, overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides = {}) {
+export function getHotspotsForScene(
+  scene: SceneId,
+  overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides = {},
+  sceneObjects: readonly DefaultBuildObject[] = [],
+) {
   return hotspots
     .filter((hotspot) => hotspot.scene === scene)
-    .map((hotspot) => resolveHotspot(hotspot, overrides));
+    .map((hotspot) => resolveHotspot(hotspot, overrides, sceneObjects));
 }
 
 const ROOM_HOTSPOT_ASSETS: Partial<Record<string, { assetId: RoomEditableAssetId; markerOffset: number }>> = {
@@ -393,8 +427,23 @@ const ROOM_HOTSPOT_ASSETS: Partial<Record<string, { assetId: RoomEditableAssetId
 
 function resolveHotspot(
   hotspot: Hotspot,
-  overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides
+  overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides,
+  sceneObjects: readonly DefaultBuildObject[],
 ): Hotspot {
+  if (hotspot.id === "balloon-flight") {
+    const balloon = sceneObjects.find((object) => object.assetId === "hot-air-balloon-blue");
+    if (balloon) {
+      const offsetZ = 1.3;
+      return {
+        ...hotspot,
+        position: [
+          balloon.position[0] + Math.sin(balloon.rotation[1]) * offsetZ,
+          balloon.position[1] + 1.4,
+          balloon.position[2] + Math.cos(balloon.rotation[1]) * offsetZ,
+        ],
+      };
+    }
+  }
   const roomAsset = ROOM_HOTSPOT_ASSETS[hotspot.id];
   if (roomAsset) {
     const transform = getRoomLayoutTransform(roomAsset.assetId, overrides as AdminLayoutContent["overrides"]);
@@ -413,4 +462,11 @@ function resolveHotspot(
   const townItem = townLayoutItems.find((item) => item.hotspotId === hotspot.id);
   const position = townItem ? overrides[townItem.id]?.position : undefined;
   return { ...hotspot, position: position ? [...position] : [...hotspot.position] };
+}
+
+export function isPositionWithinHotspot(hotspot: Hotspot | undefined, position: Vec3) {
+  if (!hotspot) return false;
+  const horizontalDistance = Math.hypot(hotspot.position[0] - position[0], hotspot.position[2] - position[2]);
+  const verticalDistance = Math.abs(hotspot.position[1] - position[1]);
+  return horizontalDistance <= hotspot.radius && (hotspot.verticalRadius === undefined || verticalDistance <= hotspot.verticalRadius);
 }

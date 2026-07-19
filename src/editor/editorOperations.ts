@@ -9,6 +9,52 @@ export function removeRetiredBaseObjects(objects: DefaultBuildObject[]) {
   return objects.filter((object) => object.id !== RETIRED_BASE_OBJECT_ID && object.assetId !== "lightbulb");
 }
 
+export function normalizeLegacyDuplicateLabels(objects: DefaultBuildObject[]) {
+  const nextNumberByFamily = new Map<string, number>();
+
+  return objects.map((object) => {
+    const legacyBase = object.label.replace(/(?: Copy)+$/, "");
+    if (legacyBase === object.label) return object;
+
+    const familyKey = `${object.assetId}:${legacyBase}`;
+    const nextNumber = (nextNumberByFamily.get(familyKey) ?? 0) + 1;
+    nextNumberByFamily.set(familyKey, nextNumber);
+    return {
+      ...object,
+      label: `${legacyBase} ${nextNumber}`,
+      metadata: { ...object.metadata, copyBaseLabel: legacyBase },
+    };
+  });
+}
+
+export function getNextDuplicateLabel(selected: DefaultBuildObject, objects: DefaultBuildObject[]) {
+  const baseLabel = getCopyBaseLabel(selected);
+  const numberedLabel = new RegExp(`^${escapeRegExp(baseLabel)} (\\d+)$`);
+  const highestNumber = objects.reduce((highest, object) => {
+    if (object.assetId !== selected.assetId) return highest;
+    const match = object.label.match(numberedLabel);
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0);
+  return `${baseLabel} ${highestNumber + 1}`;
+}
+
+export function getCopyBaseLabel(object: DefaultBuildObject) {
+  if (typeof object.metadata.copyBaseLabel === "string" && object.metadata.copyBaseLabel.trim()) {
+    return object.metadata.copyBaseLabel.trim();
+  }
+  if (object.assetId === "custom-model" && typeof object.metadata.customAssetName === "string" && object.metadata.customAssetName.trim()) {
+    return object.metadata.customAssetName.trim();
+  }
+  if (object.assetId !== "custom-model" && assetsById[object.assetId]) {
+    return assetsById[object.assetId].name;
+  }
+  return object.label.replace(/(?: Copy)+$/, "").replace(/ \d+$/, "");
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const HEIGHT_STEP = 0.25;
 export const MIN_HEIGHT = -1;
 export const MAX_HEIGHT = 5;

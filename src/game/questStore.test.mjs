@@ -68,6 +68,26 @@ const talkQuest = initialized.selectedQuestIds.includes("talk-to-animals")
 const withOneTalk = recordQuestEventForState(talkQuest, { type: "TALK_TO_ANIMAL", metadata: { id: "animal-cow" } });
 assert.equal(withOneTalk.progressByQuestId["talk-to-animals"], 1, "matching events increment quest progress");
 
+const chickenQuest = {
+  ...initialized,
+  selectedQuestIds: ["chicken-check-in", ...initialized.selectedQuestIds.slice(0, 2)],
+  progressByQuestId: { ...initialized.progressByQuestId, "chicken-check-in": 0 },
+  claimedByQuestId: { ...initialized.claimedByQuestId, "chicken-check-in": false },
+};
+const wrongAnimalForChickenQuest = recordQuestEventForState(chickenQuest, { type: "TALK_TO_ANIMAL", metadata: { id: "animal-cow" } });
+assert.equal(wrongAnimalForChickenQuest.progressByQuestId["chicken-check-in"], 0, "another animal cannot complete Chicken Check-In");
+const completedChickenQuest = recordQuestEventForState(chickenQuest, { type: "TALK_TO_ANIMAL", metadata: { id: "animal-chicken" } });
+assert.equal(completedChickenQuest.progressByQuestId["chicken-check-in"], 1, "talking to the chicken completes Chicken Check-In");
+
+const stickerStylistQuest = {
+  ...initialized,
+  selectedQuestIds: ["sticker-stylist", ...initialized.selectedQuestIds.slice(0, 2)],
+  progressByQuestId: { ...initialized.progressByQuestId, "sticker-stylist": 0 },
+  claimedByQuestId: { ...initialized.claimedByQuestId, "sticker-stylist": false },
+};
+const completedStickerStylist = recordQuestEventForState(stickerStylistQuest, { type: "PLACE_STICKER" });
+assert.equal(completedStickerStylist.progressByQuestId["sticker-stylist"], 1, "successfully placing a sticker completes Sticker Stylist");
+
 const starQuest = {
   ...initialized,
   selectedQuestIds: ["collect-hidden-stars", ...initialized.selectedQuestIds.slice(0, 2)],

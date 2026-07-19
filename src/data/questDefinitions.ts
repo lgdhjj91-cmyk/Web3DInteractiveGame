@@ -6,7 +6,8 @@ export type QuestEventType =
   | "MOVE_ITEM"
   | "ENTER_ROOM"
   | "OPEN_GALLERY"
-  | "COLLECT_STAR";
+  | "COLLECT_STAR"
+  | "PLACE_STICKER";
 
 export type QuestDefinition = {
   id: string;
@@ -28,6 +29,15 @@ export const dailyQuestDefinitions: QuestDefinition[] = [
     eventType: "TALK_TO_ANIMAL",
     target: 3,
     rewardCoins: 1,
+  },
+  {
+    id: "chicken-check-in",
+    title: "Chicken Check-In",
+    description: "Find Clover the chicken and say hello.",
+    eventType: "TALK_TO_ANIMAL",
+    target: 1,
+    rewardCoins: 1,
+    metadata: { id: "animal-chicken" },
   },
   {
     id: "visit-printing-booth",
@@ -77,6 +87,14 @@ export const dailyQuestDefinitions: QuestDefinition[] = [
     title: "Decorator Spark",
     description: "Place 1 decoration.",
     eventType: "PLACE_ITEM",
+    target: 1,
+    rewardCoins: 1,
+  },
+  {
+    id: "sticker-stylist",
+    title: "Sticker Stylist",
+    description: "Place 1 collected sticker in the world.",
+    eventType: "PLACE_STICKER",
     target: 1,
     rewardCoins: 1,
   },

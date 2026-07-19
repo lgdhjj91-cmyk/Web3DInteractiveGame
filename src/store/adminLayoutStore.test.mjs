@@ -3,17 +3,52 @@ import { townEditableAssetIds, townLayoutItems } from "../data/townLayout.ts";
 import {
   ADMIN_LAYOUT_ASSET_IDS,
   applyAdminLayoutOverrides,
+  createAdminSessionMarker,
   createDefaultAdminLayoutContent,
   createPasswordHash,
   getAdminLayoutTransform,
+  isAdminPasswordAccepted,
+  isAdminSessionUnlocked,
+  rememberAdminSession,
   resetAdminLayoutTransform,
   saveAdminLayoutTransform,
   saveAdminPassword,
   verifyAdminPassword,
+  useAdminLayoutStore,
 } from "./adminLayoutStore.ts";
 import { AUTHORED_ADMIN_TRANSFORMS } from "../data/authoredAdminTransforms.ts";
 
 const defaults = createDefaultAdminLayoutContent();
+
+assert.equal(useAdminLayoutStore.getState().isMovementUnlocked, false, "Admin movement starts locked");
+useAdminLayoutStore.getState().setMovementUnlocked(true);
+assert.equal(useAdminLayoutStore.getState().isMovementUnlocked, true, "the selected asset can be explicitly unlocked");
+useAdminLayoutStore.getState().selectAsset("camp-collection");
+assert.equal(useAdminLayoutStore.getState().isMovementUnlocked, true, "changing selection keeps movement unlocked until manually locked");
+useAdminLayoutStore.getState().setDragEnabled(false);
+assert.equal(useAdminLayoutStore.getState().isMovementUnlocked, true, "leaving Admin drag mode does not override the manual movement lock");
+useAdminLayoutStore.getState().setObjectDragging(true);
+assert.equal(useAdminLayoutStore.getState().isObjectDragging, true, "an active object drag is tracked separately from Admin drag mode");
+useAdminLayoutStore.getState().setObjectDragging(false);
+assert.equal(useAdminLayoutStore.getState().isObjectDragging, false, "ending object drag restores camera orbit availability");
+
+class MemorySessionStorage {
+  values = new Map();
+  getItem(key) { return this.values.get(key) ?? null; }
+  setItem(key, value) { this.values.set(key, value); }
+  removeItem(key) { this.values.delete(key); }
+}
+
+const sessionStorage = new MemorySessionStorage();
+assert.equal(isAdminPasswordAccepted("pastel-town", "pastel-town"), true, "the configured frontend password unlocks Admin");
+assert.equal(isAdminPasswordAccepted("wrong", "pastel-town"), false, "a different password is rejected");
+assert.equal(isAdminPasswordAccepted("", ""), false, "a missing environment password never unlocks Admin");
+assert.equal(isAdminSessionUnlocked(sessionStorage, "pastel-town"), false, "a fresh browser session starts locked");
+rememberAdminSession(sessionStorage, "pastel-town");
+assert.equal(isAdminSessionUnlocked(sessionStorage, "pastel-town"), true, "successful access lasts for the browser session");
+assert.equal(isAdminSessionUnlocked(sessionStorage, "new-password"), false, "changing the configured password invalidates the old session");
+assert.equal([...sessionStorage.values.values()].includes("pastel-town"), false, "the raw password is never cached");
+assert.equal(createAdminSessionMarker("pastel-town"), createAdminSessionMarker("pastel-town"), "session markers are stable");
 
 assert.ok(townEditableAssetIds.every((assetId) => ADMIN_LAYOUT_ASSET_IDS.includes(assetId)), "every static town asset is eligible for admin editing");
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("market-stall-red"), "market props can be edited without paying coins");

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getHotspotsForScene, hotspots } from "./hotspots.ts";
+import { getHotspotsForScene, hotspots, isPositionWithinHotspot } from "./hotspots.ts";
 import { roomExitPosition } from "./roomLayout.ts";
 import { townHotspotPositions, townPlayerSpawn } from "./townLayout.ts";
 
@@ -7,10 +7,10 @@ const animalHotspots = hotspots.filter((hotspot) => hotspot.modal.variant === "a
 const galleryHotspot = hotspots.find((hotspot) => hotspot.id === "gallery");
 const houseHotspot = hotspots.find((hotspot) => hotspot.id === "house");
 
-assert.equal(animalHotspots.length, 4, "four animal hotspots are registered");
+assert.equal(animalHotspots.length, 5, "all five roaming animals have hotspots");
 assert.deepEqual(
   animalHotspots.map((hotspot) => hotspot.id),
-  ["animal-cow", "animal-sheep", "animal-pig", "animal-llama"],
+  ["animal-cow", "animal-sheep", "animal-pig", "animal-llama", "animal-chicken"],
   "animal hotspots keep stable ids for interaction"
 );
 
@@ -77,3 +77,17 @@ assert.deepEqual(movedWhiteboard?.position, [-2.45, 0, -2.28], "the whiteboard h
 assert.equal(movedWhiteboard?.markerHeight, 3.045, "the whiteboard marker follows edited height and baked size");
 assert.equal(movedWhiteboard?.radius, 1.875, "the whiteboard interaction radius follows edited and baked size");
 assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "room-exit")?.position, roomExitPosition, "the exit hotspot uses the shared door position");
+
+const movedBalloonObject = {
+  id: "test-balloon",
+  assetId: "hot-air-balloon-blue",
+  position: [12, 2.5, -9],
+  rotation: [0, 0, 0],
+  scale: [0.9, 0.9, 0.9],
+  label: "Blue Hot Air Balloon",
+  metadata: {},
+};
+const balloonHotspot = getHotspotsForScene("town", {}, [movedBalloonObject]).find((hotspot) => hotspot.id === "balloon-flight");
+assert.deepEqual(balloonHotspot?.position, [12, 3.9, -7.7], "balloon game hotspot follows the editable balloon basket");
+assert.equal(isPositionWithinHotspot(balloonHotspot, [12, 3.8, -7.7]), true, "raised player can enter the balloon game");
+assert.equal(isPositionWithinHotspot(balloonHotspot, [12, 0, -7.7]), false, "player on the ground cannot enter through the platform");

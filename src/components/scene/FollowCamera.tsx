@@ -6,6 +6,7 @@ import { useEditorStore } from "../../editor/editorStore";
 import { useGameStore } from "../../store/gameStore";
 import { DEFAULT_CAMERA_PITCH, cameraOffsetForOrbit, clampCameraPitch } from "./cameraControls";
 import { usePhotoModeStore } from "../../game/photoModeStore";
+import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 
 const lookAtOffset = new Vector3(0, 1.0, 0);
 const desiredPosition = new Vector3();
@@ -58,6 +59,11 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (useAdminLayoutStore.getState().isObjectDragging) {
+        stopDrag();
+        return;
+      }
+
       const drag = dragRef.current;
       if (!drag.active || event.pointerId !== drag.pointerId) {
         return;

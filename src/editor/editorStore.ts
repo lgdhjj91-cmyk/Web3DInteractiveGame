@@ -2,15 +2,18 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { assetsById, type AssetId } from "../data/assets";
 import { createCustomModelMetadata, type CustomModelAsset } from "../data/customModelAssets";
-import type { DefaultBuildObject } from "../data/defaultBuildLayout";
+import { getDefaultBuildObject, type DefaultBuildObject } from "../data/defaultBuildLayout";
 import { recordQuestEvent, useQuestStore } from "../game/questStore";
 import type { Vec3 } from "../types";
-import { createDefaultEditorObjects } from "./editorLayoutDefaults";
+import { createDefaultEditorObjects, mergeBakedDefaultObjects, mergeDefaultGameplayMetadata } from "./editorLayoutDefaults";
 import {
   adjustHeight,
   adjustScale,
   getAssetTransformLimits,
   normalizeStoredItemCounts,
+  getCopyBaseLabel,
+  getNextDuplicateLabel,
+  normalizeLegacyDuplicateLabels,
   storeSceneObject,
   takeStoredItem,
   removeRetiredBaseObjects,
@@ -37,10 +40,11 @@ type EditorState = {
   addAdminCustomObject: (asset: CustomModelAsset, nearPosition?: Vec3) => boolean;
   selectObject: (id: string | null) => void;
   updateObjectTransform: (id: string, transform: Partial<Pick<SceneObject, "position" | "rotation" | "scale" | "metadata">>) => void;
+  resetObject: (id: string, fallback?: SceneObject) => void;
   deleteObject: (id: string) => void;
   deleteSelectedObject: () => void;
   storeSelectedObject: () => boolean;
-  duplicateSelectedObject: () => boolean;
+  duplicateSelectedObject: (options?: { free?: boolean }) => boolean;
   rotateSelectedObject: (direction: -1 | 1) => void;
   scaleSelectedObject: (direction: -1 | 1) => void;
   adjustSelectedObjectHeight: (direction: -1 | 1) => void;
@@ -169,6 +173,18 @@ export const useEditorStore = create<EditorState>()(
         set((state) => ({
           objects: state.objects.map((object) => (object.id === id ? { ...object, ...transform } : object)),
         })),
+      resetObject: (id, fallback) => {
+        const reset = getDefaultBuildObject(id) ?? fallback;
+        if (!reset) return;
+        const restored: SceneObject = {
+          ...reset,
+          position: [...reset.position],
+          rotation: [...reset.rotation],
+          scale: [...reset.scale],
+          metadata: { ...reset.metadata },
+        };
+        set((state) => ({ objects: state.objects.map((object) => object.id === id ? restored : object) }));
+      },
       deleteObject: (id) =>
         set((state) => ({
           objects: state.objects.filter((object) => object.id !== id),
@@ -180,14 +196,14 @@ export const useEditorStore = create<EditorState>()(
           get().deleteObject(selectedObjectId);
         }
       },
-      duplicateSelectedObject: () => {
+      duplicateSelectedObject: (options) => {
         const selected = get().objects.find((object) => object.id === get().selectedObjectId);
         if (!selected) {
           return false;
         }
 
         const asset = assetsById[selected.assetId];
-        if (!useQuestStore.getState().spendCoinsForBuild(asset?.buildCost ?? 1)) {
+        if (!options?.free && !useQuestStore.getState().spendCoinsForBuild(asset?.buildCost ?? 1)) {
           return false;
         }
 
@@ -195,15 +211,15 @@ export const useEditorStore = create<EditorState>()(
           ...selected,
           id: createObjectId(),
           position: offsetForDuplicate(selected.position),
-          label: `${selected.label} Copy`,
-          metadata: { ...selected.metadata },
+          label: getNextDuplicateLabel(selected, get().objects),
+          metadata: { ...selected.metadata, copyBaseLabel: getCopyBaseLabel(selected) },
         };
 
         set((state) => ({
           objects: [...state.objects, clone],
           selectedObjectId: clone.id,
         }));
-        recordQuestEvent("PLACE_ITEM", 1, { id: selected.assetId, objectId: clone.id });
+        if (!options?.free) recordQuestEvent("PLACE_ITEM", 1, { id: selected.assetId, objectId: clone.id });
         return true;
       },
       storeSelectedObject: () => {
@@ -275,11 +291,16 @@ export const useEditorStore = create<EditorState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 2,
+      version: 5,
       migrate: (persisted, version) => {
-        if (version >= 2 || !persisted || typeof persisted !== "object") return persisted as EditorState;
+        if (!persisted || typeof persisted !== "object") return persisted as EditorState;
         const saved = persisted as Partial<EditorState>;
-        return { ...saved, objects: Array.isArray(saved.objects) ? removeRetiredBaseObjects(saved.objects) : saved.objects } as EditorState;
+        let objects = Array.isArray(saved.objects) ? saved.objects : undefined;
+        if (version < 2 && objects) objects = removeRetiredBaseObjects(objects);
+        if (version < 3 && objects) objects = normalizeLegacyDuplicateLabels(objects);
+        if (version < 4 && objects) objects = mergeBakedDefaultObjects(objects);
+        if (version < 5 && objects) objects = mergeDefaultGameplayMetadata(objects);
+        return { ...saved, objects } as EditorState;
       },
       partialize: (state) => ({ objects: state.objects, storedItems: state.storedItems }),
       merge: (persisted, current) => {
@@ -287,7 +308,7 @@ export const useEditorStore = create<EditorState>()(
         return {
           ...current,
           ...saved,
-          objects: Array.isArray(saved?.objects) ? saved.objects : current.objects,
+          objects: Array.isArray(saved?.objects) ? normalizeLegacyDuplicateLabels(saved.objects) : current.objects,
           storedItems: normalizeStoredItemCounts(saved?.storedItems),
         };
       },

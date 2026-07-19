@@ -2,11 +2,16 @@ import { useEffect, useState } from "react";
 import { stickerDefinitions, stickerSets } from "../data/stickerDefinitions";
 import { getStickerSetProgress, useStickerCollectionStore } from "../game/stickerCollectionStore";
 import { useAdminLayoutStore } from "../store/adminLayoutStore";
+import { isStickerAvailableForPlacement, useStickerPlacementStore } from "../game/stickerPlacementStore";
+import { useGameStore } from "../store/gameStore";
 
 export function StickerAlbum() {
   const collectedStickerIds = useStickerCollectionStore((state) => state.collectedStickerIds);
   const completedSetIds = useStickerCollectionStore((state) => state.completedSetIds);
   const isAdminUnlocked = useAdminLayoutStore((state) => state.isUnlocked);
+  const placementState = useStickerPlacementStore();
+  const beginPlacement = useStickerPlacementStore((state) => state.beginPlacement);
+  const closeModal = useGameStore((state) => state.closeModal);
   const [previewAll, setPreviewAll] = useState(false);
   const state = useStickerCollectionStore.getState();
 
@@ -37,6 +42,8 @@ export function StickerAlbum() {
                 const unlocked = collectedStickerIds.includes(sticker.id);
                 const previewed = !unlocked && isAdminUnlocked && previewAll;
                 const revealed = unlocked || previewed;
+                const available = isStickerAvailableForPlacement(placementState, sticker.id, collectedStickerIds);
+                const placed = unlocked && !available;
                 const stateClass = unlocked ? " sticker-card--unlocked" : previewed ? " sticker-card--preview" : " sticker-card--locked";
                 return (
                   <article className={`sticker-card${stateClass}`} key={sticker.id} aria-label={`${revealed ? sticker.name : "Mystery sticker"} ${unlocked ? "unlocked" : previewed ? "admin preview" : "locked"}`}>
@@ -50,6 +57,18 @@ export function StickerAlbum() {
                     </div>
                     {revealed ? <p>{sticker.description}</p> : null}
                     <p className="sticker-card__hint"><span>Tip</span>{sticker.unlockHint}</p>
+                    {unlocked ? (
+                      <button
+                        className="sticker-card__place"
+                        type="button"
+                        disabled={placed}
+                        onClick={() => {
+                          if (beginPlacement(sticker.id)) closeModal();
+                        }}
+                      >
+                        {placed ? "Placed" : "Place sticker"}
+                      </button>
+                    ) : null}
                   </article>
                 );
               })}

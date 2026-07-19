@@ -160,7 +160,6 @@ export const townLayoutItems: TownLayoutItem[] = [
 
   item("gallery-board", "info-board", "gallery", townHotspotPositions.gallery, Math.PI, [1.12, 1.12, 1.12], "gallery", true),
   item("gallery-game-board", "info-board", "gallery", townHotspotPositions["tic-tac-toe"], -2.55, [1.02, 1.02, 1.02], "tic-tac-toe"),
-  item("gallery-frame-a", "display-frame", "gallery", [1.25, 0, 5.95], 2.82, [0.92, 0.92, 0.92]),
   item("gallery-bench", "bench-short", "gallery", [3.65, 0, 4.15], -0.5, [0.78, 0.78, 0.78]),
 
   ...shoppingStreetItems(),
