@@ -58,11 +58,21 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
         rotation={[-Math.PI / 2, 0, 0]}
         onClick={(event) => {
           event.stopPropagation();
-          handleInteract();
+          if (isNear) {
+            handleInteract();
+          }
         }}
       >
         <circleGeometry args={[hotspot.radius, 24]} />
-        <meshBasicMaterial color={markerVisual.color} transparent opacity={markerVisual.opacity} />
+        <meshBasicMaterial
+          color={markerVisual.color}
+          transparent
+          opacity={markerVisual.opacity}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-4}
+          polygonOffsetUnits={-4}
+        />
       </mesh>
       <group ref={groupRef}>
         {isNear ? (

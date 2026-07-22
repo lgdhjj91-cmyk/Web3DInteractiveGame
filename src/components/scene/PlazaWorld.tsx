@@ -13,6 +13,8 @@ import { AnimalModel, TownAssetModel, type AnimalKind } from "./models/WorldMode
 import { IdleBob } from "../../animation/IdleBob";
 import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
 import { removeRuntimeAnimalPosition, setRuntimeAnimalPosition } from "../../game/runtimeAnimalPositions";
+import { getGameplayColliderConfig } from "../../game/gameplaySurfaces";
+import { GameplayColliderPreview } from "../../world/SceneItem";
 
 const BARN_ANIMAL_HABITAT: AnimalHabitat = {
   center: { x: -35.9, z: 33 },
@@ -88,6 +90,13 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
   const canEdit = mode === "build" || isAdminEditing;
   const canMove = mode === "build" || (isAdminEditing && isMovementUnlocked);
 
+  const selectedAssetId = useAdminLayoutStore((state) => state.selectedAssetId);
+  const isOpen = useAdminLayoutStore((state) => state.isOpen);
+  const isUnlocked = useAdminLayoutStore((state) => state.isUnlocked);
+  const isAdminModeActive = isUnlocked && isOpen;
+  const isSelected = selectedAssetId === item.id;
+  const activeCollider = useMemo(() => getGameplayColliderConfig(item.assetId, {}), [item.assetId]);
+
   if (!canEdit) {
     const portalId = item.id === "main-welcome-tent" ? "tent-entrance" : item.id === "camp-collection" ? "camp-entrance" : null;
     if (portalId) {
@@ -98,12 +107,12 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
             scaleFeedback={false}
             onInteract={() => setScene(portalId === "tent-entrance" ? "tentRoom" : "campArea", portalId === "tent-entrance" ? [0, 0, 2.3] : [0, 0, 3.3])}
           >
-            <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} />
+            <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} id={item.id} />
           </InteractiveObjectWrapper>
         </group>
       );
     }
-    return <TownAssetModel assetId={item.assetId} position={item.position} rotationY={item.rotation[1]} scale={item.scale} />;
+    return <TownAssetModel assetId={item.assetId} position={item.position} rotationY={item.rotation[1]} scale={item.scale} id={item.id} />;
   }
 
   const moveToPointer = (event: ThreeEvent<PointerEvent>) => {
@@ -161,7 +170,10 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
         setObjectDragging(false);
       }}
     >
-      <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} />
+      <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} id={item.id} />
+      {isAdminModeActive && activeCollider && activeCollider.mode !== "none" ? (
+        <GameplayColliderPreview item={item} isSelected={isSelected} />
+      ) : null}
     </group>
   );
 }

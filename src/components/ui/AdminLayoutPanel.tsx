@@ -41,7 +41,8 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const selectAsset = useAdminLayoutStore((state) => state.selectAsset);
   const updateTransform = useAdminLayoutStore((state) => state.updateTransform);
   const resetTransform = useAdminLayoutStore((state) => state.resetTransform);
-  const [isOpen, setIsOpen] = useState(false);
+  const isOpen = useAdminLayoutStore((state) => state.isOpen);
+  const setIsOpen = useAdminLayoutStore((state) => state.setOpen);
   const [password, setPasswordInput] = useState("");
   const [message, setMessage] = useState("");
   const [assetToAdd, setAssetToAdd] = useState<AssetId>(assets[0].id);
@@ -58,6 +59,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const duplicateSelectedObject = useEditorStore((state) => state.duplicateSelectedObject);
   const addAdminObject = useEditorStore((state) => state.addAdminObject);
   const addAdminCustomObject = useEditorStore((state) => state.addAdminCustomObject);
+  const resetAllObjects = useEditorStore((state) => state.resetAllObjects);
   const selectedCustomAsset = customModels.assets.find((asset) => asset.url === customAssetUrl) ?? customModels.assets[0];
 
   const sceneAssets = getAdminAssetsForScene(activeScene);
@@ -329,7 +331,12 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                 <button className="admin-layout-panel__primary" type="button" disabled={!selectedCustomAsset} onClick={() => { if (selectedCustomAsset) addAdminCustomObject(selectedCustomAsset, [...getRuntimePlayerPosition()]); }}>Add custom free</button>
                 {customModels.error ? <p className="admin-layout-panel__message">{customModels.error}</p> : null}
               </div> : null}
-              {activeScene === "town" ? <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button> : null}
+              {activeScene === "town" ? (
+                <div style={{ marginTop: "12px", display: "grid", gap: "8px" }}>
+                  <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button>
+                  <button className="admin-layout-panel__danger" type="button" style={{ background: "#e89776", color: "white", border: "0", borderRadius: "999px", padding: "8px 12px", fontWeight: "bold", cursor: "pointer", fontSize: "0.85rem" }} onClick={() => { if (confirm("Are you sure you want to reset the entire town layout back to defaults? This will delete all your custom placed objects and reset everything.")) resetAllObjects(); }}>Reset Entire Town Layout</button>
+                </div>
+              ) : null}
             </section>
           )}
         </aside>

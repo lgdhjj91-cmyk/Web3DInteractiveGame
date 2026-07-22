@@ -7,6 +7,7 @@ import { TownAssetModel } from "../components/scene/models/WorldModels";
 import { useEditorStore, type SceneObject } from "../editor/editorStore";
 import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
+import type { TownAssetId } from "../data/assetRegistry";
 import { positionOnGroundDrag } from "./sceneItemPosition";
 import { useAdminLayoutStore } from "../store/adminLayoutStore";
 import { getGameplayColliderConfig } from "../game/gameplaySurfaces";
@@ -28,11 +29,15 @@ export function SceneItem({ item }: SceneItemProps) {
   const selectedObjectId = useEditorStore((state) => state.selectedObjectId);
   const selectObject = useEditorStore((state) => state.selectObject);
   const updateObjectTransform = useEditorStore((state) => state.updateObjectTransform);
-  const isAdminEditing = useAdminLayoutStore((state) => state.isUnlocked && state.isDragEnabled);
+  const isUnlocked = useAdminLayoutStore((state) => state.isUnlocked);
+  const isOpen = useAdminLayoutStore((state) => state.isOpen);
+  const isDragEnabled = useAdminLayoutStore((state) => state.isDragEnabled);
   const isMovementUnlocked = useAdminLayoutStore((state) => state.isMovementUnlocked);
   const setObjectDragging = useAdminLayoutStore((state) => state.setObjectDragging);
+  const isAdminModeActive = isUnlocked && isOpen;
+  const isAdminEditing = isUnlocked && isDragEnabled;
   const canEdit = mode === "build" || isAdminEditing;
-  const isSelected = canEdit && selectedObjectId === item.id;
+  const isSelected = selectedObjectId === item.id && (mode === "build" || isAdminModeActive);
   const canMove = mode === "build" || (isAdminEditing && isMovementUnlocked);
 
   const moveToPointer = (event: ThreeEvent<PointerEvent>) => {
@@ -122,8 +127,8 @@ export function SceneItem({ item }: SceneItemProps) {
         hasMovedDuringDragRef.current = false;
       }}
     >
-      <TownAssetModel assetId={item.assetId} metadata={item.metadata} scale={[1, 1, 1]} />
-      {isSelected && isAdminEditing ? <GameplayColliderPreview item={item} /> : null}
+      <TownAssetModel assetId={item.assetId} metadata={item.metadata} scale={[1, 1, 1]} id={item.id} />
+      {isAdminModeActive ? <GameplayColliderPreview item={item} isSelected={isSelected} /> : null}
       {isSelected ? <SelectionRing isDragging={isDraggingRef.current} /> : null}
     </group>
   );
@@ -144,11 +149,22 @@ function roundTransform(value: number) {
   return Math.round(value * 1000) / 1000;
 }
 
-function GameplayColliderPreview({ item }: { item: SceneObject }) {
-  const collider = getGameplayColliderConfig(item.assetId, item.metadata);
+export function GameplayColliderPreview({
+  item,
+  isSelected,
+}: {
+  item: {
+    assetId: TownAssetId;
+    scale: Vec3;
+    metadata?: Record<string, unknown>;
+  };
+  isSelected?: boolean;
+}) {
+  const collider = getGameplayColliderConfig(item.assetId, item.metadata || {});
   if (!collider) return null;
   const safeScale = item.scale.map((value) => Math.max(Math.abs(value), 0.000001)) as Vec3;
   const color = collider.mode === "ramp" ? "#67b6d1" : collider.mode === "platform" ? "#78b88a" : "#ef8f72";
+  const opacity = isSelected ? 0.6 : 0.28;
   return (
     <mesh
       name="GameplayColliderPreview"
@@ -165,7 +181,7 @@ function GameplayColliderPreview({ item }: { item: SceneObject }) {
       raycast={() => null}
     >
       <boxGeometry />
-      <meshBasicMaterial color={color} transparent opacity={0.28} wireframe depthWrite={false} />
+      <meshBasicMaterial color={color} transparent opacity={opacity} wireframe depthWrite={false} />
     </mesh>
   );
 }

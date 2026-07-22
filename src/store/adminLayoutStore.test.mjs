@@ -31,6 +31,11 @@ useAdminLayoutStore.getState().setObjectDragging(true);
 assert.equal(useAdminLayoutStore.getState().isObjectDragging, true, "an active object drag is tracked separately from Admin drag mode");
 useAdminLayoutStore.getState().setObjectDragging(false);
 assert.equal(useAdminLayoutStore.getState().isObjectDragging, false, "ending object drag restores camera orbit availability");
+assert.equal(useAdminLayoutStore.getState().isOpen, false, "Admin panel starts closed");
+useAdminLayoutStore.getState().setOpen(true);
+assert.equal(useAdminLayoutStore.getState().isOpen, true, "Admin panel can be opened");
+useAdminLayoutStore.getState().lock();
+assert.equal(useAdminLayoutStore.getState().isOpen, false, "Locking the admin panel closes it");
 
 class MemorySessionStorage {
   values = new Map();

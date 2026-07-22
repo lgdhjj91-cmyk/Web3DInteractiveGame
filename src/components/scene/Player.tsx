@@ -2,11 +2,11 @@ import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type Ref
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { getHotspotsForScene, isPositionWithinHotspot } from "../../data/hotspots";
-import { getTownStickerLandmarkAreas, getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn } from "../../data/townLayout";
+import { getTownStickerLandmarkAreas, getTownVisitAreas, TOWN_MOVEMENT_BOUNDS, townPlayerSpawn, townLayoutItems } from "../../data/townLayout";
 import { useEditorStore } from "../../editor/editorStore";
 import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
-import { useAdminLayoutStore } from "../../store/adminLayoutStore";
+import { useAdminLayoutStore, applyAdminLayoutOverrides } from "../../store/adminLayoutStore";
 import { getNextCharacterId } from "./characterSelection";
 import { getCharacterAnimationState, type CharacterAnimationState } from "./characterAnimation";
 import { createShinchanActionState, reduceShinchanAction, type ShinchanActionState } from "./shinchanActions";
@@ -64,10 +64,26 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const resolvedHotspots = useMemo(() => getHotspotsForScene(activeScene, townOverrides, sceneObjects), [activeScene, sceneObjects, townOverrides]);
   const townVisitAreas = useMemo(() => getTownVisitAreas(townOverrides), [activeScene, townOverrides]);
   const townStickerLandmarks = useMemo(() => getTownStickerLandmarkAreas(townOverrides), [activeScene, townOverrides]);
-  const gameplaySurfaces = useMemo(
-    () => activeScene === "town" ? resolveGameplaySurfaces(sceneObjects) : [],
-    [activeScene, sceneObjects],
+  const townItems = useMemo(
+    () => applyAdminLayoutOverrides(townLayoutItems, townOverrides),
+    [townOverrides]
   );
+
+  const gameplaySurfaces = useMemo(() => {
+    if (activeScene !== "town") return [];
+    const combined = [
+      ...sceneObjects,
+      ...townItems.map((item) => ({
+        id: item.id,
+        assetId: item.assetId,
+        position: item.position,
+        rotation: [0, item.rotation[1], 0] as [number, number, number],
+        scale: item.scale,
+        metadata: {},
+      })),
+    ];
+    return resolveGameplaySurfaces(combined);
+  }, [activeScene, sceneObjects, townItems]);
 
   const dispatchAnimationState = (nextState: CharacterAnimationState) => {
     if (lastAnimationStateRef.current === nextState) return;

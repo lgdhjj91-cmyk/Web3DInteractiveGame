@@ -63,6 +63,60 @@ export function getSuggestedGameplayCollider(assetId: TownAssetId): GameplayColl
   if (assetId === "rock-wide") return config("platform", 1.05, 1.4, 0.82);
   if (assetId === "stone-path-stairs" || assetId === "stone-path-slope") return config("ramp", 5.35, 6, 4.2);
   if (assetId === "train-station-floor") return config("platform", 8.5, 8.5, 1.1);
+
+  // Suggested presets for common scenery and props
+  if (assetId === "tree") return config("block", 1.2, 1.2, 5.0);
+  if (assetId === "campfire") return config("block", 1.2, 1.2, 0.8);
+  if (assetId === "pond") return config("platform", 9.4, 9.4, 1.0);
+  if (assetId === "canal") return config("platform", 6.0, 2.0, 0.15);
+  if (assetId === "railway") return config("platform", 6.0, 2.0, 0.1);
+  if (assetId === "train-barrier") return config("block", 4.2, 0.4, 1.2);
+  if (assetId === "train") return config("block", 8.5, 2.4, 3.2);
+
+  if (assetId === "bench") return config("platform", 2.0, 0.8, 0.65);
+  if (assetId === "bench-short") return config("platform", 1.2, 0.8, 0.65);
+
+  if (assetId === "fence" || assetId === "fence-gate" || assetId === "fence-curved") {
+    return config("block", 2.0, 0.4, 1.0);
+  }
+
+  if (assetId === "cart" || assetId === "ice-cream-cart") {
+    return config("block", 2.2, 1.5, 1.8);
+  }
+  if (assetId === "market-stalls") return config("block", 2.8, 1.6, 2.4);
+  if (assetId === "stall-basic" || assetId === "stall-red" || assetId === "stall-green" || assetId === "shop-booth") {
+    return config("block", 1.5, 1.1, 1.8);
+  }
+  if (assetId === "stall-bench" || assetId === "craft-table") {
+    return config("platform", 1.4, 0.7, 0.75);
+  }
+
+  // Road and path tiles
+  if (
+    assetId === "road" ||
+    assetId === "road-bend" ||
+    assetId === "floor-stone" ||
+    assetId === "grass-floor" ||
+    assetId === "water-floor" ||
+    assetId === "sand-floor"
+  ) {
+    return config("platform", 2.0, 2.0, 0.1);
+  }
+
+  if (
+    assetId === "stone-path-straight" ||
+    assetId === "stone-path-turn" ||
+    assetId === "stone-path-corner" ||
+    assetId === "stone-path-cross" ||
+    assetId === "stone-path-cross-alt" ||
+    assetId === "stone-path-end" ||
+    assetId === "path-stone-glb"
+  ) {
+    return config("platform", 2.0, 2.0, 0.12);
+  }
+  if (assetId === "stone-long") return config("platform", 6.0, 2.0, 0.12);
+  if (assetId === "path-stone") return config("platform", 0.9, 0.56, 0.08);
+
   return null;
 }
 
@@ -185,8 +239,12 @@ function isGameplayPositionBlocked(
     if (Math.abs(localX) > surface.width / 2 + radius || Math.abs(localZ) > surface.depth / 2 + radius) continue;
     const bottom = surface.center[1] - surface.height / 2;
     const top = bottom + surface.height;
-    if (surface.mode === "block" || surface.mode === "platform") {
+    if (surface.mode === "block") {
       if (feetY < top - 0.04) return true;
+      continue;
+    }
+    if (surface.mode === "platform") {
+      if (feetY < top - maxStepHeight) return true;
       continue;
     }
     const rampHeight = getGameplaySurfaceHeight(surface, x, z);

@@ -20,11 +20,11 @@ export function InteractiveObjectWrapper({
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    if (!hovered || disabled) return;
+    if (!hovered || disabled || !active) return;
     const previous = canvas.style.cursor;
     canvas.style.cursor = "pointer";
     return () => { canvas.style.cursor = previous; };
-  }, [canvas, disabled, hovered]);
+  }, [canvas, disabled, hovered, active]);
 
   useFrame((_, delta) => {
     const group = groupRef.current;
@@ -41,7 +41,7 @@ export function InteractiveObjectWrapper({
       ref={groupRef}
       onPointerOver={(event) => { stop(event); if (!disabled) setHovered(true); }}
       onPointerOut={() => setHovered(false)}
-      onClick={(event) => { stop(event); if (!disabled) onInteract?.(); }}
+      onClick={(event) => { stop(event); if (!disabled && active) onInteract?.(); }}
     >
       {children}
     </group>

@@ -5,14 +5,16 @@ export type SkyCourierRewardContent = {
   dateKey: string;
   rewarded: boolean;
   bestCoins: number;
+  bestScore: number;
 };
 
 type SkyCourierRewardStore = SkyCourierRewardContent & {
   claimDailyReward: (coinCount: number, now?: Date) => number;
+  recordScore: (score: number) => void;
 };
 
 export function createDefaultSkyCourierReward(): SkyCourierRewardContent {
-  return { dateKey: "", rewarded: false, bestCoins: 0 };
+  return { dateKey: "", rewarded: false, bestCoins: 0, bestScore: 0 };
 }
 
 export function claimSkyCourierDailyReward(content: SkyCourierRewardContent, dateKey: string, coinCount: number) {
@@ -24,6 +26,7 @@ export function claimSkyCourierDailyReward(content: SkyCourierRewardContent, dat
       dateKey,
       rewarded: isSameDay ? content.rewarded || shouldAward : true,
       bestCoins: isSameDay ? Math.max(content.bestCoins, Math.floor(coinCount)) : Math.floor(coinCount),
+      bestScore: content.bestScore,
     },
     shouldAward,
     rewardAmount: shouldAward ? 3 + normalizedCoins : 0,
@@ -39,10 +42,16 @@ export const useSkyCourierStore = create<SkyCourierRewardStore>()(
         set(result.content);
         return result.rewardAmount;
       },
+      recordScore: (score) => {
+        const current = get();
+        if (score > current.bestScore) {
+          set({ bestScore: score });
+        }
+      },
     }),
     {
       name: "pastel-plaza-sky-courier:v1",
-      partialize: ({ dateKey, rewarded, bestCoins }) => ({ dateKey, rewarded, bestCoins }),
+      partialize: ({ dateKey, rewarded, bestCoins, bestScore }) => ({ dateKey, rewarded, bestCoins, bestScore }),
     },
   ),
 );

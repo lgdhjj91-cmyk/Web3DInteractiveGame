@@ -33,6 +33,7 @@ type AdminLayoutStore = {
   isMovementUnlocked: boolean;
   isObjectDragging: boolean;
   selectedAssetId: AdminLayoutAssetId;
+  isOpen: boolean;
   unlock: (password: string) => boolean;
   lock: () => void;
   setDragEnabled: (isEnabled: boolean) => void;
@@ -41,6 +42,7 @@ type AdminLayoutStore = {
   selectAsset: (assetId: AdminLayoutAssetId) => void;
   updateTransform: (assetId: AdminLayoutAssetId, transform: AdminLayoutTransform) => void;
   resetTransform: (assetId: AdminLayoutAssetId) => void;
+  setOpen: (isOpen: boolean) => void;
 };
 
 export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
@@ -50,6 +52,7 @@ export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
   isMovementUnlocked: false,
   isObjectDragging: false,
   selectedAssetId: "camp-nature-island",
+  isOpen: false,
   unlock: (password) => {
     const configuredPassword = getConfiguredAdminPassword();
     const isUnlocked = isAdminPasswordAccepted(password, configuredPassword);
@@ -61,7 +64,7 @@ export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
   },
   lock: () => {
     clearAdminSession();
-    set({ isUnlocked: false, isDragEnabled: false, isMovementUnlocked: false, isObjectDragging: false });
+    set({ isUnlocked: false, isDragEnabled: false, isMovementUnlocked: false, isObjectDragging: false, isOpen: false });
   },
   setDragEnabled: (isDragEnabled) => set({ isDragEnabled, ...(isDragEnabled ? {} : { isObjectDragging: false }) }),
   setMovementUnlocked: (isMovementUnlocked) => set({ isMovementUnlocked }),
@@ -77,6 +80,7 @@ export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
     saveAdminLayoutContent(undefined, content);
     set({ content, selectedAssetId: assetId });
   },
+  setOpen: (isOpen) => set({ isOpen }),
 }));
 
 export function createDefaultAdminLayoutContent(): AdminLayoutContent {

@@ -57,7 +57,7 @@ export function GameCanvas() {
   return (
     <Canvas
       className="game-canvas"
-      camera={{ position: [0, 7.8, 12.2], fov: 45, near: 0.1, far: 100 }}
+      camera={{ position: [0, 7.8, 12.2], fov: 45, near: 0.5, far: 100 }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onPointerMissed={() => {

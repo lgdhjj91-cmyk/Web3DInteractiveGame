@@ -48,9 +48,10 @@ type ModelTransformProps = {
 type TownAssetModelProps = ModelTransformProps & {
   assetId: TownAssetId;
   metadata?: Record<string, unknown>;
+  id?: string;
 };
 
-export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, scale, metadata }: TownAssetModelProps) {
+export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, scale, metadata, id }: TownAssetModelProps) {
   const asset = townAssetRegistry[assetId];
   const resolvedScale = scale ?? asset.defaultScale;
 
@@ -66,7 +67,10 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
   if (assetId === "nature") return <NatureIslandModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "town-center") return <TownCenterModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "market-stalls") return <MarketStallsModel position={position} rotationY={rotationY} scale={resolvedScale} />;
-  if (assetId === "lantern") return <LanternModel position={position} rotationY={rotationY} scale={resolvedScale} />;
+  if (assetId === "lantern") {
+    const castLight = id === undefined || id.startsWith("plaza-") || id.startsWith("market-");
+    return <LanternModel position={position} rotationY={rotationY} scale={resolvedScale} castLight={castLight} />;
+  }
   if (assetId === "windmill") return <WindmillModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "watermill") return <WatermillModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "animated-smoke") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><AnimatedSmoke opacity={typeof metadata?.opacity === "number" ? metadata.opacity : 0.7} /></group>;
@@ -105,14 +109,21 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
   );
 }
 
-function LanternModel({ position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps) {
+function LanternModel({ position = [0, 0, 0], rotationY = 0, scale = 1, castLight = true }: ModelTransformProps & { castLight?: boolean }) {
   const mode = useEnvironmentStore((state) => state.mode);
   const intensity = bulbIntensityForMode(mode);
   return <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
     <LowPolyModel url={townAssetRegistry.lantern.modelUrl ?? ""} fallback={<PrimitiveFallback assetId="lantern" />} pastelTint="#fff3d6" tintStrength={0.04} alignBottomToGround />
-    {intensity > 0 ? <group position={[0, 1.3, 0]}>
-      <mesh><sphereGeometry args={[0.055, 12, 8]} /><meshStandardMaterial color="#fff3b0" emissive="#ffd45c" emissiveIntensity={3} /></mesh>
-      <pointLight color="#ffd87a" intensity={intensity * 1.15} distance={8} decay={2} />
+    {intensity > 0 ? <group>
+      <mesh position={[0, 1.43, 0]}>
+        <cylinderGeometry args={[0.115, 0.065, 0.13, 12]} />
+        <meshBasicMaterial color="#fff8be" transparent opacity={0.92} />
+      </mesh>
+      <mesh position={[0, 1.43, 0]}>
+        <sphereGeometry args={[0.024, 8, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      {castLight ? <pointLight position={[0, 1.43, 0]} color="#ffd87a" intensity={intensity * 3.8} distance={12} decay={2.0} /> : null}
     </group> : null}
   </group>;
 }

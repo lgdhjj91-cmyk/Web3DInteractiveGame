@@ -49,6 +49,7 @@ type EditorState = {
   scaleSelectedObject: (direction: -1 | 1) => void;
   adjustSelectedObjectHeight: (direction: -1 | 1) => void;
   adjustSelectedObjectOpacity: (direction: -1 | 1) => void;
+  resetAllObjects: () => void;
 };
 
 const STORAGE_KEY = "pastel-plaza-build-layout";
@@ -287,6 +288,13 @@ export const useEditorStore = create<EditorState>()(
           ...object,
           metadata: { ...object.metadata, opacity: Math.max(0.1, Math.min(1, Math.round(((typeof object.metadata.opacity === "number" ? object.metadata.opacity : 0.7) + direction * 0.1) * 10) / 10)) },
         } : object) }));
+      },
+      resetAllObjects: () => {
+        set({
+          objects: createDefaultEditorObjects(),
+          selectedObjectId: null,
+          storedItems: {},
+        });
       },
     }),
     {
