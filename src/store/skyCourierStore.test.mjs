@@ -5,7 +5,7 @@ const initial = createDefaultSkyCourierReward();
 const win = claimSkyCourierDailyReward(initial, "2026-07-19", 4);
 assert.equal(win.shouldAward, true, "first daily win awards coins");
 assert.equal(win.rewardAmount, 7, "reward includes three finish coins plus course coins");
-assert.deepEqual(win.content, { dateKey: "2026-07-19", rewarded: true, bestCoins: 4 });
+assert.deepEqual(win.content, { dateKey: "2026-07-19", rewarded: true, bestCoins: 4, bestScore: 0 });
 
 const duplicate = claimSkyCourierDailyReward(win.content, "2026-07-19", 5);
 assert.equal(duplicate.shouldAward, false, "same day cannot be farmed for more coins");

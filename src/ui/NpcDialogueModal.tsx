@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { playSound } from "../audio/soundManager";
 import { npcAnimalsById } from "../data/npcAnimals";
-import { getTodayDateKey } from "../game/questStore";
+import { getTodayDateKey, recordQuestEvent, useQuestStore } from "../game/questStore";
 import { getFriendshipLevel, useNpcFriendshipStore, type NpcTalkResult } from "../game/npcFriendshipStore";
 import { useStickerCollectionStore } from "../game/stickerCollectionStore";
+import { useTownProgressStore } from "../game/townProgressStore";
+import { getAnimalErrandClaimReward, getAnimalErrandView } from "./animalErrandUi";
 
 export function NpcDialogueModal({ npcId }: { npcId: string }) {
   const npc = npcAnimalsById[npcId];
@@ -43,7 +45,44 @@ export function NpcDialogueModal({ npcId }: { npcId: string }) {
       {result && !result.increased ? <p className="feature-feedback">Already talked today. Come back tomorrow!</p> : null}
       {rewardLabel ? <p className="feature-reward">Unlocked: {rewardLabel}</p> : null}
       {entry.points >= 5 ? <p className="feature-reward">Level 5 special dialogue unlocked.</p> : null}
+      <AnimalErrandPanel npcId={npcId} />
     </div>
+  );
+}
+
+function AnimalErrandPanel({ npcId }: { npcId: string }) {
+  const animalErrandsByNpcId = useTownProgressStore((state) => state.animalErrandsByNpcId);
+  const acceptAnimalErrand = useTownProgressStore((state) => state.acceptAnimalErrand);
+  const claimAnimalErrand = useTownProgressStore((state) => state.claimAnimalErrand);
+  const awardCoins = useQuestStore((state) => state.awardCoins);
+  const view = getAnimalErrandView({ animalErrandsByNpcId }, npcId);
+
+  if (!view) return null;
+
+  const handleClaim = () => {
+    const result = claimAnimalErrand(npcId);
+    const reward = getAnimalErrandClaimReward(result.rewarded === true, npcId);
+    if (reward.coins > 0) awardCoins(reward.coins);
+    if (reward.questEvent) {
+      recordQuestEvent(reward.questEvent.type, reward.questEvent.amount, reward.questEvent.metadata);
+    }
+  };
+
+  return (
+    <section className={`animal-errand animal-errand--${view.status}`} aria-live="polite">
+      <div className="animal-errand__heading">
+        <span aria-hidden="true">{view.status === "claimed" ? "★" : "↗"}</span>
+        <div><strong>{view.title}</strong><small>{view.status === "claimed" ? "Errand complete" : `Destination: ${view.destination}`}</small></div>
+      </div>
+      <p>{view.message}</p>
+      {view.status === "available" ? (
+        <button type="button" onClick={() => acceptAnimalErrand(npcId)}>Accept errand</button>
+      ) : null}
+      {view.status === "ready" ? (
+        <button type="button" onClick={handleClaim}>Claim delivery reward</button>
+      ) : null}
+      {view.status === "claimed" ? <p className="animal-errand__reward">Reward collected · 2 town coins</p> : null}
+    </section>
   );
 }
 

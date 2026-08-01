@@ -88,6 +88,51 @@ const stickerStylistQuest = {
 const completedStickerStylist = recordQuestEventForState(stickerStylistQuest, { type: "PLACE_STICKER" });
 assert.equal(completedStickerStylist.progressByQuestId["sticker-stylist"], 1, "successfully placing a sticker completes Sticker Stylist");
 
+const townHelperQuest = {
+  ...initialized,
+  selectedQuestIds: ["town-helper-rounds", ...initialized.selectedQuestIds.filter((id) => id !== "town-helper-rounds").slice(0, 2)],
+  progressByQuestId: { ...initialized.progressByQuestId, "town-helper-rounds": 0 },
+  claimedByQuestId: { ...initialized.claimedByQuestId, "town-helper-rounds": false },
+};
+const oneService = recordQuestEventForState(townHelperQuest, { type: "COMPLETE_TOWN_SERVICE", metadata: { id: "coffee" } });
+assert.equal(oneService.progressByQuestId["town-helper-rounds"], 1, "one rewarded service advances Town Helper Rounds");
+const twoServices = recordQuestEventForState(oneService, { type: "COMPLETE_TOWN_SERVICE", metadata: { id: "garden" } });
+assert.equal(twoServices.progressByQuestId["town-helper-rounds"], 2, "two rewarded services complete Town Helper Rounds");
+assert.equal(
+  recordQuestEventForState(twoServices, { type: "COMPLETE_TOWN_SERVICE", metadata: { id: "clinic" } }).progressByQuestId["town-helper-rounds"],
+  2,
+  "service quest progress is capped at its target",
+);
+
+const stationQuest = {
+  ...initialized,
+  selectedQuestIds: ["station-check", ...initialized.selectedQuestIds.filter((id) => id !== "station-check").slice(0, 2)],
+  progressByQuestId: { ...initialized.progressByQuestId, "station-check": 0 },
+  claimedByQuestId: { ...initialized.claimedByQuestId, "station-check": false },
+};
+assert.equal(
+  recordQuestEventForState(stationQuest, { type: "COMPLETE_TOWN_SERVICE", metadata: { id: "coffee" } }).progressByQuestId["station-check"],
+  0,
+  "another building cannot complete Station Check",
+);
+assert.equal(
+  recordQuestEventForState(stationQuest, { type: "COMPLETE_TOWN_SERVICE", metadata: { id: "train" } }).progressByQuestId["station-check"],
+  1,
+  "a rewarded train service completes Station Check",
+);
+
+const animalDeliveryQuest = {
+  ...initialized,
+  selectedQuestIds: ["animal-delivery", ...initialized.selectedQuestIds.filter((id) => id !== "animal-delivery").slice(0, 2)],
+  progressByQuestId: { ...initialized.progressByQuestId, "animal-delivery": 0 },
+  claimedByQuestId: { ...initialized.claimedByQuestId, "animal-delivery": false },
+};
+assert.equal(
+  recordQuestEventForState(animalDeliveryQuest, { type: "COMPLETE_ANIMAL_ERRAND", metadata: { id: "animal-cow" } }).progressByQuestId["animal-delivery"],
+  1,
+  "claiming an animal errand completes Animal Delivery",
+);
+
 const starQuest = {
   ...initialized,
   selectedQuestIds: ["collect-hidden-stars", ...initialized.selectedQuestIds.slice(0, 2)],

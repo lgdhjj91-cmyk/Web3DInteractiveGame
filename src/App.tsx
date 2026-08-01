@@ -17,6 +17,7 @@ import { PhotoModeOverlay } from "./ui/PhotoModeOverlay";
 import { FadeTransition } from "./ui/FadeTransition";
 import { usePhotoModeStore } from "./game/photoModeStore";
 import { StickerPlacementHud } from "./ui/StickerPlacementHud";
+import { AchievementToast } from "./ui/AchievementToast";
 
 export default function App() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -50,6 +51,7 @@ export default function App() {
           <WorldFeatureDock />
           <StickerPlacementHud />
           <ModalOverlay />
+          <AchievementToast />
         </>
       ) : null}
       <PhotoModeOverlay />

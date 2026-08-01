@@ -65,6 +65,21 @@ assert.deepEqual(
   "moving an interactive town asset keeps its hotspot aligned"
 );
 
+const resolvedTownHallPassport = getHotspotsForScene("town").find((hotspot) => hotspot.id === "circus");
+const tentEntrance = getHotspotsForScene("town").find((hotspot) => hotspot.id === "tent-entrance");
+assert.deepEqual(
+  resolvedTownHallPassport?.position,
+  [townHotspotPositions.circus[0] + 3.5, townHotspotPositions.circus[1], townHotspotPositions.circus[2] + 3.9],
+  "the Town Hall passport desk sits at its reachable front-right entrance instead of inside the building",
+);
+assert.ok(
+  Math.hypot(
+    (resolvedTownHallPassport?.position[0] ?? 0) - (tentEntrance?.position[0] ?? 0),
+    (resolvedTownHallPassport?.position[2] ?? 0) - (tentEntrance?.position[2] ?? 0),
+  ) > (tentEntrance?.radius ?? 0) + 1.5,
+  "the passport desk does not compete with the craft-tent entrance prompt",
+);
+
 const movedWhiteboard = getHotspotsForScene("room", {
   "room-whiteboard": {
     position: [-2.45, 1.95, -2.28],

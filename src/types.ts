@@ -19,5 +19,7 @@ export type ModalContent = {
     | "dailyQuote"
     | "eventBoard"
     | "campfire"
-    | "skyCourier";
+    | "skyCourier"
+    | "townService"
+    | "townPassport";
 };

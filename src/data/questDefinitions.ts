@@ -7,7 +7,9 @@ export type QuestEventType =
   | "ENTER_ROOM"
   | "OPEN_GALLERY"
   | "COLLECT_STAR"
-  | "PLACE_STICKER";
+  | "PLACE_STICKER"
+  | "COMPLETE_TOWN_SERVICE"
+  | "COMPLETE_ANIMAL_ERRAND";
 
 export type QuestDefinition = {
   id: string;
@@ -38,6 +40,31 @@ export const dailyQuestDefinitions: QuestDefinition[] = [
     target: 1,
     rewardCoins: 1,
     metadata: { id: "animal-chicken" },
+  },
+  {
+    id: "town-helper-rounds",
+    title: "Town Helper Rounds",
+    description: "Complete 2 different town service tasks.",
+    eventType: "COMPLETE_TOWN_SERVICE",
+    target: 2,
+    rewardCoins: 2,
+  },
+  {
+    id: "station-check",
+    title: "All Aboard Today",
+    description: "Help Conductor Jun check a train route.",
+    eventType: "COMPLETE_TOWN_SERVICE",
+    target: 1,
+    rewardCoins: 1,
+    metadata: { id: "train" },
+  },
+  {
+    id: "animal-delivery",
+    title: "Friendly Delivery",
+    description: "Finish and claim 1 animal errand.",
+    eventType: "COMPLETE_ANIMAL_ERRAND",
+    target: 1,
+    rewardCoins: 2,
   },
   {
     id: "visit-printing-booth",

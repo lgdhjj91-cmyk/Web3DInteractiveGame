@@ -14,6 +14,8 @@ import { StickerAlbum } from "../../ui/StickerAlbum";
 import { DailyMailModal } from "../../ui/DailyMailModal";
 import { NoticeBoardModal } from "../../ui/NoticeBoardModal";
 import { SkyCourierGame } from "./SkyCourierGame";
+import { TownServiceModal } from "../../ui/TownServiceModal";
+import { TownPassport } from "../../ui/TownPassport";
 
 export function ModalOverlay() {
   const activeModalId = useGameStore((state) => state.activeModalId);
@@ -61,7 +63,7 @@ function isManagedModalVariant(variant?: string) {
 }
 
 function isFeatureModalVariant(variant?: string) {
-  return variant === "animal" || variant === "stickerAlbum" || variant === "dailyMail" || variant === "dailyQuote";
+  return variant === "animal" || variant === "stickerAlbum" || variant === "dailyMail" || variant === "dailyQuote" || variant === "townService" || variant === "townPassport";
 }
 
 function FeatureModalContent({ hotspotId, variant }: { hotspotId: string; variant?: string }) {
@@ -69,6 +71,8 @@ function FeatureModalContent({ hotspotId, variant }: { hotspotId: string; varian
   if (variant === "stickerAlbum") return <StickerAlbum />;
   if (variant === "dailyMail") return <DailyMailModal />;
   if (variant === "dailyQuote") return <NoticeBoardModal />;
+  if (variant === "townService") return <TownServiceModal hotspotId={hotspotId} />;
+  if (variant === "townPassport") return <TownPassport />;
   return null;
 }
 

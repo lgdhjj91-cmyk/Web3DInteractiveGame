@@ -138,15 +138,97 @@ export const hotspots: Hotspot[] = [
   },
   {
     id: "circus",
-    label: "Welcome Tent",
+    label: "Town Helper Passport",
     scene: "town",
     position: townPosition("circus"),
     radius: 2.7,
+    markerHeight: 5.2,
     modal: {
-      title: "Welcome to Town House",
-      body: "A tiny interactive homepage world. Swap this panel for your intro, product story, or launch announcement.",
-      actionLabel: "Say hello",
+      title: "Town Helper Passport",
+      body: "Mayor Maple keeps every service stamp and achievement safe here.",
+      variant: "townPassport",
     },
+  },
+  {
+    id: "service-coffee",
+    label: "Sunbeam Coffee",
+    scene: "town",
+    position: townServicePosition("service-coffee"),
+    radius: 4.4,
+    markerHeight: 4.4,
+    modal: { title: "Sunbeam Coffee", body: "Help Mina prepare today's cozy order.", variant: "townService" },
+  },
+  {
+    id: "service-garden",
+    label: "Fern & Sprout",
+    scene: "town",
+    position: townServicePosition("service-garden"),
+    radius: 4,
+    markerHeight: 4,
+    modal: { title: "Fern & Sprout", body: "Read a plant's clues and choose the kindest care.", variant: "townService" },
+  },
+  {
+    id: "service-lost-found",
+    label: "Pip's Useful Things",
+    scene: "town",
+    position: townServicePosition("service-lost-found"),
+    radius: 4.2,
+    markerHeight: 4.4,
+    modal: { title: "Pip's Useful Things", body: "Solve a clue at the town lost-and-found desk.", variant: "townService" },
+  },
+  {
+    id: "service-kiosk-news",
+    label: "Nori's News Nook",
+    scene: "town",
+    position: townServicePosition("service-kiosk-news"),
+    radius: 3.3,
+    markerHeight: 3.5,
+    modal: { title: "Nori's News Nook", body: "Help make today's town notice clear and useful.", variant: "townService" },
+  },
+  {
+    id: "service-clinic",
+    label: "Sunny Day Clinic",
+    scene: "town",
+    position: townServicePosition("service-clinic"),
+    radius: 4.8,
+    markerHeight: 5.1,
+    modal: { title: "Sunny Day Clinic", body: "Help Dr. Sunny prepare a sensible everyday care kit.", variant: "townService" },
+  },
+  {
+    id: "service-hotel",
+    label: "Moonbeam Hotel",
+    scene: "town",
+    position: townServicePosition("service-hotel"),
+    radius: 4.8,
+    markerHeight: 5.4,
+    modal: { title: "Moonbeam Hotel", body: "Choose a thoughtful welcome for today's guest.", variant: "townService" },
+  },
+  {
+    id: "service-kiosk-snack",
+    label: "Taro's Travel Treats",
+    scene: "town",
+    position: townServicePosition("service-kiosk-snack"),
+    radius: 3.3,
+    markerHeight: 3.5,
+    modal: { title: "Taro's Travel Treats", body: "Pack the right small snack for a traveler.", variant: "townService" },
+  },
+  {
+    id: "service-kiosk-postcard",
+    label: "Suki's Postcards",
+    scene: "town",
+    position: townServicePosition("service-kiosk-postcard"),
+    radius: 3.3,
+    markerHeight: 3.5,
+    modal: { title: "Suki's Postcards", body: "Match a visitor's memory to a town landmark.", variant: "townService" },
+  },
+  {
+    id: "service-train",
+    label: "Pastel Plaza Station",
+    scene: "town",
+    position: townServicePosition("service-train"),
+    radius: 5.2,
+    markerHeight: 5.1,
+    modal: { title: "Pastel Plaza Station", body: "Help Conductor Jun check a route and platform.", variant: "townService" },
   },
   {
     id: "fountain",
@@ -408,6 +490,11 @@ function townPosition(id: keyof typeof townHotspotPositions): Vec3 {
   return [...townHotspotPositions[id]];
 }
 
+function townServicePosition(hotspotId: string): Vec3 {
+  const item = townLayoutItems.find((candidate) => candidate.hotspotId === hotspotId);
+  return item ? [...item.position] : [0, 0, 0];
+}
+
 export function getHotspotsForScene(
   scene: SceneId,
   overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides = {},
@@ -461,6 +548,13 @@ function resolveHotspot(
 
   const townItem = townLayoutItems.find((item) => item.hotspotId === hotspot.id);
   const position = townItem ? overrides[townItem.id]?.position : undefined;
+  if (hotspot.id === "circus" && townItem) {
+    const buildingPosition = position ?? townItem.position;
+    return {
+      ...hotspot,
+      position: [buildingPosition[0] + 3.5, buildingPosition[1], buildingPosition[2] + 3.9],
+    };
+  }
   return { ...hotspot, position: position ? [...position] : [...hotspot.position] };
 }
 

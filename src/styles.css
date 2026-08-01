@@ -1955,6 +1955,87 @@ button {
 .feature-feedback--heart { animation: heart-pop 480ms ease both; }
 .feature-reward { background: #f8e8b8; color: #75643b; }
 
+.modal-card:has(.town-passport) { width: min(760px, calc(100vw - 28px)); }
+.town-service,
+.town-passport { display: grid; gap: 18px; margin-top: 20px; text-align: left; }
+.town-service__worker { display: flex; align-items: center; gap: 12px; }
+.town-service__worker > div { display: grid; }
+.town-service__worker > div span { color: #8a8176; font-size: .76rem; }
+.town-service__portrait { display: grid; width: 48px; height: 48px; flex: 0 0 auto; place-items: center; border-radius: 17px; background: #d9ece5; color: #557269; font-size: 1.2rem; font-weight: 900; }
+.town-service__stamp-count { margin-left: auto; border: 1px solid rgba(152, 119, 76, .18); border-radius: 999px; padding: 6px 10px; background: #fff0c8; color: #806b43; font-size: .72rem; font-weight: 850; white-space: nowrap; }
+.town-service blockquote { margin: 0; padding: 15px 17px; border-radius: 16px 16px 16px 5px; background: #fff4dc; color: #635d54; font-weight: 700; line-height: 1.5; }
+.town-service__replies,
+.town-service__choices { display: grid; gap: 9px; }
+.town-service__replies button,
+.town-service__choices button,
+.town-service__result button { min-height: 46px; border: 1px solid rgba(104, 124, 116, .2); border-radius: 14px; padding: 10px 14px; background: #fffaf0; color: #596760; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 800; text-align: left; transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+.town-service__replies button:hover,
+.town-service__choices button:hover,
+.town-service__result button:hover { border-color: rgba(88, 134, 120, .42); background: #eef6f1; transform: translateY(-1px); }
+.town-service button:focus-visible { outline: 3px solid rgba(85, 148, 132, .34); outline-offset: 2px; }
+.town-service__feedback { margin: 0 !important; padding: 13px 15px; border-radius: 14px; background: #eef5ee; color: #5c7064 !important; font-weight: 750; }
+.town-service__primary { width: 100%; min-height: 46px; margin-top: 0; }
+.town-service__challenge { display: grid; gap: 13px; }
+.town-service__eyeline { margin: 0 !important; color: #a87988 !important; font-size: .7rem !important; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.town-service__challenge h2 { margin: 0; color: #59635d; font-size: 1.06rem; line-height: 1.45; }
+.town-service__result { display: grid; gap: 9px; padding: 17px; border: 1px solid rgba(107, 137, 116, .16); border-radius: 18px; background: #edf5eb; }
+.town-service__result--retry { background: #fff2dc; }
+.town-service__result > strong { color: #586a5e; font-size: 1.04rem; }
+.town-service__result > p { margin: 0 !important; font-size: .88rem; }
+.town-service__result button { justify-self: start; min-width: 132px; text-align: center; }
+.town-service__reward { padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,.68); color: #806b43 !important; font-weight: 850; }
+
+.town-passport__summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.town-passport__summary > div { display: grid; gap: 3px; border: 1px solid rgba(112, 115, 107, .13); border-radius: 15px; padding: 13px; background: rgba(255,255,255,.46); }
+.town-passport__summary strong { color: #65796e; font-size: 1.25rem; }
+.town-passport__summary span { color: #8a8176; font-size: .68rem; font-weight: 800; }
+.town-passport__progress { display: grid; gap: 7px; color: #745f68; font-size: .76rem; font-weight: 850; }
+.town-passport__progress progress { width: 100%; height: 10px; border: 0; border-radius: 999px; overflow: hidden; accent-color: #7fb2a2; }
+.town-passport__section { display: grid; gap: 10px; }
+.town-passport__section h2 { margin: 0; color: #59635d; font-size: 1rem; }
+.town-passport__services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.town-passport__services > div { display: flex; align-items: center; gap: 8px; min-width: 0; border: 1px dashed rgba(112, 115, 107, .18); border-radius: 13px; padding: 9px; background: #f1ede5; color: #999087; }
+.town-passport__services > div.is-complete { border-style: solid; background: #ecf5ee; color: #66806f; }
+.town-passport__services > div > span { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: rgba(255,255,255,.7); font-weight: 900; }
+.town-passport__services p { display: grid; min-width: 0; margin: 0 !important; line-height: 1.25; }
+.town-passport__services strong { overflow: hidden; color: #626b65; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.town-passport__services small { margin-top: 3px; font-size: .61rem; }
+.town-passport__achievements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.town-passport__achievements article { display: flex; gap: 10px; border: 1px solid rgba(112, 115, 107, .14); border-radius: 15px; padding: 12px; background: #eee9df; color: #989087; }
+.town-passport__achievements article.is-unlocked { background: #fff2c9; color: #9b773d; box-shadow: 0 6px 16px rgba(105, 86, 52, .07); }
+.town-passport__achievements article > span { font-size: 1.25rem; }
+.town-passport__achievements article > div { display: grid; gap: 3px; }
+.town-passport__achievements strong { color: #675f56; font-size: .78rem; }
+.town-passport__achievements p { margin: 0 !important; font-size: .68rem; line-height: 1.4; }
+.town-passport__footer { margin: 0 !important; padding: 11px 13px; border-radius: 13px; background: #e7f1eb; color: #63756b !important; font-size: .76rem !important; font-weight: 750; }
+
+.animal-errand { display: grid; gap: 9px; border: 1px solid rgba(103, 132, 117, .18); border-radius: 16px; padding: 13px; background: #edf5ee; }
+.animal-errand--ready { background: #fff1c9; }
+.animal-errand--claimed { background: #f2e8f4; }
+.animal-errand__heading { display: flex; align-items: center; gap: 9px; }
+.animal-errand__heading > span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: rgba(255,255,255,.7); color: #708779; font-weight: 900; }
+.animal-errand__heading > div { display: grid; }
+.animal-errand__heading strong { color: #59675e; font-size: .82rem; }
+.animal-errand__heading small { margin-top: 2px; color: #809087; font-size: .66rem; }
+.animal-errand > p { margin: 0 !important; color: #657269; font-size: .78rem; line-height: 1.5; }
+.animal-errand button { min-height: 44px; justify-self: start; border: 1px solid rgba(99, 127, 114, .2); border-radius: 999px; padding: 9px 14px; background: #fffaf0; color: #596b61; cursor: pointer; font: inherit; font-size: .76rem; font-weight: 850; }
+.animal-errand button:focus-visible { outline: 3px solid rgba(85, 148, 132, .34); outline-offset: 2px; }
+.animal-errand__reward { color: #806a86 !important; font-weight: 850; }
+
+.achievement-toast { position: fixed; left: 18px; bottom: 86px; z-index: 60; display: grid; width: min(390px, calc(100vw - 36px)); grid-template-columns: auto 1fr auto; align-items: start; gap: 12px; border: 1px solid rgba(139, 109, 64, .2); border-radius: 20px; padding: 14px; background: rgba(255, 247, 218, .96); box-shadow: 0 18px 44px rgba(76, 66, 49, .2); color: #655d50; backdrop-filter: blur(14px); animation: achievement-toast-in 420ms cubic-bezier(.2,.85,.3,1.15) both; }
+.achievement-toast__star { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: #f3c969; color: #fff8dc; box-shadow: inset 0 -3px 0 rgba(139, 99, 32, .16); font-size: 1.35rem; }
+.achievement-toast > div { display: grid; gap: 2px; }
+.achievement-toast > div > span { color: #9d7843; font-size: .65rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+.achievement-toast strong { font-size: .93rem; }
+.achievement-toast p { margin: 2px 0 0; color: #7d7466; font-size: .72rem; line-height: 1.4; }
+.achievement-toast button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.62); color: #786c5b; cursor: pointer; font: inherit; font-weight: 900; }
+.achievement-toast button:focus-visible { outline: 3px solid rgba(155, 112, 47, .32); outline-offset: 2px; }
+
+@keyframes achievement-toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .daily-paper { display: grid; gap: 18px; padding: 24px; border: 1px solid #e6d4ac; border-radius: 8px 18px 8px 18px; background: #fff8e3; box-shadow: inset 0 0 28px rgba(194, 155, 101, 0.09); color: #665f55; text-align: left; transform: rotate(-0.5deg); }
 .daily-paper > span { color: #967d68; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .daily-paper p,
@@ -2000,7 +2081,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .feature-dock__button,
   .scene-fade,
-  .feature-feedback--heart { animation: none; transition: none; }
+  .feature-feedback--heart,
+  .achievement-toast { animation: none; transition: none; }
 }
 
 @media (max-width: 760px) {
@@ -2011,11 +2093,18 @@ button {
   .photo-mode__title { flex-basis: 100%; }
   .photo-mode button { flex: 1; }
   .touch-controls { bottom: 72px; }
+  .town-passport__services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .achievement-toast { left: 12px; bottom: 78px; width: calc(100vw - 24px); }
 }
 
 @media (max-width: 480px) {
   .sticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .photo-mode label { flex: 1 0 120px; }
+  .town-service__worker { align-items: flex-start; }
+  .town-service__stamp-count { margin-left: 0; }
+  .town-passport__summary { grid-template-columns: 1fr; }
+  .town-passport__services,
+  .town-passport__achievements { grid-template-columns: 1fr; }
 }
 .sticker-card__place {
   width: 100%;
