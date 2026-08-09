@@ -19,5 +19,6 @@ const sitesWorker = () => ({
 });
 
 export default defineConfig({
+  build: { outDir: "dist/client" },
   plugins: [customModelManifestPlugin(), react(), sitesWorker()],
 });
