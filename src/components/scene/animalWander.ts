@@ -3,6 +3,12 @@ export type PlanarPoint = {
   z: number;
 };
 
+export type AnimalHabitat = {
+  center: PlanarPoint;
+  radiusX: number;
+  radiusZ: number;
+};
+
 export type AnimalWanderState = {
   position: PlanarPoint;
   target: PlanarPoint;
@@ -27,6 +33,21 @@ export function chooseAnimalWanderTarget(home: PlanarPoint, radius: number, angl
   };
 }
 
+export function chooseAnimalWanderTargetInHabitat(habitat: AnimalHabitat, angleUnit: number, distanceUnit: number): PlanarPoint {
+  const angle = angleUnit * Math.PI * 2;
+  const distance = MIN_TARGET_DISTANCE + clampUnit(distanceUnit) * (1 - MIN_TARGET_DISTANCE);
+  return {
+    x: habitat.center.x + Math.cos(angle) * habitat.radiusX * distance,
+    z: habitat.center.z + Math.sin(angle) * habitat.radiusZ * distance,
+  };
+}
+
+export function isPointInsideAnimalHabitat(position: PlanarPoint, habitat: AnimalHabitat) {
+  const normalizedX = (position.x - habitat.center.x) / habitat.radiusX;
+  const normalizedZ = (position.z - habitat.center.z) / habitat.radiusZ;
+  return normalizedX * normalizedX + normalizedZ * normalizedZ <= 1 + Number.EPSILON * 8;
+}
+
 export function createAnimalWanderState(home: PlanarPoint, target: PlanarPoint = home): AnimalWanderState {
   return {
     position: { ...home },
@@ -40,17 +61,20 @@ export function updateAnimalWander({
   state,
   home,
   radius,
+  habitat,
   speed,
   delta,
   nextRandom,
 }: {
   state: AnimalWanderState;
-  home: PlanarPoint;
-  radius: number;
+  home?: PlanarPoint;
+  radius?: number;
+  habitat?: AnimalHabitat;
   speed: number;
   delta: number;
   nextRandom: () => number;
 }): AnimalWanderUpdate {
+  const resolvedHabitat = habitat ?? circularHabitat(home ?? state.position, radius ?? 0);
   if (state.waitTimer > 0) {
     const waitTimer = Math.max(0, state.waitTimer - delta);
     if (waitTimer > 0) {
@@ -59,7 +83,7 @@ export function updateAnimalWander({
 
     return {
       ...state,
-      target: chooseAnimalWanderTarget(home, radius, nextRandom(), nextRandom()),
+      target: chooseAnimalWanderTargetInHabitat(resolvedHabitat, nextRandom(), nextRandom()),
       waitTimer: 0,
       isMoving: false,
     };
@@ -79,13 +103,12 @@ export function updateAnimalWander({
   }
 
   const step = Math.min(speed * delta, distance);
-  const nextPosition = clampToRadius(
+  const nextPosition = clampToHabitat(
     {
       x: state.position.x + (dx / distance) * step,
       z: state.position.z + (dz / distance) * step,
     },
-    home,
-    radius
+    resolvedHabitat,
   );
 
   return {
@@ -96,17 +119,22 @@ export function updateAnimalWander({
   };
 }
 
-function clampToRadius(position: PlanarPoint, home: PlanarPoint, radius: number): PlanarPoint {
-  const dx = position.x - home.x;
-  const dz = position.z - home.z;
-  const distance = Math.hypot(dx, dz);
+function circularHabitat(home: PlanarPoint, radius: number): AnimalHabitat {
+  return { center: home, radiusX: radius, radiusZ: radius };
+}
 
-  if (distance <= radius || distance === 0) {
-    return position;
-  }
+function clampUnit(value: number) {
+  return Math.max(0, Math.min(value, 1));
+}
 
+function clampToHabitat(position: PlanarPoint, habitat: AnimalHabitat): PlanarPoint {
+  if (isPointInsideAnimalHabitat(position, habitat)) return position;
+
+  const normalizedX = (position.x - habitat.center.x) / habitat.radiusX;
+  const normalizedZ = (position.z - habitat.center.z) / habitat.radiusZ;
+  const normalizedDistance = Math.hypot(normalizedX, normalizedZ);
   return {
-    x: home.x + (dx / distance) * radius,
-    z: home.z + (dz / distance) * radius,
+    x: habitat.center.x + (normalizedX / normalizedDistance) * habitat.radiusX,
+    z: habitat.center.z + (normalizedZ / normalizedDistance) * habitat.radiusZ,
   };
 }

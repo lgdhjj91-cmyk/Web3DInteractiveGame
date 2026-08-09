@@ -1,8 +1,14 @@
 import { create } from "zustand";
+import { hotspots } from "../data/hotspots";
+import { townPlayerSpawn } from "../data/townLayout";
+import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
-import type { CharacterId } from "../components/scene/characterSelection";
+import { DEFAULT_CHARACTER_ID, type CharacterId } from "../components/scene/characterSelection";
+import { playSound } from "../audio/soundManager";
+import type { SceneId } from "../game/sceneIds";
+import { useStickerCollectionStore } from "../game/stickerCollectionStore";
 
-export type SceneId = "town" | "room";
+export type { SceneId } from "../game/sceneIds";
 
 type InputVector = {
   x: number;
@@ -13,6 +19,7 @@ type GameState = {
   activeScene: SceneId;
   sceneSpawnPosition: Vec3;
   sceneChangeId: number;
+  sceneTransitionPhase: "idle" | "out" | "in";
   playerPosition: Vec3;
   activeCharacterId: CharacterId;
   nearHotspotId: string | null;
@@ -20,6 +27,7 @@ type GameState = {
   touchInput: InputVector;
   cameraYaw: number;
   jumpRequestId: number;
+  sitRequestId: number;
   setPlayerPosition: (position: Vec3) => void;
   setScene: (activeScene: SceneId, spawnPosition: Vec3) => void;
   setActiveCharacterId: (id: CharacterId) => void;
@@ -29,35 +37,71 @@ type GameState = {
   setTouchInput: (input: InputVector) => void;
   setCameraYaw: (cameraYaw: number) => void;
   requestJump: () => void;
+  requestSit: () => void;
 };
 
 export const useGameStore = create<GameState>((set) => ({
   activeScene: "town",
-  sceneSpawnPosition: [0, 0, 3.6],
+  sceneSpawnPosition: townPlayerSpawn,
   sceneChangeId: 0,
-  playerPosition: [0, 0, 3.6],
-  activeCharacterId: "cubone",
+  sceneTransitionPhase: "idle",
+  playerPosition: townPlayerSpawn,
+  activeCharacterId: DEFAULT_CHARACTER_ID,
   nearHotspotId: null,
   activeModalId: null,
   touchInput: { x: 0, z: 0 },
   cameraYaw: 0,
   jumpRequestId: 0,
+  sitRequestId: 0,
   setPlayerPosition: (playerPosition) => set({ playerPosition }),
-  setScene: (activeScene, sceneSpawnPosition) =>
-    set((state) => ({
-      activeScene,
-      sceneSpawnPosition,
-      sceneChangeId: state.sceneChangeId + 1,
-      playerPosition: sceneSpawnPosition,
-      nearHotspotId: null,
-      activeModalId: null,
-      touchInput: { x: 0, z: 0 },
-    })),
-  setActiveCharacterId: (activeCharacterId) => set({ activeCharacterId }),
+  setScene: (activeScene, sceneSpawnPosition) => {
+    const applyScene = () => set((state) => {
+      playSound(activeScene === "town" ? "exit" : "enter");
+      if (activeScene === "campArea") recordQuestEvent("VISIT_LOCATION", 1, { id: "camp" });
+      useStickerCollectionStore.getState().collectForEvent({ type: "VISIT_SCENE", id: activeScene });
+      return {
+        activeScene,
+        sceneSpawnPosition,
+        sceneChangeId: state.sceneChangeId + 1,
+        playerPosition: sceneSpawnPosition,
+        nearHotspotId: null,
+        activeModalId: null,
+        touchInput: { x: 0, z: 0 },
+        sceneTransitionPhase: typeof window === "undefined" ? "idle" : "in",
+      };
+    });
+    if (typeof window === "undefined") {
+      applyScene();
+      return;
+    }
+    set({ sceneTransitionPhase: "out", activeModalId: null, touchInput: { x: 0, z: 0 } });
+    window.setTimeout(() => {
+      applyScene();
+      window.setTimeout(() => set({ sceneTransitionPhase: "idle" }), 240);
+    }, 180);
+  },
+  setActiveCharacterId: (activeCharacterId) => {
+    useStickerCollectionStore.getState().collectForEvent({ type: "SELECT_CHARACTER", id: activeCharacterId });
+    set({ activeCharacterId });
+  },
   setNearHotspotId: (nearHotspotId) => set({ nearHotspotId }),
-  openModal: (activeModalId) => set({ activeModalId }),
-  closeModal: () => set({ activeModalId: null }),
+  openModal: (activeModalId) => {
+    const hotspot = hotspots.find((item) => item.id === activeModalId);
+    if (hotspot?.modal.variant === "gallery") {
+      recordQuestEvent("OPEN_GALLERY", 1, { id: activeModalId });
+    }
+
+    useStickerCollectionStore.getState().collectForEvent({ type: "OPEN_HOTSPOT", id: activeModalId });
+
+    playSound("modalOpen");
+    set({ activeModalId });
+  },
+  closeModal: () => {
+    playSound("modalClose");
+    set({ activeModalId: null });
+  },
   setTouchInput: (touchInput) => set({ touchInput }),
   setCameraYaw: (cameraYaw) => set({ cameraYaw }),
   requestJump: () => set((state) => ({ jumpRequestId: state.jumpRequestId + 1 })),
+  requestSit: () => set((state) => ({ sitRequestId: state.sitRequestId + 1 })),
 }));

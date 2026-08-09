@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { chooseAnimalWanderTarget, createAnimalWanderState, updateAnimalWander } from "./animalWander.ts";
+import {
+  chooseAnimalWanderTarget,
+  chooseAnimalWanderTargetInHabitat,
+  createAnimalWanderState,
+  isPointInsideAnimalHabitat,
+  updateAnimalWander,
+} from "./animalWander.ts";
 
 const home = { x: 8, z: 7 };
 const radius = 1.4;
@@ -45,3 +51,22 @@ const newTarget = updateAnimalWander({
 });
 const distanceFromHome = Math.hypot(newTarget.target.x - home.x, newTarget.target.z - home.z);
 assert.ok(distanceFromHome <= radius, "new target stays inside leash radius");
+
+const habitat = { center: { x: -35.9, z: 33 }, radiusX: 17, radiusZ: 14 };
+for (const [angleUnit, distanceUnit] of [[0, 1], [0.25, 1], [0.5, 1], [0.75, 1], [0.37, 0.82]]) {
+  const habitatTarget = chooseAnimalWanderTargetInHabitat(habitat, angleUnit, distanceUnit);
+  assert.equal(isPointInsideAnimalHabitat(habitatTarget, habitat), true, "every target stays in the shared barn habitat");
+}
+
+const outsideState = createAnimalWanderState(
+  { x: habitat.center.x + habitat.radiusX - 0.05, z: habitat.center.z },
+  { x: habitat.center.x + habitat.radiusX + 10, z: habitat.center.z },
+);
+const habitatStep = updateAnimalWander({
+  state: outsideState,
+  habitat,
+  speed: 12,
+  delta: 1,
+  nextRandom: () => 0.5,
+});
+assert.equal(isPointInsideAnimalHabitat(habitatStep.position, habitat), true, "movement is clamped to the barn habitat");

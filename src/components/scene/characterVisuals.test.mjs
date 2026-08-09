@@ -5,4 +5,4 @@ import { CHARACTER_VISUALS } from "./characterVisuals.ts";
 assert.deepEqual(CHARACTER_IDS, ["cubone", "cat", "shinchan"], "test covers all character visuals");
 assert.equal(CHARACTER_VISUALS.cubone.forwardRotationY, Math.PI, "cubone source faces -Z");
 assert.equal(CHARACTER_VISUALS.cat.forwardRotationY, 0, "cat source is opposite cubone and needs no wrapper flip");
-assert.equal(CHARACTER_VISUALS.shinchan.forwardRotationY, -Math.PI / 2, "shinchan source needs opposite quarter-turn correction");
+assert.equal(CHARACTER_VISUALS.shinchan.forwardRotationY, 0, "Shinchan's rig forward axis aligns with movement heading");

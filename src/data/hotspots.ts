@@ -1,5 +1,9 @@
 import type { ModalContent, Vec3 } from "../types";
 import type { SceneId } from "../store/gameStore";
+import type { AdminLayoutContent } from "../store/adminLayoutStore";
+import { getRoomLayoutTransform, roomExitPosition, type RoomEditableAssetId } from "./roomLayout.ts";
+import { townHotspotPositions, townLayoutItems, type TownLayoutPositionOverrides } from "./townLayout.ts";
+import type { DefaultBuildObject } from "./defaultBuildLayout.ts";
 
 export type Hotspot = {
   id: string;
@@ -7,8 +11,10 @@ export type Hotspot = {
   scene: SceneId;
   position: Vec3;
   radius: number;
+  verticalRadius?: number;
   markerHeight?: number;
   actionLabel?: string;
+  modalOnly?: boolean;
   action?: {
     type: "scene";
     targetScene: SceneId;
@@ -19,26 +25,220 @@ export type Hotspot = {
 
 export const hotspots: Hotspot[] = [
   {
-    id: "circus",
-    label: "Welcome Tent",
+    id: "tent-entrance",
+    label: "Enter Tent",
     scene: "town",
-    position: [0, 0, -4.1],
-    radius: 2.7,
+    position: [0, 0, -7.7],
+    radius: 2.25,
+    markerHeight: 1.9,
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "tentRoom", spawnPosition: [0, 0, 2.3] },
+    modal: { title: "Tent Room", body: "Enter the craft and event tent.", actionLabel: "Enter" },
+  },
+  {
+    id: "camp-entrance",
+    label: "Visit Camp",
+    scene: "town",
+    position: [-38.5, 0, 7.1],
+    radius: 3.4,
+    markerHeight: 2.2,
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "campArea", spawnPosition: [0, 0, 3.3] },
+    modal: { title: "Camp Area", body: "Enter the cozy camp mini area.", actionLabel: "Enter" },
+  },
+  {
+    id: "town-mailbox",
+    label: "Daily Mail",
+    scene: "town",
+    position: [-3.9, 0, 6.1],
+    radius: 1.65,
+    markerHeight: 1.65,
+    modal: { title: "Daily Mail", body: "A fresh note is waiting for you.", variant: "dailyMail" },
+  },
+  {
+    id: "town-notice-board",
+    label: "Notice Board",
+    scene: "town",
+    position: [5.4, 0, 6.1],
+    radius: 1.8,
+    markerHeight: 2.1,
+    modal: { title: "Today's Notice", body: "A small thought for today.", variant: "dailyQuote" },
+  },
+  {
+    id: "sticker-album",
+    label: "Sticker Album",
+    scene: "town",
+    position: [0, -99, 0],
+    radius: 0,
+    modalOnly: true,
+    modal: { title: "Sticker Album", body: "Every little find has a page here.", variant: "stickerAlbum" },
+  },
+  {
+    id: "balloon-flight",
+    label: "Fly Sky Courier",
+    scene: "town",
+    position: [30.565, 3.8, -17.914],
+    radius: 2.4,
+    verticalRadius: 1.35,
+    markerHeight: 1.35,
     modal: {
-      title: "Welcome to Pastel Plaza",
-      body: "A tiny interactive homepage world. Swap this panel for your intro, product story, or launch announcement.",
-      actionLabel: "Say hello",
+      title: "Sky Courier",
+      body: "Heat the balloon, pass the cloud gates, and collect coins on the way to the finish.",
+      variant: "skyCourier",
     },
+  },
+  {
+    id: "tent-exit",
+    label: "Tent Door",
+    scene: "tentRoom",
+    position: [0, 0, 3.65],
+    radius: 1.35,
+    markerHeight: 1.8,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [0, 0, -6.7] },
+    modal: { title: "Leave Tent", body: "Return to the plaza.", actionLabel: "Leave" },
+  },
+  {
+    id: "tent-event-board",
+    label: "Event Board",
+    scene: "tentRoom",
+    position: [-2.4, 0, -1.7],
+    radius: 1.25,
+    markerHeight: 2.1,
+    modal: { title: "Event Board", body: "Today's craft prompt: make one corner feel extra cozy.", variant: "eventBoard" },
+  },
+  {
+    id: "tent-sticker-display",
+    label: "Sticker Display",
+    scene: "tentRoom",
+    position: [2.35, 0, -1.65],
+    radius: 1.25,
+    markerHeight: 1.85,
+    modal: { title: "Sticker Album", body: "Browse the stickers you have discovered.", variant: "stickerAlbum" },
+  },
+  {
+    id: "camp-exit",
+    label: "Camp Trail",
+    scene: "campArea",
+    position: [0, 0, 5.15],
+    radius: 1.5,
+    markerHeight: 1.6,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [-34.8, 0, 7.3] },
+    modal: { title: "Leave Camp", body: "Return to the outside trail.", actionLabel: "Leave" },
+  },
+  {
+    id: "camp-fireplace",
+    label: "Campfire",
+    scene: "campArea",
+    position: [0, 0, -0.2],
+    radius: 1.8,
+    markerHeight: 1.4,
+    modal: { title: "Cozy Campfire", body: "The fire crackles softly. This is a good place to rest for a moment.", variant: "campfire" },
+  },
+  {
+    id: "circus",
+    label: "Town Helper Passport",
+    scene: "town",
+    position: townPosition("circus"),
+    radius: 2.7,
+    markerHeight: 5.2,
+    modal: {
+      title: "Town Helper Passport",
+      body: "Mayor Maple keeps every service stamp and achievement safe here.",
+      variant: "townPassport",
+    },
+  },
+  {
+    id: "service-coffee",
+    label: "Sunbeam Coffee",
+    scene: "town",
+    position: townServicePosition("service-coffee"),
+    radius: 4.4,
+    markerHeight: 4.4,
+    modal: { title: "Sunbeam Coffee", body: "Help Mina prepare today's cozy order.", variant: "townService" },
+  },
+  {
+    id: "service-garden",
+    label: "Fern & Sprout",
+    scene: "town",
+    position: townServicePosition("service-garden"),
+    radius: 4,
+    markerHeight: 4,
+    modal: { title: "Fern & Sprout", body: "Read a plant's clues and choose the kindest care.", variant: "townService" },
+  },
+  {
+    id: "service-lost-found",
+    label: "Pip's Useful Things",
+    scene: "town",
+    position: townServicePosition("service-lost-found"),
+    radius: 4.2,
+    markerHeight: 4.4,
+    modal: { title: "Pip's Useful Things", body: "Solve a clue at the town lost-and-found desk.", variant: "townService" },
+  },
+  {
+    id: "service-kiosk-news",
+    label: "Nori's News Nook",
+    scene: "town",
+    position: townServicePosition("service-kiosk-news"),
+    radius: 3.3,
+    markerHeight: 3.5,
+    modal: { title: "Nori's News Nook", body: "Help make today's town notice clear and useful.", variant: "townService" },
+  },
+  {
+    id: "service-clinic",
+    label: "Sunny Day Clinic",
+    scene: "town",
+    position: townServicePosition("service-clinic"),
+    radius: 4.8,
+    markerHeight: 5.1,
+    modal: { title: "Sunny Day Clinic", body: "Help Dr. Sunny prepare a sensible everyday care kit.", variant: "townService" },
+  },
+  {
+    id: "service-hotel",
+    label: "Moonbeam Hotel",
+    scene: "town",
+    position: townServicePosition("service-hotel"),
+    radius: 4.8,
+    markerHeight: 5.4,
+    modal: { title: "Moonbeam Hotel", body: "Choose a thoughtful welcome for today's guest.", variant: "townService" },
+  },
+  {
+    id: "service-kiosk-snack",
+    label: "Taro's Travel Treats",
+    scene: "town",
+    position: townServicePosition("service-kiosk-snack"),
+    radius: 3.3,
+    markerHeight: 3.5,
+    modal: { title: "Taro's Travel Treats", body: "Pack the right small snack for a traveler.", variant: "townService" },
+  },
+  {
+    id: "service-kiosk-postcard",
+    label: "Suki's Postcards",
+    scene: "town",
+    position: townServicePosition("service-kiosk-postcard"),
+    radius: 3.3,
+    markerHeight: 3.5,
+    modal: { title: "Suki's Postcards", body: "Match a visitor's memory to a town landmark.", variant: "townService" },
+  },
+  {
+    id: "service-train",
+    label: "Pastel Plaza Station",
+    scene: "town",
+    position: townServicePosition("service-train"),
+    radius: 5.2,
+    markerHeight: 5.1,
+    modal: { title: "Pastel Plaza Station", body: "Help Conductor Jun check a route and platform.", variant: "townService" },
   },
   {
     id: "fountain",
     label: "About",
     scene: "town",
-    position: [-6.6, 0, 2.45],
+    position: townPosition("fountain"),
     radius: 2.25,
     modal: {
       title: "About This World",
-      body: "This fountain can become an about section, mission note, or studio profile. Movement and interactions are simple distance checks for now.",
+      body: "Welcome to JJ Worlds, you can do whatever thing u want!!!! ENJOY!!!!!! nah just boring world",
       actionLabel: "Read more",
     },
   },
@@ -46,7 +246,7 @@ export const hotspots: Hotspot[] = [
     id: "shop",
     label: "Collab Shop",
     scene: "town",
-    position: [7, 0, 1.7],
+    position: townPosition("shop"),
     radius: 2.35,
     modal: {
       title: "Collaborations",
@@ -58,19 +258,20 @@ export const hotspots: Hotspot[] = [
     id: "gallery",
     label: "Gallery",
     scene: "town",
-    position: [2.2, 0, 7.85],
+    position: townPosition("gallery"),
     radius: 2.45,
     modal: {
-      title: "Gallery Frames",
-      body: "Use this area for portfolio cards, images, case studies, or small playable demos once the placeholder frames are replaced.",
-      actionLabel: "View gallery",
+      title: "Gallery",
+      body: "Add a picture or short wording here. Saved gallery items will show up the next time you open this board in this browser.",
+      actionLabel: "Save gallery item",
+      variant: "gallery",
     },
   },
   {
     id: "tic-tac-toe",
     label: "Tic Tac Toe",
     scene: "town",
-    position: [4.95, 0, 8.85],
+    position: townPosition("tic-tac-toe"),
     radius: 2.1,
     modal: {
       title: "Tic Tac Toe",
@@ -83,11 +284,11 @@ export const hotspots: Hotspot[] = [
     id: "sign",
     label: "Contact",
     scene: "town",
-    position: [-8.3, 0, -5.4],
+    position: townPosition("sign"),
     radius: 2.1,
     modal: {
-      title: "Contact Board",
-      body: "Add your email, social links, newsletter signup, or a tiny guestbook here. The modal is plain HTML and easy to extend.",
+      title: "Contact Hong Seng",
+      body: "Any emergency things pls find hong seng ya",
       actionLabel: "Get in touch",
     },
   },
@@ -95,9 +296,9 @@ export const hotspots: Hotspot[] = [
     id: "house",
     label: "Home",
     scene: "town",
-    position: [-3.9, 0, -9.8],
-    radius: 2.35,
-    markerHeight: 2.65,
+    position: townPosition("house"),
+    radius: 4.35,
+    markerHeight: 5.75,
     actionLabel: "Press E to enter",
     action: {
       type: "scene",
@@ -114,14 +315,14 @@ export const hotspots: Hotspot[] = [
     id: "room-exit",
     label: "Door",
     scene: "room",
-    position: [0, 0, 4.05],
-    radius: 1.25,
+    position: roomExitPosition,
+    radius: 1.35,
     markerHeight: 2.15,
     actionLabel: "Press E to leave",
     action: {
       type: "scene",
       targetScene: "town",
-      spawnPosition: [-3.9, 0, -7.05],
+      spawnPosition: [-7.65, 0, -5.35],
     },
     modal: {
       title: "Door",
@@ -130,12 +331,96 @@ export const hotspots: Hotspot[] = [
     },
   },
   {
+    id: "room-photo-frame",
+    label: "Photo Frame",
+    scene: "room",
+    position: [-0.55, 0, -2.18],
+    radius: 1,
+    markerHeight: 2.35,
+    modal: {
+      title: "Photo Frame",
+      body: "Upload a photo for this frame. It will stay here in this browser.",
+      actionLabel: "Save photo",
+      variant: "photoFrame",
+    },
+  },
+  {
+    id: "room-wall-frame-left",
+    label: "Wall Frame",
+    scene: "room",
+    position: [-0.92, 0, -2.2],
+    radius: 0.95,
+    markerHeight: 2.55,
+    modal: {
+      title: "Left Wall Frame",
+      body: "Upload a picture for the left wall frame.",
+      actionLabel: "Save picture",
+      variant: "wallFrame",
+    },
+  },
+  {
+    id: "room-wall-frame-right",
+    label: "Wall Frame",
+    scene: "room",
+    position: [-0.08, 0, -2.2],
+    radius: 0.95,
+    markerHeight: 2.55,
+    modal: {
+      title: "Right Wall Frame",
+      body: "Upload a picture for the right wall frame.",
+      actionLabel: "Save picture",
+      variant: "wallFrame",
+    },
+  },
+  {
+    id: "room-computer",
+    label: "Computer",
+    scene: "room",
+    position: [2.35, 0, -0.95],
+    radius: 1.15,
+    markerHeight: 1.95,
+    modal: {
+      title: "Computer",
+      body: "Keep a small bookmark list for quick links.",
+      actionLabel: "Add bookmark",
+      variant: "computerBookmarks",
+    },
+  },
+  {
+    id: "room-whiteboard",
+    label: "Whiteboard",
+    scene: "room",
+    position: [-2.74, 0, -1.35],
+    radius: 1.25,
+    markerHeight: 2.45,
+    modal: {
+      title: "Whiteboard",
+      body: "Write a memo for later.",
+      actionLabel: "Save memo",
+      variant: "whiteboardMemo",
+    },
+  },
+  {
+    id: "room-bed",
+    label: "Bed",
+    scene: "room",
+    position: [-2.15, 0, -0.55],
+    radius: 1.3,
+    markerHeight: 1.55,
+    modal: {
+      title: "Bed",
+      body: "Take a short rest.",
+      actionLabel: "Sleep",
+      variant: "bedSleep",
+    },
+  },
+  {
     id: "animal-cow",
     label: "Cow: Moo!",
     scene: "town",
-    position: [8.7, 0, 7.65],
-    radius: 2.35,
-    markerHeight: 3.25,
+    position: townPosition("animal-cow"),
+    radius: 3.2,
+    markerHeight: 3,
     modal: {
       title: "Cow",
       body: "Moo! This cow marks the animal corner. More animal behaviors can be added here later.",
@@ -147,9 +432,9 @@ export const hotspots: Hotspot[] = [
     id: "animal-sheep",
     label: "Sheep: Baa!",
     scene: "town",
-    position: [10.35, 0, 8.85],
-    radius: 2.15,
-    markerHeight: 2.85,
+    position: townPosition("animal-sheep"),
+    radius: 3,
+    markerHeight: 2.65,
     modal: {
       title: "Sheep",
       body: "Baa! A small sheep friend for the plaza farm area.",
@@ -161,9 +446,9 @@ export const hotspots: Hotspot[] = [
     id: "animal-pig",
     label: "Pig: Oink!",
     scene: "town",
-    position: [12, 0, 7.55],
-    radius: 2.15,
-    markerHeight: 2.75,
+    position: townPosition("animal-pig"),
+    radius: 3,
+    markerHeight: 2.45,
     modal: {
       title: "Pig",
       body: "Oink! This pig is interactive now, so E opens this animal note.",
@@ -175,9 +460,9 @@ export const hotspots: Hotspot[] = [
     id: "animal-llama",
     label: "Llama: Hi!",
     scene: "town",
-    position: [13.35, 0, 8.95],
-    radius: 2.2,
-    markerHeight: 3.55,
+    position: townPosition("animal-llama"),
+    radius: 3.4,
+    markerHeight: 3.3,
     modal: {
       title: "Llama",
       body: "Hi! The llama stands a little taller so the bubble sits higher too.",
@@ -185,8 +470,97 @@ export const hotspots: Hotspot[] = [
       variant: "animal",
     },
   },
+  {
+    id: "animal-chicken",
+    label: "Chicken: Cluck!",
+    scene: "town",
+    position: townPosition("animal-chicken"),
+    radius: 3,
+    markerHeight: 2.1,
+    modal: {
+      title: "Clover",
+      body: "Cluck! Clover keeps an eye on the barn meadow.",
+      actionLabel: "Pet Clover",
+      variant: "animal",
+    },
+  },
 ];
 
-export function getHotspotsForScene(scene: SceneId) {
-  return hotspots.filter((hotspot) => hotspot.scene === scene);
+function townPosition(id: keyof typeof townHotspotPositions): Vec3 {
+  return [...townHotspotPositions[id]];
+}
+
+function townServicePosition(hotspotId: string): Vec3 {
+  const item = townLayoutItems.find((candidate) => candidate.hotspotId === hotspotId);
+  return item ? [...item.position] : [0, 0, 0];
+}
+
+export function getHotspotsForScene(
+  scene: SceneId,
+  overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides = {},
+  sceneObjects: readonly DefaultBuildObject[] = [],
+) {
+  return hotspots
+    .filter((hotspot) => hotspot.scene === scene)
+    .map((hotspot) => resolveHotspot(hotspot, overrides, sceneObjects));
+}
+
+const ROOM_HOTSPOT_ASSETS: Partial<Record<string, { assetId: RoomEditableAssetId; markerOffset: number }>> = {
+  "room-whiteboard": { assetId: "room-whiteboard", markerOffset: 0.73 },
+  "room-wall-frame-left": { assetId: "room-wall-frame-left", markerOffset: 0.47 },
+  "room-wall-frame-right": { assetId: "room-wall-frame-right", markerOffset: 0.47 },
+  "room-photo-frame": { assetId: "room-photo-frame", markerOffset: 0.6 },
+};
+
+function resolveHotspot(
+  hotspot: Hotspot,
+  overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides,
+  sceneObjects: readonly DefaultBuildObject[],
+): Hotspot {
+  if (hotspot.id === "balloon-flight") {
+    const balloon = sceneObjects.find((object) => object.assetId === "hot-air-balloon-blue");
+    if (balloon) {
+      const offsetZ = 1.3;
+      return {
+        ...hotspot,
+        position: [
+          balloon.position[0] + Math.sin(balloon.rotation[1]) * offsetZ,
+          balloon.position[1] + 1.4,
+          balloon.position[2] + Math.cos(balloon.rotation[1]) * offsetZ,
+        ],
+      };
+    }
+  }
+  const roomAsset = ROOM_HOTSPOT_ASSETS[hotspot.id];
+  if (roomAsset) {
+    const transform = getRoomLayoutTransform(roomAsset.assetId, overrides as AdminLayoutContent["overrides"]);
+    return {
+      ...hotspot,
+      position: [transform.position[0], 0, transform.position[2]],
+      markerHeight: transform.position[1] + roomAsset.markerOffset * transform.scale,
+      radius: hotspot.radius * transform.scale,
+    };
+  }
+
+  if (hotspot.scene !== "town") {
+    return { ...hotspot, position: [...hotspot.position] };
+  }
+
+  const townItem = townLayoutItems.find((item) => item.hotspotId === hotspot.id);
+  const position = townItem ? overrides[townItem.id]?.position : undefined;
+  if (hotspot.id === "circus" && townItem) {
+    const buildingPosition = position ?? townItem.position;
+    return {
+      ...hotspot,
+      position: [buildingPosition[0] + 3.5, buildingPosition[1], buildingPosition[2] + 3.9],
+    };
+  }
+  return { ...hotspot, position: position ? [...position] : [...hotspot.position] };
+}
+
+export function isPositionWithinHotspot(hotspot: Hotspot | undefined, position: Vec3) {
+  if (!hotspot) return false;
+  const horizontalDistance = Math.hypot(hotspot.position[0] - position[0], hotspot.position[2] - position[2]);
+  const verticalDistance = Math.abs(hotspot.position[1] - position[1]);
+  return horizontalDistance <= hotspot.radius && (hotspot.verticalRadius === undefined || verticalDistance <= hotspot.verticalRadius);
 }

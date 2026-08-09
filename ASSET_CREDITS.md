@@ -18,7 +18,7 @@ The app loads all 3D models from `public/models` through `@react-three/drei` `us
 | `public/models/stall-green.glb` | `D:\Coding\LowPolyModels\Kenney_Fantasy_Town\Models\GLB format\stall-green.glb` | Kenney Fantasy Town, CC0 1.0. |
 | `public/models/stall-bench.glb` | `D:\Coding\LowPolyModels\Kenney_Fantasy_Town\Models\GLB format\stall-bench.glb` | Kenney Fantasy Town, CC0 1.0. |
 | `public/models/cubone.glb` | `D:\Coding\LowPolyModels\MainCharacter\Cubone.glb` | User-provided local model. |
-| `public/models/shinchan.glb` | `D:\Coding\LowPolyModels\MainCharacter\shinchan.glb` | User-provided local model. |
+| `public/models/shinchan.glb` | `D:\Coding\LowPolyModels\MainCharacter\shinchan.glb` / [Shinchan on Sketchfab](https://sketchfab.com/3d-models/shinchan-104d8e53f1034201bac4a8f0aa999ab8) | Animated Shinchan model used by the controller example; user-provided local model. |
 | `public/models/camping-collection.glb` | `D:\Coding\LowPolyModels\Camping Asset Collection\Camping Asset Collection.glb` | User-provided local model. |
 | `public/models/campfire.glb` | `D:\Coding\LowPolyModels\OTherMixedAssets\Campfire.glb` | User-provided local model. |
 | `public/models/park-info-board.glb` | `D:\Coding\LowPolyModels\OTherMixedAssets\Park Info Board.glb` | User-provided local model. |
@@ -34,5 +34,7 @@ The app loads all 3D models from `public/models` through `@react-three/drei` `us
 | `public/models/nature.glb` | `D:\Coding\LowPolyModels\OTherMixedAssets\Nature.glb` / [Poly Pizza Nature by 3Donimus](https://poly.pizza/m/0nsE2b8uXZy) | Creative Commons Attribution. Used as far scenic dressing, not as the whole map base. |
 | `public/models/tent.glb` | Generated locally from simple low-poly primitives | No matching circus/tent GLB was found under `D:\Coding\LowPolyModels`; generated as a lightweight local model to preserve the requested circus-tent look. |
 | `public/models/cat-player.glb` | Generated locally from simple low-poly primitives | No matching cat/player GLB was found under `D:\Coding\LowPolyModels`; generated as a lightweight local cat character. |
+| `public/models/town-props/*.glb` and `public/models/town-props/Textures/colormap.png` | `D:\Development\3DModels` and existing shared Kenney texture | Curated small town props only: benches, cart, fences, lantern, rocks, hedge, road stones, and plaza stones. |
+| `public/models/coin.glb` | `D:\Development\3DModels\Coin.glb` | Used for daily jump-collect coin pickups. |
 
 Kenney Fantasy Town preview/license marks the pack as CC0 1.0.

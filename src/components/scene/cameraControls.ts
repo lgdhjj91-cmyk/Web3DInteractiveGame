@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 
-export const CAMERA_DISTANCE = Math.hypot(7.8, 12.2);
-export const DEFAULT_CAMERA_PITCH = Math.atan2(7.8, 12.2);
+export const CAMERA_DISTANCE = Math.hypot(6.9, 10.8);
+export const DEFAULT_CAMERA_PITCH = Math.atan2(6.9, 10.8);
 export const MIN_CAMERA_PITCH = 0.32;
 export const MAX_CAMERA_PITCH = 0.9;
 
