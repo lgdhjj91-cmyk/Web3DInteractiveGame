@@ -1,6 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
-import type { Group } from "three";
+import { MathUtils, Plane, Raycaster, Vector2, Vector3, type Group } from "three";
 import { useEditorStore } from "../editor/editorStore";
 import { BuildDragSurface } from "../world/BuildDragSurface";
 import { SceneItem } from "../world/SceneItem";
@@ -8,7 +8,7 @@ import { FollowCamera } from "./scene/FollowCamera";
 import { DailyCoins } from "./scene/DailyCoins";
 import { HiddenStars } from "./scene/HiddenStars";
 import { HotspotMarkers } from "./scene/HotspotMarkers";
-import { Player } from "./scene/Player";
+import { MOVEMENT_BOUNDS_BY_SCENE, Player } from "./scene/Player";
 import { PlazaWorld } from "./scene/PlazaWorld";
 import { RoomWorld } from "./scene/RoomWorld";
 import { TentRoomScene } from "../scenes/TentRoomScene";
@@ -88,12 +88,48 @@ export function GameCanvas() {
           <PlacedStickerLayer />
         </Suspense>
         <StickerPlacementController />
+        {editorMode === "walk" && !isAdminDragEnabled ? <TapMoveController /> : null}
         {editorMode === "walk" && !isAdminDragEnabled ? <HotspotMarkers /> : null}
         <Player ref={playerRef} />
         <FollowCamera targetRef={playerRef} />
       </Suspense>
     </Canvas>
   );
+}
+
+const tapGroundPlane = new Plane(new Vector3(0, 1, 0), 0);
+const tapGroundPoint = new Vector3();
+const tapPointer = new Vector2();
+const tapRaycaster = new Raycaster();
+
+function TapMoveController() {
+  const { camera, gl } = useThree();
+  const activeScene = useGameStore((state) => state.activeScene);
+  const setMoveTarget = useGameStore((state) => state.setMoveTarget);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const handleTap = (event: PointerEvent) => {
+      if (event.button !== 0 || (event.pointerType === "mouse" && !window.matchMedia("(max-width: 760px)").matches)) return;
+      const rect = canvas.getBoundingClientRect();
+      tapPointer.set(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      tapRaycaster.setFromCamera(tapPointer, camera);
+      if (!tapRaycaster.ray.intersectPlane(tapGroundPlane, tapGroundPoint)) return;
+      const bounds = MOVEMENT_BOUNDS_BY_SCENE[activeScene];
+      setMoveTarget({
+        x: MathUtils.clamp(tapGroundPoint.x, bounds.minX, bounds.maxX),
+        z: MathUtils.clamp(tapGroundPoint.z, bounds.minZ, bounds.maxZ),
+      });
+    };
+
+    canvas.addEventListener("pointerup", handleTap, true);
+    return () => canvas.removeEventListener("pointerup", handleTap, true);
+  }, [activeScene, camera, gl, setMoveTarget]);
+
+  return null;
 }
 
 function CaptureFrameBridge() {

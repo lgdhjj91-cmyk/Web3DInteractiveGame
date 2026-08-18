@@ -10,7 +10,7 @@ import { useAdminLayoutStore, applyAdminLayoutOverrides } from "../../store/admi
 import { getNextCharacterId } from "./characterSelection";
 import { getCharacterAnimationState, type CharacterAnimationState } from "./characterAnimation";
 import { createShinchanActionState, reduceShinchanAction, type ShinchanActionState } from "./shinchanActions";
-import { createMovementState, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
+import { createMovementState, getMoveTargetInput, isPlayerInputBlocked, updatePlayerMovement, type MovementBounds } from "./playerMovement";
 import { CharacterModel } from "./models/CharacterModel";
 import { CatPlayerModel } from "./models/CatPlayerModel";
 import { ShinchanModel } from "./models/ShinchanModel";
@@ -54,7 +54,8 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   const sceneChangeId = useGameStore((state) => state.sceneChangeId);
   const sceneSpawnPosition = useGameStore((state) => state.sceneSpawnPosition);
   const setNearHotspotId = useGameStore((state) => state.setNearHotspotId);
-  const touchInput = useGameStore((state) => state.touchInput);
+  const moveTarget = useGameStore((state) => state.moveTarget);
+  const setMoveTarget = useGameStore((state) => state.setMoveTarget);
   const jumpRequestId = useGameStore((state) => state.jumpRequestId);
   const sitRequestId = useGameStore((state) => state.sitRequestId);
   const townOverrides = useAdminLayoutStore((state) => state.content.overrides);
@@ -212,14 +213,28 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     }
 
     const keys = pressedKeys.current;
-    let x = touchInput.x;
-    let z = touchInput.z;
+    let x = 0;
+    let z = 0;
 
     if (keys.has("KeyA") || keys.has("ArrowLeft")) x -= 1;
     if (keys.has("KeyD") || keys.has("ArrowRight")) x += 1;
     if (keys.has("KeyW") || keys.has("ArrowUp")) z -= 1;
     if (keys.has("KeyS") || keys.has("ArrowDown")) z += 1;
     const isSprinting = keys.has("ShiftLeft") || keys.has("ShiftRight");
+    const hasManualMovement = x !== 0 || z !== 0;
+    let movementYaw = cameraYawRef.current;
+
+    if (hasManualMovement) {
+      if (moveTarget) setMoveTarget(null);
+    } else if (moveTarget) {
+      const targetInput = getMoveTargetInput(group.position, moveTarget);
+      if (targetInput) {
+        ({ x, z } = targetInput);
+        movementYaw = 0;
+      } else {
+        setMoveTarget(null);
+      }
+    }
 
     const hasTouchJump = jumpRequestId !== lastJumpRequestId.current;
     if (hasTouchJump) {
@@ -242,7 +257,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 
     const movement = updatePlayerMovement({
       delta: Math.min(delta, 0.05),
-      yaw: cameraYawRef.current,
+      yaw: movementYaw,
       input: {
         x: holdSittingPose ? 0 : x,
         z: holdSittingPose ? 0 : z,
@@ -257,6 +272,14 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
     });
     jumpQueuedRef.current = false;
     movementStateRef.current = movement.state;
+    if (
+      moveTarget &&
+      !hasManualMovement &&
+      movement.isMoving &&
+      Math.hypot(movement.position.x - group.position.x, movement.position.z - group.position.z) < 0.001
+    ) {
+      setMoveTarget(null);
+    }
     group.position.set(movement.position.x, movement.position.y, movement.position.z);
     group.rotation.y = movement.rotationY;
     const nextAnimationState = getCharacterAnimationState({
@@ -319,7 +342,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   );
 });
 
-const MOVEMENT_BOUNDS_BY_SCENE: Record<SceneId, MovementBounds> = {
+export const MOVEMENT_BOUNDS_BY_SCENE: Record<SceneId, MovementBounds> = {
   town: TOWN_MOVEMENT_BOUNDS,
   room: { minX: -3.4, maxX: 3.5, minZ: -2.15, maxZ: 4.1 },
   tentRoom: { minX: -3.55, maxX: 3.55, minZ: -3.05, maxZ: 3.75 },

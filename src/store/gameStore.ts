@@ -10,7 +10,7 @@ import { useStickerCollectionStore } from "../game/stickerCollectionStore";
 
 export type { SceneId } from "../game/sceneIds";
 
-type InputVector = {
+type WorldPoint = {
   x: number;
   z: number;
 };
@@ -24,7 +24,7 @@ type GameState = {
   activeCharacterId: CharacterId;
   nearHotspotId: string | null;
   activeModalId: string | null;
-  touchInput: InputVector;
+  moveTarget: WorldPoint | null;
   cameraYaw: number;
   jumpRequestId: number;
   sitRequestId: number;
@@ -34,7 +34,7 @@ type GameState = {
   setNearHotspotId: (id: string | null) => void;
   openModal: (id: string) => void;
   closeModal: () => void;
-  setTouchInput: (input: InputVector) => void;
+  setMoveTarget: (target: WorldPoint | null) => void;
   setCameraYaw: (cameraYaw: number) => void;
   requestJump: () => void;
   requestSit: () => void;
@@ -49,7 +49,7 @@ export const useGameStore = create<GameState>((set) => ({
   activeCharacterId: DEFAULT_CHARACTER_ID,
   nearHotspotId: null,
   activeModalId: null,
-  touchInput: { x: 0, z: 0 },
+  moveTarget: null,
   cameraYaw: 0,
   jumpRequestId: 0,
   sitRequestId: 0,
@@ -66,7 +66,7 @@ export const useGameStore = create<GameState>((set) => ({
         playerPosition: sceneSpawnPosition,
         nearHotspotId: null,
         activeModalId: null,
-        touchInput: { x: 0, z: 0 },
+        moveTarget: null,
         sceneTransitionPhase: typeof window === "undefined" ? "idle" : "in",
       };
     });
@@ -74,7 +74,7 @@ export const useGameStore = create<GameState>((set) => ({
       applyScene();
       return;
     }
-    set({ sceneTransitionPhase: "out", activeModalId: null, touchInput: { x: 0, z: 0 } });
+    set({ sceneTransitionPhase: "out", activeModalId: null, moveTarget: null });
     window.setTimeout(() => {
       applyScene();
       window.setTimeout(() => set({ sceneTransitionPhase: "idle" }), 240);
@@ -94,13 +94,13 @@ export const useGameStore = create<GameState>((set) => ({
     useStickerCollectionStore.getState().collectForEvent({ type: "OPEN_HOTSPOT", id: activeModalId });
 
     playSound("modalOpen");
-    set({ activeModalId });
+    set({ activeModalId, moveTarget: null });
   },
   closeModal: () => {
     playSound("modalClose");
     set({ activeModalId: null });
   },
-  setTouchInput: (touchInput) => set({ touchInput }),
+  setMoveTarget: (moveTarget) => set({ moveTarget }),
   setCameraYaw: (cameraYaw) => set({ cameraYaw }),
   requestJump: () => set((state) => ({ jumpRequestId: state.jumpRequestId + 1 })),
   requestSit: () => set((state) => ({ sitRequestId: state.sitRequestId + 1 })),

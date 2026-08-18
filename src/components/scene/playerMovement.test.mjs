@@ -1,10 +1,21 @@
 import assert from "node:assert/strict";
-import { createMovementState, isPlayerInputBlocked, updatePlayerMovement } from "./playerMovement.ts";
+import { createMovementState, getMoveTargetInput, isPlayerInputBlocked, updatePlayerMovement } from "./playerMovement.ts";
 
 const EPSILON = 0.0001;
 
 assert.equal(isPlayerInputBlocked(null), false, "player input remains active without a modal");
 assert.equal(isPlayerInputBlocked("gallery"), true, "an open modal blocks player input");
+
+assert.deepEqual(
+  getMoveTargetInput({ x: 1, z: 1 }, { x: 4, z: 5 }),
+  { x: 0.6, z: 0.8 },
+  "tap-to-walk produces a normalized world direction",
+);
+assert.equal(
+  getMoveTargetInput({ x: 1, z: 1 }, { x: 1.1, z: 1.1 }),
+  null,
+  "tap-to-walk stops close to the selected point",
+);
 
 function assertClose(actual, expected, message) {
   assert.ok(Math.abs(actual - expected) < EPSILON, `${message}: expected ${expected}, got ${actual}`);

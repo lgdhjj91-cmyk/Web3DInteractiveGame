@@ -63,6 +63,13 @@ export function isPlayerInputBlocked(activeModalId: string | null) {
   return activeModalId !== null;
 }
 
+export function getMoveTargetInput(position: Pick<Position, "x" | "z">, target: InputVector) {
+  const x = target.x - position.x;
+  const z = target.z - position.z;
+  const distance = Math.hypot(x, z);
+  return distance <= 0.2 ? null : { x: x / distance, z: z / distance };
+}
+
 export function updatePlayerMovement({ delta, yaw, input, position, rotationY, state, bounds = DEFAULT_BOUNDS, surfaces = [] }: UpdatePlayerMovementParams) {
   const moveDirection = cameraRelativeMoveDirection(input, yaw);
   const nextPosition = { ...position };

@@ -462,8 +462,14 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   gap: 10px;
+  border: 0;
   padding: 12px 14px 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
 }
 
 .daily-quest-panel__header div {
@@ -494,6 +500,31 @@ button {
   color: #65545b;
   font-size: 0.76rem;
   font-weight: 900;
+}
+
+.daily-quest-panel__header:focus-visible {
+  outline: 2px solid #a5cdbd;
+  outline-offset: -2px;
+}
+
+.daily-quest-panel__summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.daily-quest-panel__content {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.daily-quest-panel:not(.is-expanded) {
+  width: auto;
+}
+
+.daily-quest-panel:not(.is-expanded) .daily-quest-panel__content {
+  display: none;
 }
 
 .daily-quest-panel__reset {
@@ -1641,12 +1672,13 @@ button {
   bottom: 20px;
   z-index: 5;
   display: none;
-  grid-template-areas:
-    "sit up jump"
-    "left down right";
-  grid-template-columns: 48px 48px 48px;
-  grid-template-rows: 48px 48px;
+  grid-template-areas: "sit jump";
+  grid-template-columns: 52px 52px;
+  grid-template-rows: 52px;
   gap: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .touch-button {
@@ -1659,22 +1691,6 @@ button {
   font-weight: 850;
   touch-action: none;
   backdrop-filter: blur(14px);
-}
-
-.touch-button--up {
-  grid-area: up;
-}
-
-.touch-button--left {
-  grid-area: left;
-}
-
-.touch-button--down {
-  grid-area: down;
-}
-
-.touch-button--right {
-  grid-area: right;
 }
 
 .touch-button--jump {
