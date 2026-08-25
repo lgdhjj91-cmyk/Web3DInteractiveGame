@@ -21,8 +21,7 @@ assert.deepEqual(roomLayoutItems.map((item) => item.position), [
 ]);
 assert.deepEqual(roomLayoutItems.map((item) => item.scale), [1.2, 1.7, 1.7, 1]);
 assert.equal(roomLayoutItems[0].rotationY, 7.853981633974483);
-assert.ok(roomExitPosition[0] < -3.05, "the exit moves left from its old position");
-assert.ok(roomExitPosition[0] >= -3.4, "the exit remains inside room movement bounds");
+assert.deepEqual(roomExitPosition, [-4, 0, 3], "the room door cue uses the approved Admin exit default");
 
 const resolved = applyRoomLayoutOverrides(roomLayoutItems, {
   "room-whiteboard": {

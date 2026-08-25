@@ -32,9 +32,6 @@ const MODEL_PATHS = {
 
 const FBX_MODEL_PATHS = {
   smallBarn: "/models/small-barn.fbx",
-  cow: "/models/cow.fbx",
-  sheep: "/models/sheep.fbx",
-  llama: "/models/llama.fbx",
 } as const;
 
 export type AnimalKind = "cow" | "sheep" | "pig" | "llama" | "chicken";
@@ -103,7 +100,14 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
         pastelTint={asset.tint}
         tintStrength={asset.tintStrength}
         alignBottomToGround
-        centerOnGround={assetId === "pond" || assetId === "waterfall" || assetId === "canal"}
+        centerOnGround={
+          assetId === "pond" ||
+          assetId === "waterfall" ||
+          assetId === "canal" ||
+          assetId === "music-shop-guitar-1" ||
+          assetId === "music-shop-guitar-2" ||
+          assetId === "music-shop-piano"
+        }
       />
     </group>
   );
@@ -301,21 +305,9 @@ export function AnimalModel({
     );
   }
 
-  const url = FBX_MODEL_PATHS[kind];
-
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <VisibleAnimalModel kind={kind} />
-      <group scale={0.005}>
-        <LowPolyFbxModel
-          url={url}
-          fallback={<AnimalFallback kind={kind} />}
-          pastelTint="#fff5df"
-          tintStrength={0.04}
-          alignBottomToGround
-          centerOnOrigin
-        />
-      </group>
     </group>
   );
 }
@@ -726,7 +718,7 @@ function AnimalFallback({ kind }: { kind: AnimalKind }) {
   );
 }
 
-function VisibleAnimalModel({ kind }: { kind: "cow" | "sheep" | "pig" | "llama" }) {
+function VisibleAnimalModel({ kind }: { kind: "cow" | "sheep" | "llama" }) {
   if (kind === "sheep") {
     return (
       <group>
@@ -739,26 +731,6 @@ function VisibleAnimalModel({ kind }: { kind: "cow" | "sheep" | "pig" | "llama" 
           <meshStandardMaterial color="#7b604f" roughness={1} flatShading />
         </mesh>
         <AnimalLegs color="#7b604f" />
-      </group>
-    );
-  }
-
-  if (kind === "pig") {
-    return (
-      <group>
-        <mesh position={[0, 0.48, 0]}>
-          <boxGeometry args={[0.92, 0.46, 0.42]} />
-          <meshStandardMaterial color="#e8a2a2" roughness={1} flatShading />
-        </mesh>
-        <mesh position={[0.52, 0.56, 0]}>
-          <boxGeometry args={[0.34, 0.3, 0.32]} />
-          <meshStandardMaterial color="#ebaeb0" roughness={1} flatShading />
-        </mesh>
-        <mesh position={[0.72, 0.56, 0]}>
-          <boxGeometry args={[0.08, 0.12, 0.16]} />
-          <meshStandardMaterial color="#d7838a" roughness={1} flatShading />
-        </mesh>
-        <AnimalLegs color="#cf8c8c" />
       </group>
     );
   }

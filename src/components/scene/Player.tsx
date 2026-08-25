@@ -19,7 +19,7 @@ import { usePhotoModeStore } from "../../game/photoModeStore";
 import { setRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
 import { useStickerCollectionStore } from "../../game/stickerCollectionStore";
 import { getRuntimeAnimalPosition } from "../../game/runtimeAnimalPositions";
-import { resolveGameplaySurfaces } from "../../game/gameplaySurfaces";
+import { getShopGameplaySurfaces, resolveGameplaySurfaces } from "../../game/gameplaySurfaces";
 
 declare global {
   interface Window {
@@ -71,6 +71,8 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   );
 
   const gameplaySurfaces = useMemo(() => {
+    const shopSurfaces = getShopGameplaySurfaces(activeScene, townOverrides);
+    if (shopSurfaces.length > 0) return shopSurfaces;
     if (activeScene !== "town") return [];
     const combined = [
       ...sceneObjects,
@@ -80,11 +82,11 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
         position: item.position,
         rotation: [0, item.rotation[1], 0] as [number, number, number],
         scale: item.scale,
-        metadata: {},
+        metadata: item.metadata ?? {},
       })),
     ];
     return resolveGameplaySurfaces(combined);
-  }, [activeScene, sceneObjects, townItems]);
+  }, [activeScene, sceneObjects, townItems, townOverrides]);
 
   const dispatchAnimationState = (nextState: CharacterAnimationState) => {
     if (lastAnimationStateRef.current === nextState) return;
@@ -345,8 +347,11 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 export const MOVEMENT_BOUNDS_BY_SCENE: Record<SceneId, MovementBounds> = {
   town: TOWN_MOVEMENT_BOUNDS,
   room: { minX: -3.4, maxX: 3.5, minZ: -2.15, maxZ: 4.1 },
-  tentRoom: { minX: -3.55, maxX: 3.55, minZ: -3.05, maxZ: 3.75 },
+  tentRoom: { minX: -3.2, maxX: 3.2, minZ: -6.7, maxZ: 6.7 },
   campArea: { minX: -6.2, maxX: 6.2, minZ: -5.8, maxZ: 5.35 },
+  coffeeShop: { minX: -3.25, maxX: 3.25, minZ: -3.1, maxZ: 3.35 },
+  flowerShop: { minX: -3.35, maxX: 3.35, minZ: -3.1, maxZ: 3.35 },
+  musicShop: { minX: -3.35, maxX: 3.35, minZ: -3.1, maxZ: 3.35 },
 };
 
 function recordLocationVisits(

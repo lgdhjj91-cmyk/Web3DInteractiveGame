@@ -18,6 +18,7 @@ import { FadeTransition } from "./ui/FadeTransition";
 import { usePhotoModeStore } from "./game/photoModeStore";
 import { StickerPlacementHud } from "./ui/StickerPlacementHud";
 import { AchievementToast } from "./ui/AchievementToast";
+import type { SceneId } from "./game/sceneIds";
 
 export default function App() {
   const activeScene = useGameStore((state) => state.activeScene);
@@ -71,9 +72,12 @@ export default function App() {
   );
 }
 
-function sceneLabel(scene: "town" | "room" | "tentRoom" | "campArea") {
+function sceneLabel(scene: SceneId) {
   if (scene === "room") return "Jason's Room";
-  if (scene === "tentRoom") return "Craft Tent";
+  if (scene === "tentRoom") return "Main Town Room";
   if (scene === "campArea") return "Cozy Camp";
-  return "Pastel Plaza";
+  if (scene === "coffeeShop") return "Sunbeam Coffee";
+  if (scene === "flowerShop") return "Fern & Sprout";
+  if (scene === "musicShop") return "Melody Music Shop";
+  return "Relax Town";
 }

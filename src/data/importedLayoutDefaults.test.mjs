@@ -6,17 +6,17 @@ import { ADMIN_LAYOUT_STORAGE_KEY } from "../store/adminLayoutStore.ts";
 
 const hashJson = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
-assert.equal(DEFAULT_BUILD_OBJECTS.length, 59, "the approved export supplies every default placed object");
-assert.equal(Object.keys(AUTHORED_ADMIN_TRANSFORMS).length, 105, "the approved export supplies every authored Admin transform");
-assert.equal(ADMIN_LAYOUT_STORAGE_KEY, "pastel-plaza-admin-layout:v2", "old Admin overrides cannot mask the new baked layout");
+assert.equal(DEFAULT_BUILD_OBJECTS.length, 131, "the approved export supplies every default placed object");
+assert.equal(Object.keys(AUTHORED_ADMIN_TRANSFORMS).length, 108, "the approved export plus Music Shop decorations supplies every authored Admin transform");
+assert.equal(ADMIN_LAYOUT_STORAGE_KEY, "pastel-plaza-admin-layout:v3", "old Admin overrides cannot mask the new baked layout");
 assert.equal(
   hashJson(DEFAULT_BUILD_OBJECTS),
-  "1131b60f411091ea79a2dd1f591dd7fac034e39ffcac77ddb8d5ff0a7c2bf626",
+  "a5926e8101b5e91714c21bc8830e4587c52e80a8b6edcf9e6c0e1a7e67304aa4",
   "default placed objects exactly match the approved layout export"
 );
 assert.equal(
   hashJson(AUTHORED_ADMIN_TRANSFORMS),
-  "a61705827ef30ecb3ef2a45c20f11d5d9e92daf01ec70efcb906ba361a5fbded",
+  "23d285bd8d070b5a8262f3178b80f3b7be88d1e52ca88b8abe4143598d5d38f3",
   "authored Admin transforms preserve the approved export and every inherited baked size"
 );
 assert.equal(AUTHORED_ADMIN_TRANSFORMS["plaza-fountain"].scaleMultiplier, 2, "the central fountain keeps its previous baked size");

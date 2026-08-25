@@ -34,6 +34,13 @@ assert.ok(houseHotspot, "house hotspot is registered");
 assert.ok((houseHotspot?.radius ?? 0) >= 4, "larger house has a larger interaction radius");
 assert.ok((houseHotspot?.markerHeight ?? 0) >= 5, "larger house marker sits above the taller model");
 
+const mainTownNpcHotspots = getHotspotsForScene("tentRoom").filter((hotspot) => hotspot.serviceId);
+assert.deepEqual(
+  mainTownNpcHotspots.map((hotspot) => [hotspot.id, hotspot.serviceId]),
+  [["main-town-police", "town-safety"], ["main-town-business-man", "business-advice"]],
+  "both Main Town NPCs open their own related quests",
+);
+
 const roomObjectHotspots = hotspots.filter((hotspot) =>
   ["room-photo-frame", "room-wall-frame-left", "room-wall-frame-right", "room-computer", "room-whiteboard", "room-bed"].includes(hotspot.id)
 );

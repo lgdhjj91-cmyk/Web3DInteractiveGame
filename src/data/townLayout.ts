@@ -28,6 +28,7 @@ export type TownLayoutItem = {
   locked?: boolean;
   label?: string;
   wanderRadius?: number;
+  metadata?: Record<string, unknown>;
 };
 
 export type TownVisitArea = {
@@ -209,6 +210,7 @@ function item(
     hotspotId,
     locked,
     wanderRadius,
+    ...(authored?.gameplayCollider ? { metadata: { gameplayCollider: authored.gameplayCollider } } : {}),
   };
 }
 
@@ -286,7 +288,17 @@ function shoppingStreetItems(): TownLayoutItem[] {
     item("street-coffee-shop", "coffee-shop", "shopping_street", [14.5, 0, 10], Math.PI / 2, [1, 1, 1], "service-coffee"),
     item("street-gardening-shop", "gardening-shop", "shopping_street", [26.5, 0, 10], -Math.PI / 2, [1, 1, 1], "service-garden"),
     item("street-misc-shop", "misc-shop", "shopping_street", [14.5, 0, 20], Math.PI / 2, [1, 1, 1], "service-lost-found"),
-    item("street-kiosk-a", "kiosk-shop", "shopping_street", [26.5, 0, 19], -Math.PI / 2, [0.85, 0.85, 0.85], "service-kiosk-news"),
+    item("street-music-guitar-1", "music-shop-guitar-1", "shopping_street", [28.65, 0, 16.55], 0, [1.5, 1.5, 1.5]),
+    item("street-music-guitar-2", "music-shop-guitar-2", "shopping_street", [28.65, 0, 20.25], 0, [1.5, 1.5, 1.5]),
+    item("street-music-piano", "music-shop-piano", "shopping_street", [26.1, 0, 14.5], Math.PI / 2, [1.15, 1.15, 1.15]),
+    {
+      ...item("street-kiosk-a", "custom-model", "shopping_street", [26.5, 0, 19], -Math.PI / 2, [0.85, 0.85, 0.85], "service-kiosk-news"),
+      metadata: {
+        buildCost: 0,
+        customAssetName: "Police Station 1 Light",
+        modelUrl: "/models/custom/new/PoliceStation_1Light.glb",
+      },
+    },
     item("street-hospital", "hospital", "shopping_street", [14.5, 0, 31], Math.PI / 2, [0.92, 0.92, 0.92], "service-clinic"),
     item("street-hotel", "hotel", "shopping_street", [26.5, 0, 30], -Math.PI / 2, [0.92, 0.92, 0.92], "service-hotel"),
     item("street-kiosk-b", "kiosk-shop", "shopping_street", [14.5, 0, 39], Math.PI / 2, [0.82, 0.82, 0.82], "service-kiosk-snack"),

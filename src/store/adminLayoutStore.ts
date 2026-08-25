@@ -2,17 +2,31 @@ import { create } from "zustand";
 import { townEditableAssetIds, townLayoutItems, type TownEditableAssetId, type TownLayoutItem } from "../data/townLayout.ts";
 import { ROOM_EDITABLE_ASSET_IDS, roomLayoutItems, type RoomEditableAssetId } from "../data/roomLayout.ts";
 import type { Vec3 } from "../types";
+import { normalizeGameplayCollider, type GameplayColliderConfig } from "../game/gameplaySurfaces.ts";
+import {
+  getInteriorNpcAdminTransform,
+  INTERIOR_NPC_LAYOUT_IDS,
+  isInteriorNpcLayoutId,
+  type InteriorNpcLayoutId,
+} from "../data/interiorNpcLayout.ts";
+import {
+  getInteriorExitAdminTransform,
+  INTERIOR_EXIT_LAYOUT_IDS,
+  isInteriorExitLayoutId,
+  type InteriorExitLayoutId,
+} from "../data/interiorExitLayout.ts";
 
-export const ADMIN_LAYOUT_STORAGE_KEY = "pastel-plaza-admin-layout:v2";
+export const ADMIN_LAYOUT_STORAGE_KEY = "pastel-plaza-admin-layout:v3";
 export const ADMIN_SESSION_STORAGE_KEY = "pastel-plaza-admin-session:v1";
-export const ADMIN_LAYOUT_ASSET_IDS = [...townEditableAssetIds, ...ROOM_EDITABLE_ASSET_IDS] as const;
+export const ADMIN_LAYOUT_ASSET_IDS = [...townEditableAssetIds, ...ROOM_EDITABLE_ASSET_IDS, ...INTERIOR_NPC_LAYOUT_IDS, ...INTERIOR_EXIT_LAYOUT_IDS] as const;
 
-export type AdminLayoutAssetId = TownEditableAssetId | RoomEditableAssetId;
+export type AdminLayoutAssetId = TownEditableAssetId | RoomEditableAssetId | InteriorNpcLayoutId | InteriorExitLayoutId;
 
 export type AdminLayoutTransform = {
   position: Vec3;
   rotationY: number;
   scaleMultiplier: number;
+  gameplayCollider?: GameplayColliderConfig | { mode: "none" };
 };
 
 export type AdminLayoutContent = {
@@ -226,6 +240,9 @@ export function applyAdminLayoutOverrides(
       position: [...override.position],
       rotation: [0, override.rotationY, 0],
       scale: item.scale.map((value) => value * override.scaleMultiplier) as Vec3,
+      ...(override.gameplayCollider ? {
+        metadata: { ...item.metadata, gameplayCollider: cloneGameplayCollider(override.gameplayCollider) },
+      } : {}),
     };
   });
 }
@@ -255,6 +272,14 @@ export function getAdminLayoutTransform(
       rotationY: roomItem.rotationY,
       scaleMultiplier: 1,
     };
+  }
+
+  if (isInteriorNpcLayoutId(assetId)) {
+    return getInteriorNpcAdminTransform(assetId, overrides);
+  }
+
+  if (isInteriorExitLayoutId(assetId)) {
+    return getInteriorExitAdminTransform(assetId, overrides);
   }
 
   throw new Error(`Missing editable admin asset: ${assetId}`);
@@ -296,7 +321,8 @@ function isAdminLayoutTransform(value: unknown): value is AdminLayoutTransform {
     Number.isFinite(candidate.rotationY) &&
     typeof candidate.scaleMultiplier === "number" &&
     Number.isFinite(candidate.scaleMultiplier) &&
-    candidate.scaleMultiplier > 0
+    candidate.scaleMultiplier > 0 &&
+    (!Object.prototype.hasOwnProperty.call(candidate, "gameplayCollider") || normalizeAdminGameplayCollider(candidate.gameplayCollider) !== undefined)
   );
 }
 
@@ -305,11 +331,22 @@ function isVec3(value: unknown): value is Vec3 {
 }
 
 function cloneTransform(transform: AdminLayoutTransform): AdminLayoutTransform {
+  const gameplayCollider = normalizeAdminGameplayCollider(transform.gameplayCollider);
   return {
     position: [...transform.position],
     rotationY: transform.rotationY,
     scaleMultiplier: transform.scaleMultiplier,
+    ...(gameplayCollider ? { gameplayCollider } : {}),
   };
+}
+
+function normalizeAdminGameplayCollider(value: unknown): AdminLayoutTransform["gameplayCollider"] {
+  if (value && typeof value === "object" && (value as { mode?: unknown }).mode === "none") return { mode: "none" };
+  return normalizeGameplayCollider(value) ?? undefined;
+}
+
+function cloneGameplayCollider(collider: NonNullable<AdminLayoutTransform["gameplayCollider"]>) {
+  return collider.mode === "none" ? { mode: "none" as const } : { ...collider, offset: [...collider.offset] as Vec3 };
 }
 
 function getBrowserStorage(): StorageLike | undefined {

@@ -1,5 +1,11 @@
 import type { TownAssetId } from "../data/assetRegistry.ts";
+import type { SceneId } from "./sceneIds.ts";
 import type { Vec3 } from "../types.ts";
+import {
+  resolveInteriorNpcLayoutsForScene,
+  type InteriorNpcLayoutId,
+  type InteriorNpcTransform,
+} from "../data/interiorNpcLayout.ts";
 
 export type GameplayColliderMode = "none" | "block" | "platform" | "ramp";
 
@@ -56,6 +62,71 @@ const DEFAULT_CONFIG: GameplayColliderConfig = {
   rampDirection: -1,
 };
 
+const SHOP_GAMEPLAY_SURFACES: Partial<Record<SceneId, GameplaySurface[]>> = {
+  tentRoom: [
+    shopFloor("tentRoom-floor", 7.02, 14.27, 0.4),
+    shopBlock("tentRoom-left-sofa", -2.23, 2.87, 1.88, 4.28, 1.45),
+    shopBlock("tentRoom-lounge-chair", -0.23, 2.92, 1.46, 2.42, 0.75),
+    shopBlock("tentRoom-counter", 0.69, 0.66, 2.1, 1.87, 1.46),
+    shopBlock("tentRoom-center-shelf", 1.52, -3.2, 1.18, 3.15, 1.25),
+    shopBlock("tentRoom-left-shelves", -2.9, -3.18, 0.8, 6.17, 1.9),
+    shopBlock("tentRoom-back-shelf", -0.91, -6.39, 0.61, 0.51, 4.39),
+    shopBlock("tentRoom-back-plant", 2.9, -5.91, 1.21, 1.01, 2.4),
+  ],
+  coffeeShop: [
+    shopFloor("coffeeShop-floor", 6.8, 6.8),
+    shopBlock("coffeeShop-left-counter", -2.7, 0, 1.1, 4.6, 2.2),
+    shopBlock("coffeeShop-back-counter", -0.55, -2.85, 4.25, 0.95, 2.2),
+    shopBlock("coffeeShop-stove", -2.48, 2.49, 1.33, 1.23, 1.82),
+    shopBlock("coffeeShop-fridge", 2.63, -2.46, 1.47, 1.3, 3.97),
+    shopBlock("coffeeShop-front-table", 1.19, 2.67, 1.55, 1.59, 1.4),
+    shopBlock("coffeeShop-front-chair-left", 0.36, 2.6, 0.98, 0.86, 1.46),
+    shopBlock("coffeeShop-front-chair-right", 2.07, 2.55, 0.93, 0.81, 1.46),
+    shopBlock("coffeeShop-back-table", 1.19, -0.72, 1.55, 1.59, 1.4),
+    shopBlock("coffeeShop-back-chair-left", 0.36, -0.78, 0.98, 0.86, 1.46),
+    shopBlock("coffeeShop-back-chair-right", 2.07, -0.7, 0.93, 0.81, 1.46),
+  ],
+  flowerShop: [
+    shopFloor("flowerShop-floor", 7.1, 6.78, 0.23),
+    shopBlock("flowerShop-left-shelves", -3.06, 0.1, 0.48, 5.65, 3.2),
+    shopBlock("flowerShop-back-display", 1.28, -2.64, 3.86, 0.72, 1.15),
+    shopBlock("flowerShop-back-planter", -1.97, -2.7, 1.18, 0.98, 2.33),
+    shopBlock("flowerShop-planter-a", -1.79, 0.58, 0.72, 0.7, 1.31),
+    shopBlock("flowerShop-planter-b", -1.93, 1.34, 0.81, 0.85, 0.98),
+    shopBlock("flowerShop-planter-c", -2.44, 2.48, 0.9, 1.52, 0.94),
+    shopBlock("flowerShop-planter-d", -1.93, -0.62, 0.81, 0.85, 0.98),
+    shopBlock("flowerShop-planter-e", -1.49, -0.05, 0.6, 0.62, 1.29),
+    shopBlock("flowerShop-planter-f", -1.79, -1.38, 0.72, 0.7, 1.31),
+  ],
+  musicShop: [
+    shopFloor("musicShop-floor", 7.1, 6.8, 0.2),
+    shopBlock("musicShop-back-shelf", -0.55, -2.7, 1.8, 0.9, 1.6),
+    shopBlock("musicShop-grand-piano", -0.45, -0.1, 4.2, 3.4, 2.2),
+    shopBlock("musicShop-left-display", -2.85, 1.85, 0.9, 1.5, 1.4),
+  ],
+};
+
+export function getShopGameplaySurfaces(
+  scene: SceneId,
+  overrides: Partial<Record<InteriorNpcLayoutId, InteriorNpcTransform>> = {},
+): readonly GameplaySurface[] {
+  const surfaces = SHOP_GAMEPLAY_SURFACES[scene] ?? [];
+  const npcSurfaces = resolveInteriorNpcLayoutsForScene(scene, overrides).map((npc) => {
+    const [width, depth, height] = npc.colliderSize.map((value) => value * npc.scaleMultiplier) as Vec3;
+    return {
+      id: npc.colliderId,
+      mode: "block" as const,
+      center: [npc.position[0], npc.position[1] + height / 2, npc.position[2]] as Vec3,
+      rotationY: npc.rotationY,
+      width,
+      depth,
+      height,
+      rampDirection: -1 as const,
+    };
+  });
+  return npcSurfaces.length > 0 ? [...surfaces, ...npcSurfaces] : surfaces;
+}
+
 export function getSuggestedGameplayCollider(assetId: TownAssetId): GameplayColliderConfig | null {
   const building = BUILDING_PRESETS[assetId];
   if (building) return config("block", building[0], building[2], building[1]);
@@ -72,6 +143,8 @@ export function getSuggestedGameplayCollider(assetId: TownAssetId): GameplayColl
   if (assetId === "railway") return config("platform", 6.0, 2.0, 0.1);
   if (assetId === "train-barrier") return config("block", 4.2, 0.4, 1.2);
   if (assetId === "train") return config("block", 8.5, 2.4, 3.2);
+  if (assetId === "music-shop-guitar-1" || assetId === "music-shop-guitar-2") return config("block", 0.8, 0.55, 1.8);
+  if (assetId === "music-shop-piano") return config("block", 2.4, 1.4, 1.4);
 
   if (assetId === "bench") return config("platform", 2.0, 0.8, 0.65);
   if (assetId === "bench-short") return config("platform", 1.2, 0.8, 0.65);
@@ -255,6 +328,14 @@ function isGameplayPositionBlocked(
 
 function config(mode: GameplayColliderConfig["mode"], width: number, depth: number, height: number): GameplayColliderConfig {
   return { mode, width, depth, height, offset: [0, 0, 0], rampDirection: -1 };
+}
+
+function shopBlock(id: string, x: number, z: number, width: number, depth: number, height: number): GameplaySurface {
+  return { id, mode: "block", center: [x, height / 2, z], rotationY: 0, width, depth, height, rampDirection: -1 };
+}
+
+function shopFloor(id: string, width: number, depth: number, top = 0): GameplaySurface {
+  return { id, mode: "platform", center: [0, top - 0.025, 0], rotationY: 0, width, depth, height: 0.05, rampDirection: -1 };
 }
 
 function rotateGameplayOffset(x: number, z: number, rotationY: number): [number, number] {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { townServicesByHotspotId } from "../data/townServices.ts";
+import { townServicesByHotspotId, townServicesById, type TownServiceId } from "../data/townServices.ts";
 import { getTodayDateKey, recordQuestEvent, useQuestStore } from "../game/questStore.ts";
 import { useTownProgressStore } from "../game/townProgressStore.ts";
 import {
@@ -10,8 +10,8 @@ import {
 } from "./townServiceFlow.ts";
 import { getTownServiceDailyChallenge } from "../data/townServices.ts";
 
-export function TownServiceModal({ hotspotId }: { hotspotId: string }) {
-  const service = townServicesByHotspotId[hotspotId];
+export function TownServiceModal({ hotspotId, serviceId }: { hotspotId: string; serviceId?: TownServiceId }) {
+  const service = serviceId ? townServicesById[serviceId] : townServicesByHotspotId[hotspotId];
   const [flow, setFlow] = useState(createTownServiceFlowState);
   const [dailyRewardEarned, setDailyRewardEarned] = useState<boolean | null>(null);
   const completeService = useTownProgressStore((state) => state.completeService);

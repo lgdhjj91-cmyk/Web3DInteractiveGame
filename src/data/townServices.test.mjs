@@ -20,6 +20,8 @@ const expectedServiceIds = [
   "snack-kiosk",
   "postcard-kiosk",
   "train",
+  "town-safety",
+  "business-advice",
 ];
 
 assert.deepEqual(townServices.map((service) => service.id), expectedServiceIds, "every requested building has one service");
@@ -43,13 +45,20 @@ for (const service of townServices) {
   assert.deepEqual(repeat, first, `${service.id} challenge selection is deterministic for a local date`);
   assert.ok(service.challenges.some((challenge) => challenge.id === first.id), `${service.id} daily challenge belongs to the service`);
 
-  const layoutItem = townLayoutItems.find((item) => item.hotspotId === service.hotspotId);
-  assert.ok(layoutItem, `${service.id} links to a placed town building`);
   const hotspot = hotspots.find((candidate) => candidate.id === service.hotspotId);
+  const layoutItem = townLayoutItems.find((item) => item.hotspotId === service.hotspotId);
+  assert.ok(layoutItem || hotspot?.scene === "tentRoom", `${service.id} links to its town building or Main Town NPC`);
   assert.equal(hotspot?.modal.variant, "townService", `${service.id} opens the shared service modal`);
 }
 
 assert.equal(Object.keys(townServicesById).length, townServices.length, "service lookup contains every definition");
+assert.equal(townServicesById["lost-found"].name, "Melody Music Shop", "the former misc-shop service is music themed");
+assert.equal(townServicesById["lost-found"].characterName, "Streamer", "the Music Shop quest belongs to the Streamer NPC");
+assert.ok(townServicesById["lost-found"].challenges.every((challenge) => /music|instrument|sound|note|rhythm|piano|guitar/i.test(challenge.prompt)), "every Music Shop challenge is music themed");
+assert.equal(townServicesById["town-safety"].hotspotId, "main-town-police", "the safety quest belongs to the Police NPC");
+assert.ok(townServicesById["town-safety"].challenges.every((challenge) => /safe|safety|cross|lost|help|emergency/i.test(challenge.prompt)), "Police challenges teach town safety");
+assert.equal(townServicesById["business-advice"].hotspotId, "main-town-business-man", "the business quest belongs to the Business Man NPC");
+assert.ok(townServicesById["business-advice"].challenges.every((challenge) => /budget|price|customer|receipt|change|spend/i.test(challenge.prompt)), "Business Man challenges teach practical business skills");
 assert.equal(townAchievements.length, 5, "the passport exposes five permanent achievements");
 assert.deepEqual(
   townAchievements.map((achievement) => achievement.id),

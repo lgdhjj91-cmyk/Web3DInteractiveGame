@@ -20,6 +20,7 @@ import { ENVIRONMENT_PALETTES, useEnvironmentStore } from "../store/environmentS
 import { registerGameFrameRenderer } from "../utils/gameFrameCapture";
 import { StickerPlacementController } from "./scene/StickerPlacementController";
 import { PlacedStickerLayer } from "./scene/PlacedStickerLayer";
+import { ShopInteriorScene } from "../scenes/ShopInteriorScene";
 
 declare global {
   interface Window {
@@ -79,6 +80,9 @@ export function GameCanvas() {
         {isRoom ? <RoomWorld /> : null}
         {activeScene === "tentRoom" ? <TentRoomScene /> : null}
         {activeScene === "campArea" ? <CampAreaScene /> : null}
+        {activeScene === "coffeeShop" ? <ShopInteriorScene shop="coffee" /> : null}
+        {activeScene === "flowerShop" ? <ShopInteriorScene shop="flower" /> : null}
+        {activeScene === "musicShop" ? <ShopInteriorScene shop="music" /> : null}
         {isTown ? <EditableSceneItems /> : null}
         {isTown ? <WorldFeatureObjects /> : null}
         {isTown ? <DailyCoins /> : null}

@@ -1,3 +1,80 @@
 {
-  "assets": []
+  "assets": [
+    {
+      "name": "Balloon Stand",
+      "url": "/models/custom/new/Balloon_Stand.glb"
+    },
+    {
+      "name": "Cloud",
+      "url": "/models/custom/new/Cloud.glb"
+    },
+    {
+      "name": "Cloud 2",
+      "url": "/models/custom/new/Cloud_2.glb"
+    },
+    {
+      "name": "Crops Beets",
+      "url": "/models/custom/new/Crops_Beets.glb"
+    },
+    {
+      "name": "Crops Corn",
+      "url": "/models/custom/new/Crops_Corn.glb"
+    },
+    {
+      "name": "Crops GreenPlants",
+      "url": "/models/custom/new/Crops_GreenPlants.glb"
+    },
+    {
+      "name": "Crops Wheat",
+      "url": "/models/custom/new/Crops_Wheat.glb"
+    },
+    {
+      "name": "Decoration FlowerBox",
+      "url": "/models/custom/new/Decoration_FlowerBox.glb"
+    },
+    {
+      "name": "Fence Field",
+      "url": "/models/custom/new/Fence_Field.glb"
+    },
+    {
+      "name": "Field",
+      "url": "/models/custom/new/Field.glb"
+    },
+    {
+      "name": "House 1Room Blue",
+      "url": "/models/custom/new/House_1Room_Blue.glb"
+    },
+    {
+      "name": "House 1Room Pink",
+      "url": "/models/custom/new/House_1Room_Pink.glb"
+    },
+    {
+      "name": "House 1Room Yellow",
+      "url": "/models/custom/new/House_1Room_Yellow.glb"
+    },
+    {
+      "name": "Latern Path",
+      "url": "/models/custom/new/Latern_Path.glb"
+    },
+    {
+      "name": "Lighthouse",
+      "url": "/models/custom/new/Lighthouse.glb"
+    },
+    {
+      "name": "PoliceStation 1Light",
+      "url": "/models/custom/new/PoliceStation_1Light.glb"
+    },
+    {
+      "name": "StoneX1",
+      "url": "/models/custom/new/StoneX1.glb"
+    },
+    {
+      "name": "Tree Green Big X3Crowns Dark",
+      "url": "/models/custom/new/Tree_Green_Big_x3Crowns_Dark.glb"
+    },
+    {
+      "name": "Windmill Blue",
+      "url": "/models/custom/new/Windmill_Blue.glb"
+    }
+  ]
 }

@@ -61,6 +61,9 @@ export type TownAssetId =
   | "ice-cream-cart"
   | "kiosk-shop"
   | "misc-shop"
+  | "music-shop-guitar-1"
+  | "music-shop-guitar-2"
+  | "music-shop-piano"
   | "hospital"
   | "hotel"
   | "bunny-balloon"
@@ -144,6 +147,9 @@ export const buildAssetIds = [
   "ice-cream-cart",
   "kiosk-shop",
   "misc-shop",
+  "music-shop-guitar-1",
+  "music-shop-guitar-2",
+  "music-shop-piano",
   "hospital",
   "hotel",
   "bunny-balloon",
@@ -181,11 +187,11 @@ export const townAssetRegistry = {
   "stall-red": model("stall-red", "Red Stall", "/models/stall-red.glb", [1.22, 1.22, 1.22], "#fff2df", 0.05),
   "stall-green": model("stall-green", "Green Stall", "/models/stall-green.glb", [1.18, 1.18, 1.18], "#fff2df", 0.05),
   "stall-bench": model("stall-bench", "Craft Table", "/models/stall-bench.glb", [1.05, 1.05, 1.05], "#fff0df", 0.06),
-  cow: fbx("cow", "Cow", "/models/cow.fbx", [1.18, 1.18, 1.18], "#fff5df", 0.04),
-  sheep: fbx("sheep", "Sheep", "/models/sheep.fbx", [1.02, 1.02, 1.02], "#fff5df", 0.04),
+  cow: primitive("cow", "Cow", [1.18, 1.18, 1.18], "#fff5df", 0.04),
+  sheep: primitive("sheep", "Sheep", [1.02, 1.02, 1.02], "#fff5df", 0.04),
   pig: model("pig", "Pig", "/models/town-expansion/Pig.glb", [1, 1, 1], "#fff5df", 0.02),
   chicken: model("chicken", "Chicken", "/models/town-expansion/Chicken.glb", [1.15, 1.15, 1.15], "#fff5df", 0.02),
-  llama: fbx("llama", "Llama", "/models/llama.fbx", [1.08, 1.08, 1.08], "#fff5df", 0.04),
+  llama: primitive("llama", "Llama", [1.08, 1.08, 1.08], "#fff5df", 0.04),
   gallery: model("gallery", "Gallery", "/models/gallery-frame.glb", [1.2, 1.2, 1.2], "#fff5df", 0.08, { role: "gallery" }),
   signboard: model("signboard", "Signboard", "/models/park-info-board.glb", [1.08, 1.08, 1.08], "#fff2df", 0.08),
   "display-frame": model("display-frame", "Display Frame", "/models/gallery-frame.glb", [0.92, 0.92, 0.92], "#f4f3ee", 0.12, {
@@ -229,6 +235,9 @@ export const townAssetRegistry = {
   "ice-cream-cart": model("ice-cream-cart", "Ice Cream Cart", "/models/town-expansion/IceCreamCart.glb", [1, 1, 1], "#fff5ed", 0.01),
   "kiosk-shop": model("kiosk-shop", "Kiosk Shop", "/models/town-expansion/Kiosk_Shop.glb", [0.85, 0.85, 0.85], "#fff5ed", 0.02),
   "misc-shop": model("misc-shop", "Corner Shop", "/models/town-expansion/Misc_Shop_1.glb", [1, 1, 1], "#fff5ed", 0.02),
+  "music-shop-guitar-1": model("music-shop-guitar-1", "Music Shop Guitar 1", "/models/music-shop/guitar1.glb", [1, 1, 1], "#fff5ed", 0.01),
+  "music-shop-guitar-2": model("music-shop-guitar-2", "Music Shop Guitar 2", "/models/music-shop/guitar2.glb", [1, 1, 1], "#fff5ed", 0.01),
+  "music-shop-piano": model("music-shop-piano", "Music Shop Piano", "/models/music-shop/piano.glb", [1, 1, 1], "#fff5ed", 0.01),
   hospital: model("hospital", "Hospital", "/models/town-expansion/Hospital.glb", [0.92, 0.92, 0.92], "#f4fbff", 0.02),
   hotel: model("hotel", "Hotel", "/models/town-expansion/Hotel.glb", [0.92, 0.92, 0.92], "#fff5ed", 0.02),
   "bunny-balloon": model("bunny-balloon", "Flying Bunny Balloon", "/models/town-expansion/White_BunnyBalloon-Flying.glb", [1, 1, 1], "#ffffff", 0.01),

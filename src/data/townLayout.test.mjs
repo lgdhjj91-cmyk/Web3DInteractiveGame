@@ -73,6 +73,11 @@ assert.equal(townLayoutItems.find((item) => item.id === "plaza-fountain")?.scale
 assert.equal(townLayoutItems.find((item) => item.id === "plaza-bench-west")?.scale[0], 1.23);
 assert.equal(townLayoutItems.find((item) => item.id === "main-welcome-tent")?.scale[0], 1.35);
 assert.equal(townLayoutItems.find((item) => item.id === "market-stalls-large")?.scale[0], 1.56);
+assert.deepEqual(
+  townLayoutItems.find((item) => item.id === "market-collab-shop")?.metadata?.gameplayCollider,
+  { mode: "block", width: 1, depth: 1.4, height: 1.8, offset: [0, 0, 0], rampDirection: -1 },
+  "authored collision edits become runtime defaults",
+);
 assert.ok((natureIsland?.scale[0] ?? 0) >= 7, "nature backdrop is large enough to make the character feel small");
 assert.ok((natureIsland?.scale[0] ?? 0) >= 11, "nature uses the approved larger admin default");
 assert.equal(natureIsland?.position[1], -7.815, "nature height matches the approved admin default");
@@ -91,10 +96,18 @@ assert.equal(townLayoutItems.find((item) => item.id === "main-welcome-tent")?.as
 assert.ok(townLayoutItems.some((item) => item.assetId === "gate-bubbles" && item.zone === "entrance"), "the town entrance uses Gate Bubbles");
 
 const shoppingStreet = townLayoutItems.filter((item) => item.zone === "shopping_street");
-for (const assetId of ["coffee-shop", "umbrella-purple", "umbrella-yellow", "gardening-shop", "ice-cream-cart", "misc-shop", "hospital", "hotel", "bunny-balloon", "stone-path-cross", "stone-long", "light-chain"]) {
+for (const assetId of ["coffee-shop", "umbrella-purple", "umbrella-yellow", "gardening-shop", "ice-cream-cart", "misc-shop", "music-shop-guitar-1", "music-shop-guitar-2", "music-shop-piano", "hospital", "hotel", "bunny-balloon", "stone-path-cross", "stone-long", "light-chain"]) {
   assert.ok(shoppingStreet.some((item) => item.assetId === assetId), `${assetId} is composed into the shopping street`);
 }
-assert.equal(shoppingStreet.filter((item) => item.assetId === "kiosk-shop").length, 3, "the street uses three kiosk shops");
+for (const assetId of ["music-shop-guitar-1", "music-shop-guitar-2"]) {
+  assert.ok((shoppingStreet.find((item) => item.assetId === assetId)?.scale[0] ?? 0) >= 1.4, `${assetId} reads clearly beside the shop entrance`);
+}
+assert.ok((shoppingStreet.find((item) => item.assetId === "music-shop-piano")?.position[2] ?? 99) < 16, "the exterior piano stays clear of the yellow umbrella");
+const policeStation = shoppingStreet.find((item) => item.id === "street-kiosk-a");
+assert.equal(policeStation?.assetId, "custom-model", "the highlighted kiosk uses the supplied police-station model");
+assert.equal(policeStation?.metadata?.modelUrl, "/models/custom/new/PoliceStation_1Light.glb", "the police-station model loads from the Build catalog");
+assert.equal(policeStation?.hotspotId, "service-kiosk-news", "replacing the kiosk keeps its existing service interaction");
+assert.equal(shoppingStreet.filter((item) => item.assetId === "kiosk-shop").length, 2, "the other two kiosk shops remain unchanged");
 
 const railwayDistrict = townLayoutItems.filter((item) => item.zone === "rail_station");
 for (const assetId of ["railway", "railway-tunnel", "train-barrier", "train", "train-station", "train-station-floor"]) {

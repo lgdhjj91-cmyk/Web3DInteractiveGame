@@ -128,7 +128,7 @@ Add `COMPLETE_TOWN_SERVICE` and `COMPLETE_ANIMAL_ERRAND` events to the existing 
 3. Quest tests cover the two new event types and metadata matching.
 4. UI contract tests assert modal routing, accessible status text, achievement mounting, and animal errand controls.
 5. Full Node test suite, TypeScript build, and Vite production build must pass.
-6. Browser QA must walk from the town spawn to at least Coffee Shop, Hospital, an animal, and Train Station; complete a service; verify quest/coin feedback; accept and progress an animal errand; review the passport; inspect desktop and mobile layouts; and capture a screenshot for visual comparison against the existing Pastel Plaza style.
+6. Browser QA must walk from the town spawn to at least Coffee Shop, Hospital, an animal, and Train Station; complete a service; verify quest/coin feedback; accept and progress an animal errand; review the passport; inspect desktop and mobile layouts; and capture a screenshot for visual comparison against the existing Relax Town style.
 
 ## Scope Boundaries
 

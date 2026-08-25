@@ -25,7 +25,7 @@ export async function captureScreenshot(source: HTMLCanvasElement, frame: PhotoF
     context.fillStyle = "#796e63";
     context.font = `${Math.max(18, border * 0.52)}px system-ui, sans-serif`;
     context.textAlign = "center";
-    context.fillText("My Pastel Plaza", output.width / 2, output.height - border * 0.62);
+    context.fillText("My Relax Town", output.width / 2, output.height - border * 0.62);
   }
 
   const blob = await new Promise<Blob>((resolve, reject) => output.toBlob((value) => value ? resolve(value) : reject(new Error("Screenshot could not be encoded.")), "image/png"));

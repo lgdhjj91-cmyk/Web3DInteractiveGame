@@ -43,7 +43,7 @@ export const animalErrands: AnimalErrandDefinition[] = [
     serviceId: "train",
     title: "Lumi's Timetable",
     request: "The station board is too far away for even my tall view. Could you check a route with Jun?",
-    activeHint: "Complete a fresh route check at Pastel Plaza Station, then return to Lumi.",
+    activeHint: "Complete a fresh route check at Relax Town Station, then return to Lumi.",
     readyMessage: "Hi again! Which platform did the timetable point toward?",
     thanks: "Perfect. Now I can daydream about the journey without missing the train.",
   },

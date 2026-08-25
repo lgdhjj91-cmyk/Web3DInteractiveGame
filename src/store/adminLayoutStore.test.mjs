@@ -9,6 +9,7 @@ import {
   getAdminLayoutTransform,
   isAdminPasswordAccepted,
   isAdminSessionUnlocked,
+  loadAdminLayoutContent,
   rememberAdminSession,
   resetAdminLayoutTransform,
   saveAdminLayoutTransform,
@@ -17,6 +18,8 @@ import {
   useAdminLayoutStore,
 } from "./adminLayoutStore.ts";
 import { AUTHORED_ADMIN_TRANSFORMS } from "../data/authoredAdminTransforms.ts";
+import { getInteriorNpcAdminTransform } from "../data/interiorNpcLayout.ts";
+import { createLayoutExportJson } from "../components/ui/layoutExport.ts";
 
 const defaults = createDefaultAdminLayoutContent();
 
@@ -45,6 +48,12 @@ class MemorySessionStorage {
 }
 
 const sessionStorage = new MemorySessionStorage();
+const legacyLayoutStorage = new MemorySessionStorage();
+legacyLayoutStorage.setItem("pastel-plaza-admin-layout:v2", JSON.stringify({
+  passwordHash: null,
+  overrides: { "town-tree-1": { position: [-29.195, 0, 10.105], rotationY: -0.35, scaleMultiplier: 1.5 } },
+}));
+assert.deepEqual(loadAdminLayoutContent(legacyLayoutStorage).overrides, {}, "legacy editor overrides do not stack on the newly baked defaults");
 assert.equal(isAdminPasswordAccepted("pastel-town", "pastel-town"), true, "the configured frontend password unlocks Admin");
 assert.equal(isAdminPasswordAccepted("wrong", "pastel-town"), false, "a different password is rejected");
 assert.equal(isAdminPasswordAccepted("", ""), false, "a missing environment password never unlocks Admin");
@@ -61,6 +70,19 @@ assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-whiteboard"), "the room whiteboa
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-wall-frame-left"), "the left wall frame is admin editable");
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-wall-frame-right"), "the right wall frame is admin editable");
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("room-photo-frame"), "the photo frame is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("main-town-police"), "the Main Town police NPC is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("main-town-business-man"), "the Main Town business NPC is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("coffee-shop-chef"), "the Coffee Shop chef NPC is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("flower-shop-farmer"), "the Flower Shop farmer NPC is admin editable");
+assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("music-shop-streamer"), "the Music Shop streamer NPC is admin editable");
+for (const exitId of ["room-exit", "tent-exit", "camp-exit", "coffee-shop-exit", "flower-shop-exit", "music-shop-exit"]) {
+  assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes(exitId), `${exitId} is admin editable`);
+}
+assert.deepEqual(
+  getInteriorNpcAdminTransform("music-shop-streamer", {}),
+  { position: [1, 0.2, -0.5], rotationY: Math.PI / 4, scaleMultiplier: 1.6 },
+  "Streamer uses the approved Admin defaults",
+);
 assert.equal(ADMIN_LAYOUT_ASSET_IDS.includes("camp-cow"), false, "roaming animals retain their gameplay behavior");
 assert.equal(ADMIN_LAYOUT_ASSET_IDS.includes("camp-chicken"), false, "the roaming chicken retains its gameplay behavior");
 assert.ok(ADMIN_LAYOUT_ASSET_IDS.includes("street-coffee-shop"), "new street buildings are editable without paying coins");
@@ -86,6 +108,26 @@ const nature = resolvedItems.find((item) => item.id === "camp-nature-island");
 assert.deepEqual(nature?.position, [-41.5, -4.2, 48], "the nature position can be edited locally");
 assert.deepEqual(nature?.rotation, [0, 2.6, 0], "the nature turn can be edited locally");
 assert.ok(nature?.scale.every((value) => Math.abs(value - 12.88) < 0.0001), "size scales from the authored asset scale");
+
+const collabShopTransform = getAdminLayoutTransform("market-collab-shop", {});
+const collabShopCollider = {
+  mode: "block",
+  width: 5.2,
+  depth: 3.4,
+  height: 3.8,
+  offset: [0.4, 0.1, -0.6],
+  rampDirection: -1,
+};
+const adjustedCollabShop = saveAdminLayoutTransform(protectedContent, "market-collab-shop", {
+  ...collabShopTransform,
+  gameplayCollider: collabShopCollider,
+});
+const adjustedCollabShopItem = applyAdminLayoutOverrides(townLayoutItems, adjustedCollabShop.overrides)
+  .find((item) => item.id === "market-collab-shop");
+const exportedCollabShop = JSON.parse(createLayoutExportJson([], adjustedCollabShop.overrides));
+
+assert.deepEqual(adjustedCollabShopItem?.metadata?.gameplayCollider, collabShopCollider, "a Town asset collision override reaches the runtime layout");
+assert.deepEqual(exportedCollabShop.adminOverrides["market-collab-shop"].gameplayCollider, collabShopCollider, "a Town asset collision override is included in the layout JSON export");
 
 const resetNature = resetAdminLayoutTransform(movedNature, "camp-nature-island");
 assert.deepEqual(resetNature.overrides, {}, "reset removes only the selected asset override");
@@ -122,6 +164,21 @@ const invalidWhiteboard = saveAdminLayoutTransform(protectedContent, "room-white
   scaleMultiplier: 0,
 });
 assert.equal(invalidWhiteboard, protectedContent, "zero-size room transforms are rejected");
+
+const defaultPolice = getAdminLayoutTransform("main-town-police", {});
+assert.deepEqual(defaultPolice, { position: [2.06, 0.48, -5.74], rotationY: 0, scaleMultiplier: 1 }, "Police Reset restores the approved Admin transform");
+const defaultBusinessMan = getAdminLayoutTransform("main-town-business-man", {});
+assert.deepEqual(defaultBusinessMan, { position: [-1, 0.4, 5], rotationY: Math.PI / 2, scaleMultiplier: 1 }, "Business Man Reset restores the approved Admin transform");
+const movedPolice = saveAdminLayoutTransform(protectedContent, "main-town-police", {
+  position: [-1.2, 0.18, -3.1],
+  rotationY: 2.5,
+  scaleMultiplier: 1.1,
+});
+assert.deepEqual(
+  getAdminLayoutTransform("main-town-police", movedPolice.overrides),
+  { position: [-1.2, 0.18, -3.1], rotationY: 2.5, scaleMultiplier: 1.1 },
+  "saved NPC transforms resolve through the existing Admin layout store",
+);
 
 for (const [assetId, transform] of Object.entries(AUTHORED_ADMIN_TRANSFORMS)) {
   const authored = getAdminLayoutTransform(assetId, {});

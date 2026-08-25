@@ -15,7 +15,7 @@
 - Wrong challenge answers are retryable and never remove currency or progress.
 - A service grants at most one coin, one stamp, and one quest event per local day.
 - Animal errands require accepting first, completing the linked service afterward, and returning to claim.
-- Extend the established Pastel Plaza visual system; do not introduce a new theme or new 3D assets.
+- Extend the established Relax Town visual system; do not introduce a new theme or new 3D assets.
 - Do not overwrite unrelated worktree changes.
 
 ---
@@ -255,7 +255,7 @@ At a mobile viewport, verify buttons remain readable and touchable, modal conten
 
 - [ ] **Step 5: Visual comparison and cleanup**
 
-Capture the new service modal and passport. Inspect them alongside the existing Pastel Plaza screenshot with `view_image`; record at least five comparison points covering typography, palette, spacing, control geometry, and responsive behavior. Remove temporary QA artifacts not requested for delivery.
+Capture the new service modal and passport. Inspect them alongside the existing Relax Town screenshot with `view_image`; record at least five comparison points covering typography, palette, spacing, control geometry, and responsive behavior. Remove temporary QA artifacts not requested for delivery.
 
 - [ ] **Step 6: Review diff scope**
 

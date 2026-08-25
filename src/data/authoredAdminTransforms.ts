@@ -1,9 +1,11 @@
+import type { GameplayColliderConfig } from "../game/gameplaySurfaces.ts";
 import type { Vec3 } from "../types";
 
 export type AuthoredAdminTransform = {
   position: Vec3;
   rotationY: number;
   scaleMultiplier: number;
+  gameplayCollider?: GameplayColliderConfig | { mode: "none" };
 };
 export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTransform>> = {
   "entrance-arch-left": {
@@ -26,21 +28,21 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "entrance-bench-left": {
     "position": [
-      -5.952,
+      -5.878,
       0,
-      3.221
+      3.303
     ],
     "rotationY": 1.7462717297904065,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1.5
   },
   "entrance-bench-right": {
     "position": [
-      -6.281,
+      -6.647,
       0,
-      2.66
+      2.59
     ],
     "rotationY": 3.14253513138587,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1.5
   },
   "contact-sign": {
     "position": [
@@ -67,7 +69,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       1.344
     ],
     "rotationY": -0.2,
-    "scaleMultiplier": 2
+    "scaleMultiplier": 2,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 4,
+      "depth": 4,
+      "height": 0.8,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "plaza-bench-west": {
     "position": [
@@ -134,12 +148,24 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "market-collab-shop": {
     "position": [
-      10.206,
+      10.306,
       0,
       -2.315
     ],
     "rotationY": 2.924526054519258,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 1,
+      "depth": 1.4,
+      "height": 1.8,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "market-stalls-large": {
     "position": [
@@ -148,7 +174,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       1.15
     ],
     "rotationY": 2.65,
-    "scaleMultiplier": 1.3
+    "scaleMultiplier": 1.3,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 1,
+      "depth": 1,
+      "height": 0.8,
+      "offset": [
+        -1,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "market-stall-red": {
     "position": [
@@ -157,7 +195,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       2.955
     ],
     "rotationY": 2.45,
-    "scaleMultiplier": 1.3
+    "scaleMultiplier": 1.3,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 1.5,
+      "depth": 1.5,
+      "height": 1.8,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "market-stall-green": {
     "position": [
@@ -166,7 +216,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       -1.249
     ],
     "rotationY": 2.72,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 1.5,
+      "depth": 1.1,
+      "height": 1.3,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "market-stall-basic": {
     "position": [
@@ -175,7 +237,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       5.102
     ],
     "rotationY": -0.19380136014145033,
-    "scaleMultiplier": 1.3
+    "scaleMultiplier": 1.3,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 1,
+      "depth": 1.5,
+      "height": 0.7,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "market-print-table": {
     "position": [
@@ -184,7 +258,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       3.928
     ],
     "rotationY": 1.2897285040537299,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1,
+    "gameplayCollider": {
+      "mode": "platform",
+      "width": 0.5,
+      "depth": 1,
+      "height": 0.2,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rampDirection": -1
+    }
   },
   "market-cart": {
     "position": [
@@ -260,9 +346,9 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "camp-rock-wide": {
     "position": [
-      -30.4,
+      -30.865,
       0,
-      11.6
+      11.34
     ],
     "rotationY": -0.35,
     "scaleMultiplier": 1
@@ -328,7 +414,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       -9.023
     ],
     "rotationY": 1.8807318953640495,
-    "scaleMultiplier": 3
+    "scaleMultiplier": 3,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 3,
+      "depth": 0.1,
+      "height": 1,
+      "offset": [
+        0,
+        0,
+        -1
+      ],
+      "rampDirection": -1
+    }
   },
   "village-hedge": {
     "position": [
@@ -402,6 +500,33 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
     "rotationY": 1.5707963267948966,
     "scaleMultiplier": 1
   },
+  "street-music-guitar-1": {
+    "position": [
+      27.383,
+      0,
+      16.349
+    ],
+    "rotationY": 0,
+    "scaleMultiplier": 1
+  },
+  "street-music-guitar-2": {
+    "position": [
+      27.387,
+      0,
+      20.353
+    ],
+    "rotationY": 0,
+    "scaleMultiplier": 1
+  },
+  "street-music-piano": {
+    "position": [
+      24.432,
+      0,
+      14.785
+    ],
+    "rotationY": 0,
+    "scaleMultiplier": 1
+  },
   "street-kiosk-a": {
     "position": [
       37.227,
@@ -431,9 +556,9 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "street-kiosk-b": {
     "position": [
-      25.714,
+      25.435,
       0,
-      40.35
+      38.184
     ],
     "rotationY": 1.5707963267948966,
     "scaleMultiplier": 1
@@ -458,12 +583,12 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "street-umbrella-purple": {
     "position": [
-      26.245,
+      23.883,
       0,
-      15.158
+      14.304
     ],
     "rotationY": 0.2,
-    "scaleMultiplier": 1.5
+    "scaleMultiplier": 2.25
   },
   "street-umbrella-yellow": {
     "position": [
@@ -476,9 +601,9 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "street-bunny-balloon": {
     "position": [
-      24.362,
+      20.774,
       0,
-      14.064
+      18.209
     ],
     "rotationY": 0.15,
     "scaleMultiplier": 1
@@ -683,48 +808,48 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "town-tree-0": {
     "position": [
-      -23.496,
+      -29.136,
       0,
-      11.484
+      12.786
     ],
     "rotationY": 0.2,
     "scaleMultiplier": 1
   },
   "town-tree-1": {
     "position": [
-      -25.151,
+      -29.195,
       0,
-      8.475
+      10.105
     ],
     "rotationY": -0.35,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1.5
   },
   "town-tree-2": {
     "position": [
-      -19.457,
+      -19.776,
       0,
-      18.928
+      22.869
     ],
     "rotationY": 0.4,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 2
   },
   "town-tree-3": {
     "position": [
-      -23.979,
+      -22.984,
       0,
-      19.893
+      24.97
     ],
     "rotationY": -0.22,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1.5
   },
   "town-tree-4": {
     "position": [
-      -27.203,
+      -27.936,
       0,
-      12.701
+      11.623
     ],
     "rotationY": 0.1,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 2
   },
   "town-tree-5": {
     "position": [

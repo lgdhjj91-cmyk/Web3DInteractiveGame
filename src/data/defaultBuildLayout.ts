@@ -32,7 +32,19 @@ export const DEFAULT_BUILD_OBJECTS = [
     ],
     "label": "Wooden Deer",
     "metadata": {
-      "buildCost": 2
+      "buildCost": 2,
+      "gameplayCollider": {
+        "mode": "block",
+        "width": 1,
+        "depth": 1,
+        "height": 2,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
     }
   },
   {
@@ -908,7 +920,19 @@ export const DEFAULT_BUILD_OBJECTS = [
     "label": "Stone Path Straight 2",
     "metadata": {
       "buildCost": 0,
-      "copyBaseLabel": "Stone Path Straight"
+      "copyBaseLabel": "Stone Path Straight",
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 2,
+        "depth": 1,
+        "height": 0.1,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
     }
   },
   {
@@ -1074,13 +1098,13 @@ export const DEFAULT_BUILD_OBJECTS = [
     "id": "3c2f6009-d44c-4f85-a528-e7b768dd7915",
     "assetId": "stone-path-straight",
     "position": [
-      31.132,
+      25.143,
       -2,
-      45.219
+      45.141
     ],
     "rotation": [
       0,
-      0,
+      -1.572,
       0
     ],
     "scale": [
@@ -1303,7 +1327,11 @@ export const DEFAULT_BUILD_OBJECTS = [
         "width": 5.35,
         "depth": 6,
         "height": 2,
-        "offset": [0, 2, 0],
+        "offset": [
+          0,
+          2,
+          0
+        ],
         "rampDirection": -1
       }
     }
@@ -1335,7 +1363,11 @@ export const DEFAULT_BUILD_OBJECTS = [
         "width": 5.35,
         "depth": 6,
         "height": 2,
-        "offset": [0, 2, 0],
+        "offset": [
+          0,
+          2,
+          0
+        ],
         "rampDirection": -1
       }
     }
@@ -1404,6 +1436,1885 @@ export const DEFAULT_BUILD_OBJECTS = [
     "metadata": {
       "buildCost": 0
     }
+  },
+  {
+    "id": "9189275e-9045-40f1-974b-9749be17540d",
+    "assetId": "custom-model",
+    "position": [
+      25.97649096669271,
+      0,
+      39.53029497926552
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Balloon Stand",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Balloon Stand",
+      "modelUrl": "/models/custom/new/Balloon_Stand.glb"
+    }
+  },
+  {
+    "id": "0f75637d-219d-4cf0-9f1d-5e278b776d84",
+    "assetId": "stone-path-corner",
+    "position": [
+      31.109,
+      -2,
+      45.133
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Stone Path Corner",
+    "metadata": {
+      "buildCost": 0
+    }
+  },
+  {
+    "id": "a074621f-95d9-4dbe-994a-009762f42fb2",
+    "assetId": "stone-path-straight",
+    "position": [
+      19.275,
+      -2,
+      45.163
+    ],
+    "rotation": [
+      0,
+      -1.572,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Stone Path Straight 8",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Stone Path Straight"
+    }
+  },
+  {
+    "id": "f8a8c379-20ec-46d0-9b2a-71fc29e6fafc",
+    "assetId": "stone-path-straight",
+    "position": [
+      13.337,
+      -2,
+      45.179
+    ],
+    "rotation": [
+      0,
+      -1.572,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Stone Path Straight 9",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Stone Path Straight"
+    }
+  },
+  {
+    "id": "4a4f9a9d-e4f1-4b07-9415-ba6c43233f9c",
+    "assetId": "stone-path-straight",
+    "position": [
+      7.4,
+      -2,
+      45.13
+    ],
+    "rotation": [
+      0,
+      -1.572,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Stone Path Straight 10",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Stone Path Straight"
+    }
+  },
+  {
+    "id": "7fdbdfae-4245-4989-a90b-ff0ecb98db08",
+    "assetId": "stone-path-straight",
+    "position": [
+      1.392,
+      -2,
+      45.146
+    ],
+    "rotation": [
+      0,
+      -1.572,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Stone Path Straight 11",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Stone Path Straight"
+    }
+  },
+  {
+    "id": "4c68b468-6dbb-4470-8f86-48536ef14fae",
+    "assetId": "stone-path-end",
+    "position": [
+      -4.279,
+      -2,
+      45.117
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Stone Path End",
+    "metadata": {
+      "buildCost": 0
+    }
+  },
+  {
+    "id": "69f01fd9-631b-4039-aaca-d3d11c3faeda",
+    "assetId": "grass-floor",
+    "position": [
+      -4.284,
+      -2,
+      39.246
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor",
+    "metadata": {
+      "buildCost": 0
+    }
+  },
+  {
+    "id": "fe5a7e33-965e-401f-98ac-3ba6d0434a78",
+    "assetId": "grass-floor",
+    "position": [
+      1.66,
+      -2,
+      39.167
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 4",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "00817873-7e37-4fce-a4a4-3195e804244b",
+    "assetId": "grass-floor",
+    "position": [
+      7.629,
+      -2,
+      39.193
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 5",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "4e7ddbe4-1833-4e97-9246-0f03fc03e33d",
+    "assetId": "grass-floor",
+    "position": [
+      12.633,
+      -2,
+      39.2
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 6",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "90836630-e992-4c73-8cc0-d8221d365f19",
+    "assetId": "grass-floor",
+    "position": [
+      12.622,
+      -2,
+      33.241
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 7",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "15f523db-8f54-4503-99e2-c995417c2e2c",
+    "assetId": "grass-floor",
+    "position": [
+      6.64,
+      -2,
+      33.241
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 8",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "422cb09b-68d6-45e4-a34f-8cb69e65a056",
+    "assetId": "grass-floor",
+    "position": [
+      0.798,
+      -2,
+      33.229
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 9",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "6814093a-e8c0-4d7a-bb24-3e619d6bbdc7",
+    "assetId": "grass-floor",
+    "position": [
+      -4.265,
+      -2,
+      33.238
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Grass Floor 10",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Grass Floor"
+    }
+  },
+  {
+    "id": "c635fd5b-3474-44ac-a681-128f954a9b12",
+    "assetId": "custom-model",
+    "position": [
+      19.991,
+      0,
+      29.45
+    ],
+    "rotation": [
+      0,
+      4.71238898038469,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "House 1Room Blue",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "House 1Room Blue",
+      "modelUrl": "/models/custom/new/House_1Room_Blue.glb",
+      "gameplayCollider": {
+        "mode": "block",
+        "width": 3,
+        "depth": 3,
+        "height": 2,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
+    }
+  },
+  {
+    "id": "297c69c4-bf18-4e5c-a4a4-ea3a4659c0a6",
+    "assetId": "custom-model",
+    "position": [
+      19.938,
+      0,
+      34.155
+    ],
+    "rotation": [
+      0,
+      4.71238898038469,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "House 1Room Pink",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "House 1Room Pink",
+      "modelUrl": "/models/custom/new/House_1Room_Pink.glb",
+      "gameplayCollider": {
+        "mode": "block",
+        "width": 3,
+        "depth": 2,
+        "height": 2,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
+    }
+  },
+  {
+    "id": "d887d72a-bddc-49d5-bc75-80cedc5f1bef",
+    "assetId": "custom-model",
+    "position": [
+      19.692,
+      0,
+      38.867
+    ],
+    "rotation": [
+      0,
+      4.71238898038469,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "House 1Room Yellow",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "House 1Room Yellow",
+      "modelUrl": "/models/custom/new/House_1Room_Yellow.glb",
+      "gameplayCollider": {
+        "mode": "block",
+        "width": 3,
+        "depth": 3,
+        "height": 2,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
+    }
+  },
+  {
+    "id": "7a68fe40-583f-4307-980c-8cf9de7f6bba",
+    "assetId": "path-stone",
+    "position": [
+      17.721,
+      0,
+      34.136
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.9,
+      0.08,
+      0.56
+    ],
+    "label": "Cream Path Tile",
+    "metadata": {
+      "buildCost": 0
+    }
+  },
+  {
+    "id": "dbee32a7-e832-44d3-a109-a8dacecef58a",
+    "assetId": "path-stone",
+    "position": [
+      16.524,
+      0,
+      34.097
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.9,
+      0.08,
+      0.56
+    ],
+    "label": "Cream Path Tile 9",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Cream Path Tile"
+    }
+  },
+  {
+    "id": "b8f97a84-ee71-450d-bdf2-0be99ad90b7b",
+    "assetId": "path-stone",
+    "position": [
+      17.437,
+      0,
+      38.837
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.9,
+      0.08,
+      0.56
+    ],
+    "label": "Cream Path Tile 10",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Cream Path Tile"
+    }
+  },
+  {
+    "id": "db2d4d79-7534-4e2b-a731-4635f5bcb106",
+    "assetId": "path-stone",
+    "position": [
+      16.546,
+      0,
+      38.826
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.9,
+      0.08,
+      0.56
+    ],
+    "label": "Cream Path Tile 11",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Cream Path Tile"
+    }
+  },
+  {
+    "id": "2d5aefe0-db89-4f56-9211-01b292657382",
+    "assetId": "path-stone",
+    "position": [
+      16.569,
+      0,
+      29.49
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.9,
+      0.08,
+      0.56
+    ],
+    "label": "Cream Path Tile 12",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Cream Path Tile"
+    }
+  },
+  {
+    "id": "0e7e2541-873a-4538-bea3-67f8fb0f1c22",
+    "assetId": "path-stone",
+    "position": [
+      17.712,
+      0,
+      29.46
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.9,
+      0.08,
+      0.56
+    ],
+    "label": "Cream Path Tile 13",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Cream Path Tile"
+    }
+  },
+  {
+    "id": "a1d1fb58-f766-4bae-897a-91e2f7fba23a",
+    "assetId": "path-stone-glb",
+    "position": [
+      15.253,
+      -0.16,
+      38.994
+    ],
+    "rotation": [
+      0,
+      1.605702911834783,
+      0
+    ],
+    "scale": [
+      5,
+      5,
+      5
+    ],
+    "label": "Small Stone Path",
+    "metadata": {
+      "buildCost": 0
+    }
+  },
+  {
+    "id": "fa851a45-ca7c-4fa4-b64b-bb9a2095df5e",
+    "assetId": "path-stone-glb",
+    "position": [
+      15.189,
+      -0.16,
+      33.746
+    ],
+    "rotation": [
+      0,
+      1.605702911834783,
+      0
+    ],
+    "scale": [
+      5,
+      5,
+      5
+    ],
+    "label": "Small Stone Path 1",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Small Stone Path"
+    }
+  },
+  {
+    "id": "c556b5e4-9d43-4e19-bdfd-4b40c27cf58c",
+    "assetId": "path-stone-glb",
+    "position": [
+      11.453,
+      -0.16,
+      30.692
+    ],
+    "rotation": [
+      0,
+      3.159045946109736,
+      0
+    ],
+    "scale": [
+      5,
+      5,
+      5
+    ],
+    "label": "Small Stone Path 2",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Small Stone Path"
+    }
+  },
+  {
+    "id": "2424ea7c-f03d-4bb1-b533-5a9a9bb794e8",
+    "assetId": "path-stone-glb",
+    "position": [
+      4.59,
+      -0.16,
+      30.654
+    ],
+    "rotation": [
+      0,
+      3.159045946109736,
+      0
+    ],
+    "scale": [
+      5,
+      5,
+      5
+    ],
+    "label": "Small Stone Path 3",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Small Stone Path"
+    }
+  },
+  {
+    "id": "c7bbbf91-f737-4d18-b9b8-b4a922fb6b42",
+    "assetId": "path-stone-glb",
+    "position": [
+      -2.021,
+      -0.16,
+      30.627
+    ],
+    "rotation": [
+      0,
+      3.159045946109736,
+      0
+    ],
+    "scale": [
+      5,
+      5,
+      5
+    ],
+    "label": "Small Stone Path 4",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Small Stone Path"
+    }
+  },
+  {
+    "id": "11bb48e8-72aa-4ab5-a662-910756dbb8ba",
+    "assetId": "path-stone-glb",
+    "position": [
+      -6.706,
+      -0.22,
+      35.109
+    ],
+    "rotation": [
+      0,
+      1.53588974175501,
+      0
+    ],
+    "scale": [
+      7,
+      7,
+      7
+    ],
+    "label": "Small Stone Path 5",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Small Stone Path"
+    }
+  },
+  {
+    "id": "2906a18b-6f22-4fde-b609-4579d3c331a0",
+    "assetId": "path-stone-glb",
+    "position": [
+      -6.762,
+      -0.22,
+      41.838
+    ],
+    "rotation": [
+      0,
+      1.53588974175501,
+      0
+    ],
+    "scale": [
+      7,
+      7,
+      7
+    ],
+    "label": "Small Stone Path 6",
+    "metadata": {
+      "buildCost": 0,
+      "copyBaseLabel": "Small Stone Path"
+    }
+  },
+  {
+    "id": "af77ab9f-fe42-428d-aa62-6eb911ffb1d9",
+    "assetId": "custom-model",
+    "position": [
+      -3.593,
+      0,
+      33.445
+    ],
+    "rotation": [
+      0,
+      4.71238898038469,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Fence Field",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Fence Field",
+      "modelUrl": "/models/custom/new/Fence_Field.glb"
+    }
+  },
+  {
+    "id": "69a7ec01-0458-43d5-a8fa-daa31cd12a3a",
+    "assetId": "custom-model",
+    "position": [
+      -4.804,
+      0,
+      32.004
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb"
+    }
+  },
+  {
+    "id": "cf047965-68f8-40b6-98ef-8f0bccc00eb9",
+    "assetId": "custom-model",
+    "position": [
+      -4.658,
+      0,
+      41.074
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops Corn",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops Corn",
+      "modelUrl": "/models/custom/new/Crops_Corn.glb"
+    }
+  },
+  {
+    "id": "ae3a5e53-dd53-450a-9e5e-89e66b68eea5",
+    "assetId": "custom-model",
+    "position": [
+      -3.55,
+      0,
+      39.743
+    ],
+    "rotation": [
+      0,
+      4.71238898038469,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Fence Field 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Fence Field",
+      "modelUrl": "/models/custom/new/Fence_Field.glb",
+      "copyBaseLabel": "Fence Field"
+    }
+  },
+  {
+    "id": "64e0d9ae-9a04-47ac-ab14-620d82d1ee24",
+    "assetId": "custom-model",
+    "position": [
+      -4.776,
+      0,
+      34.53
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "92301d06-1414-40e3-a029-95718e3a4b7a",
+    "assetId": "custom-model",
+    "position": [
+      -2.453,
+      0,
+      31.999
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 2",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "be78d671-c3d6-48de-ac6e-1ba6eba00b3e",
+    "assetId": "custom-model",
+    "position": [
+      -2.432,
+      0,
+      34.554
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 3",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "b56e0df7-e0bc-42c9-8c7f-8d3b9b1cfc84",
+    "assetId": "custom-model",
+    "position": [
+      -4.655,
+      0,
+      38.501
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 4",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "663cc1bc-73e5-4776-9fad-7cd1b87ead18",
+    "assetId": "custom-model",
+    "position": [
+      -4.666,
+      0,
+      40.991
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 5",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "302d01b7-7e38-479d-8b67-b4fabc428edf",
+    "assetId": "custom-model",
+    "position": [
+      -2.338,
+      0,
+      40.956
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 6",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "bfbd9e7a-4556-48e4-899e-a8ea3d6fc87e",
+    "assetId": "custom-model",
+    "position": [
+      -2.283,
+      0,
+      38.524
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7,
+      0.7,
+      0.7
+    ],
+    "label": "Field 7",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Field",
+      "modelUrl": "/models/custom/new/Field.glb",
+      "copyBaseLabel": "Field"
+    }
+  },
+  {
+    "id": "891031ab-e06a-4bc2-953c-64626e47cb11",
+    "assetId": "custom-model",
+    "position": [
+      -4.621,
+      0,
+      38.439
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops GreenPlants",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops GreenPlants",
+      "modelUrl": "/models/custom/new/Crops_GreenPlants.glb"
+    }
+  },
+  {
+    "id": "a5821ad8-2c6c-4f51-b32c-fce6dfd7db7a",
+    "assetId": "custom-model",
+    "position": [
+      -2.356,
+      0,
+      41.087
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops GreenPlants 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops GreenPlants",
+      "modelUrl": "/models/custom/new/Crops_GreenPlants.glb",
+      "copyBaseLabel": "Crops GreenPlants"
+    }
+  },
+  {
+    "id": "3bec9f3f-e8a4-484e-b33d-a1cf66be8b35",
+    "assetId": "custom-model",
+    "position": [
+      -2.241,
+      0,
+      38.648
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops Corn 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops Corn",
+      "modelUrl": "/models/custom/new/Crops_Corn.glb",
+      "copyBaseLabel": "Crops Corn"
+    }
+  },
+  {
+    "id": "26f649ae-3f23-4763-ac5a-0f71cb1b590f",
+    "assetId": "custom-model",
+    "position": [
+      -4.713,
+      0,
+      34.559
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops Beets",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops Beets",
+      "modelUrl": "/models/custom/new/Crops_Beets.glb"
+    }
+  },
+  {
+    "id": "de7e7a28-9901-4d89-953d-f54e5c77caf5",
+    "assetId": "custom-model",
+    "position": [
+      -2.465,
+      0,
+      32.073
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops Wheat",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops Wheat",
+      "modelUrl": "/models/custom/new/Crops_Wheat.glb"
+    }
+  },
+  {
+    "id": "074a18f8-63cf-4029-81ee-4b36e58ceb27",
+    "assetId": "custom-model",
+    "position": [
+      -4.856,
+      0,
+      32.07
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops Wheat 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops Wheat",
+      "modelUrl": "/models/custom/new/Crops_Wheat.glb",
+      "copyBaseLabel": "Crops Wheat"
+    }
+  },
+  {
+    "id": "11e73f96-86fb-4ab1-8a9f-361865f12690",
+    "assetId": "custom-model",
+    "position": [
+      -2.369,
+      0,
+      34.566
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "label": "Crops Beets 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Crops Beets",
+      "modelUrl": "/models/custom/new/Crops_Beets.glb",
+      "copyBaseLabel": "Crops Beets"
+    }
+  },
+  {
+    "id": "92dac370-32de-4e4d-996e-03e3fd3c7296",
+    "assetId": "custom-model",
+    "position": [
+      3.886,
+      0,
+      37.888
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Tree Green Big X3Crowns Dark",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Tree Green Big X3Crowns Dark",
+      "modelUrl": "/models/custom/new/Tree_Green_Big_x3Crowns_Dark.glb"
+    }
+  },
+  {
+    "id": "c6532e7a-1b7d-4835-ab4d-5edca9be101b",
+    "assetId": "custom-model",
+    "position": [
+      7.747,
+      0,
+      39.654
+    ],
+    "rotation": [
+      0,
+      3.141592653589793,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Windmill Blue",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Windmill Blue",
+      "modelUrl": "/models/custom/new/Windmill_Blue.glb",
+      "gameplayCollider": {
+        "mode": "block",
+        "width": 4,
+        "depth": 3.5,
+        "height": 5,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
+    }
+  },
+  {
+    "id": "a625bd02-446b-497f-b3ad-bc334248174e",
+    "assetId": "custom-model",
+    "position": [
+      11.437,
+      0,
+      37.576
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Tree Green Big X3Crowns Dark 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Tree Green Big X3Crowns Dark",
+      "modelUrl": "/models/custom/new/Tree_Green_Big_x3Crowns_Dark.glb",
+      "copyBaseLabel": "Tree Green Big X3Crowns Dark"
+    }
+  },
+  {
+    "id": "bc62b411-b365-4584-9b72-eb9adaafff3b",
+    "assetId": "custom-model",
+    "position": [
+      0.18,
+      0,
+      30.895
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Latern Path",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Latern Path",
+      "modelUrl": "/models/custom/new/Latern_Path.glb"
+    }
+  },
+  {
+    "id": "14866a29-c499-4538-807f-7be13d24fce4",
+    "assetId": "custom-model",
+    "position": [
+      5.198,
+      0,
+      30.952
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Latern Path",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Latern Path",
+      "modelUrl": "/models/custom/new/Latern_Path.glb"
+    }
+  },
+  {
+    "id": "ab18a319-dd7f-465e-a76c-8cea421016c9",
+    "assetId": "custom-model",
+    "position": [
+      18.19,
+      0,
+      26.68
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Balloon Stand",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Balloon Stand",
+      "modelUrl": "/models/custom/new/Balloon_Stand.glb"
+    }
+  },
+  {
+    "id": "1a896ca6-a417-4f98-bfcc-3b627bd6dba1",
+    "assetId": "custom-model",
+    "position": [
+      11.287,
+      0,
+      38.141
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "StoneX1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "StoneX1",
+      "modelUrl": "/models/custom/new/StoneX1.glb"
+    }
+  },
+  {
+    "id": "46e9ab4c-3061-48df-bab4-ad8a0c750586",
+    "assetId": "custom-model",
+    "position": [
+      4.636,
+      0,
+      38.669
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "StoneX1 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "StoneX1",
+      "modelUrl": "/models/custom/new/StoneX1.glb",
+      "copyBaseLabel": "StoneX1"
+    }
+  },
+  {
+    "id": "db8930bc-9fc6-4747-ae5c-aa7376dd6cf7",
+    "assetId": "custom-model",
+    "position": [
+      9.956,
+      0,
+      36.913
+    ],
+    "rotation": [
+      0,
+      3.141592653589793,
+      0
+    ],
+    "scale": [
+      1.5,
+      1.5,
+      1.5
+    ],
+    "label": "Decoration FlowerBox",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Decoration FlowerBox",
+      "modelUrl": "/models/custom/new/Decoration_FlowerBox.glb"
+    }
+  },
+  {
+    "id": "923be56e-138b-48ef-9507-4c6760e59626",
+    "assetId": "custom-model",
+    "position": [
+      5.578,
+      0,
+      36.907
+    ],
+    "rotation": [
+      0,
+      3.141592653589793,
+      0
+    ],
+    "scale": [
+      1.5,
+      1.5,
+      1.5
+    ],
+    "label": "Decoration FlowerBox 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Decoration FlowerBox",
+      "modelUrl": "/models/custom/new/Decoration_FlowerBox.glb",
+      "copyBaseLabel": "Decoration FlowerBox"
+    }
+  },
+  {
+    "id": "edd0260d-de0c-43fb-b6b8-094f27c5d23d",
+    "assetId": "floor-stone",
+    "position": [
+      8.256,
+      0,
+      35.769
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Brown Plaza Tile",
+    "metadata": {
+      "buildCost": 0,
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 1,
+        "depth": 1,
+        "height": 0.1,
+        "offset": [
+          -0.5,
+          0,
+          0.5
+        ],
+        "rampDirection": -1
+      }
+    }
+  },
+  {
+    "id": "b0124dd3-ade1-4656-93ad-f9294a3b6dce",
+    "assetId": "floor-stone",
+    "position": [
+      8.253,
+      0,
+      34.555
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Brown Plaza Tile 6",
+    "metadata": {
+      "buildCost": 0,
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 1,
+        "depth": 1,
+        "height": 0.1,
+        "offset": [
+          -0.5,
+          0,
+          0.5
+        ],
+        "rampDirection": -1
+      },
+      "copyBaseLabel": "Brown Plaza Tile"
+    }
+  },
+  {
+    "id": "bc57dddb-7a04-467d-8201-51bf4dfaa9a8",
+    "assetId": "floor-stone",
+    "position": [
+      8.233,
+      0,
+      33.13
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Brown Plaza Tile 7",
+    "metadata": {
+      "buildCost": 0,
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 1,
+        "depth": 1,
+        "height": 0.1,
+        "offset": [
+          -0.5,
+          0,
+          0.5
+        ],
+        "rampDirection": -1
+      },
+      "copyBaseLabel": "Brown Plaza Tile"
+    }
+  },
+  {
+    "id": "ca6904eb-f59c-4378-8b3f-829c88c54376",
+    "assetId": "floor-stone",
+    "position": [
+      8.221,
+      0,
+      31.775
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Brown Plaza Tile 8",
+    "metadata": {
+      "buildCost": 0,
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 1,
+        "depth": 1,
+        "height": 0.1,
+        "offset": [
+          -0.5,
+          0,
+          0.5
+        ],
+        "rampDirection": -1
+      },
+      "copyBaseLabel": "Brown Plaza Tile"
+    }
+  },
+  {
+    "id": "db16b4ab-e515-4d23-901f-548ab03a4da2",
+    "assetId": "floor-stone",
+    "position": [
+      8.211,
+      0,
+      30.484
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Brown Plaza Tile 9",
+    "metadata": {
+      "buildCost": 0,
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 1,
+        "depth": 1,
+        "height": 0.1,
+        "offset": [
+          -0.5,
+          0,
+          0.5
+        ],
+        "rampDirection": -1
+      },
+      "copyBaseLabel": "Brown Plaza Tile"
+    }
+  },
+  {
+    "id": "d905c43d-f318-43f7-a3f6-b8017075259f",
+    "assetId": "light-chain",
+    "position": [
+      2.835,
+      1.5,
+      30.679
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Light Chain",
+    "metadata": {}
+  },
+  {
+    "id": "96dff075-afe3-4ee9-bd54-0455d13ccb64",
+    "assetId": "custom-model",
+    "position": [
+      10.344,
+      0,
+      31.01
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Latern Path 1",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Latern Path",
+      "modelUrl": "/models/custom/new/Latern_Path.glb",
+      "copyBaseLabel": "Latern Path"
+    }
+  },
+  {
+    "id": "0542f183-8b36-4baa-9764-8eafcaf9c521",
+    "assetId": "custom-model",
+    "position": [
+      15.171,
+      0,
+      31.044
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Latern Path 2",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Latern Path",
+      "modelUrl": "/models/custom/new/Latern_Path.glb",
+      "copyBaseLabel": "Latern Path"
+    }
+  },
+  {
+    "id": "993c114e-e34a-4e12-8197-a404849a7f7b",
+    "assetId": "light-chain",
+    "position": [
+      12.857,
+      1.5,
+      30.922
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Light Chain 2",
+    "metadata": {
+      "copyBaseLabel": "Light Chain"
+    }
+  },
+  {
+    "id": "e122b3e4-3684-46a8-8c5c-ca7b39a15a3b",
+    "assetId": "custom-model",
+    "position": [
+      15.065,
+      0,
+      36.046
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Latern Path 3",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Latern Path",
+      "modelUrl": "/models/custom/new/Latern_Path.glb",
+      "copyBaseLabel": "Latern Path"
+    }
+  },
+  {
+    "id": "5e42783f-b458-41d1-a1fd-75d313bb3617",
+    "assetId": "light-chain",
+    "position": [
+      15.025,
+      1.5,
+      33.539
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Light Chain 3",
+    "metadata": {
+      "copyBaseLabel": "Light Chain"
+    }
+  },
+  {
+    "id": "fe2e95af-99a5-4ffb-9525-2916830b98ae",
+    "assetId": "light-chain",
+    "position": [
+      15.113,
+      1.5,
+      38.892
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Light Chain 4",
+    "metadata": {
+      "copyBaseLabel": "Light Chain"
+    }
+  },
+  {
+    "id": "06b4a7b7-ae57-4a47-b53d-c13531c58715",
+    "assetId": "custom-model",
+    "position": [
+      15.07,
+      0,
+      41.733
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "label": "Latern Path 4",
+    "metadata": {
+      "buildCost": 0,
+      "customAssetName": "Latern Path",
+      "modelUrl": "/models/custom/new/Latern_Path.glb",
+      "copyBaseLabel": "Latern Path"
+    }
   }
 ] as const satisfies readonly DefaultBuildObject[];
 
@@ -1421,7 +3332,6 @@ const DEFAULT_BUILD_OBJECT_IDS = new Set<string>(DEFAULT_BUILD_OBJECTS.map((obje
 export function isDefaultBuildObjectId(id: string) {
   return DEFAULT_BUILD_OBJECT_IDS.has(id);
 }
-
 export function getDefaultBuildObject(id: string): DefaultBuildObject | undefined {
   const object = DEFAULT_BUILD_OBJECTS.find((candidate) => candidate.id === id);
   if (!object) return undefined;

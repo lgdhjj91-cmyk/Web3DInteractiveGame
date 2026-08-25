@@ -50,10 +50,10 @@ const trainResult = completeServiceForState(defaults, "train", "2026-08-01");
 assert.deepEqual(trainResult.newAchievementIds, ["first-shift", "all-aboard"], "first station task unlocks both applicable achievements in display order");
 
 let everyService = defaults;
-for (const serviceId of ["coffee", "garden", "lost-found", "clinic", "hotel", "news-kiosk", "snack-kiosk", "postcard-kiosk", "train"]) {
+for (const serviceId of ["coffee", "garden", "lost-found", "clinic", "hotel", "news-kiosk", "snack-kiosk", "postcard-kiosk", "train", "town-safety", "business-advice"]) {
   everyService = completeServiceForState(everyService, serviceId, "2026-08-01").state;
 }
-assert.ok(everyService.unlockedAchievementIds.includes("local-legend"), "completing all nine services unlocks the town-wide achievement");
+assert.ok(everyService.unlockedAchievementIds.includes("local-legend"), "completing every service unlocks the town-wide achievement");
 
 const acceptedMallow = acceptAnimalErrandForState(firstCoffee.state, "animal-cow");
 assert.equal(acceptedMallow.accepted, true, "an available animal errand can be accepted");

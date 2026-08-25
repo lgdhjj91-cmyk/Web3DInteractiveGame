@@ -4,12 +4,16 @@ import { readFileSync } from "node:fs";
 
 const townAssets = getAdminAssetsForScene("town");
 const roomAssets = getAdminAssetsForScene("room");
+const mainTownNpcs = getAdminAssetsForScene("tentRoom");
+const coffeeNpcs = getAdminAssetsForScene("coffeeShop");
+const flowerNpcs = getAdminAssetsForScene("flowerShop");
+const musicNpcs = getAdminAssetsForScene("musicShop");
 
 assert.equal(townAssets.some((asset) => asset.id.startsWith("room-")), false, "town picker excludes room assets");
 assert.deepEqual(
   roomAssets.map((asset) => asset.id),
-  ["room-whiteboard", "room-wall-frame-left", "room-wall-frame-right", "room-photo-frame"],
-  "room picker exposes exactly the requested decorations"
+  ["room-whiteboard", "room-wall-frame-left", "room-wall-frame-right", "room-photo-frame", "room-exit"],
+  "room picker exposes its decorations and exit"
 );
 assert.equal(getAdminAssetPickerLabel("town"), "Town asset");
 assert.equal(townAssets.find((asset) => asset.id === "street-coffee-shop")?.label, "Coffee Shop", "expansion assets use clean Admin labels without technical zone prefixes");
@@ -39,4 +43,11 @@ assert.match(panelSource, /disabled=\{!isDragEnabled && !isMovementUnlocked\}/, 
 assert.match(panelSource, /window\.addEventListener\("keydown"/);
 assert.match(panelSource, /Position keys/);
 assert.doesNotMatch(panelSource, /Set admin password|Create password|state\.setPassword/);
-assert.equal(getAdminAssetPickerLabel("room"), "Room asset");
+assert.equal(getAdminAssetPickerLabel("room"), "Room item");
+assert.deepEqual(mainTownNpcs.map(({ id }) => id), ["main-town-police", "main-town-business-man", "tent-exit"], "Main Town Admin exposes both NPCs and the exit");
+assert.deepEqual(coffeeNpcs.map(({ id }) => id), ["coffee-shop-chef", "coffee-shop-exit"], "Coffee Shop Admin exposes the Chef and exit");
+assert.deepEqual(flowerNpcs.map(({ id }) => id), ["flower-shop-farmer", "flower-shop-exit"], "Flower Shop Admin exposes the Farmer and exit");
+assert.deepEqual(musicNpcs.map(({ id }) => id), ["music-shop-streamer", "music-shop-exit"], "Music Shop Admin exposes the Streamer and exit");
+assert.deepEqual(getAdminAssetsForScene("campArea").map(({ id }) => id), ["camp-exit"], "Camp Admin exposes its exit");
+assert.equal(getAdminAssetPickerLabel("tentRoom"), "Room item");
+assert.equal(getAdminAssetPickerLabel("musicShop"), "Room item");

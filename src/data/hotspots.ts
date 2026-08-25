@@ -4,6 +4,19 @@ import type { AdminLayoutContent } from "../store/adminLayoutStore";
 import { getRoomLayoutTransform, roomExitPosition, type RoomEditableAssetId } from "./roomLayout.ts";
 import { townHotspotPositions, townLayoutItems, type TownLayoutPositionOverrides } from "./townLayout.ts";
 import type { DefaultBuildObject } from "./defaultBuildLayout.ts";
+import type { TownServiceId } from "./townServices.ts";
+import {
+  interiorNpcLayoutItems,
+  resolveInteriorNpcLayout,
+  type InteriorNpcLayoutId,
+  type InteriorNpcTransform,
+} from "./interiorNpcLayout.ts";
+import {
+  interiorExitLayoutItems,
+  resolveInteriorExitLayout,
+  type InteriorExitLayoutId,
+  type InteriorExitTransform,
+} from "./interiorExitLayout.ts";
 
 export type Hotspot = {
   id: string;
@@ -15,6 +28,7 @@ export type Hotspot = {
   markerHeight?: number;
   actionLabel?: string;
   modalOnly?: boolean;
+  serviceId?: TownServiceId;
   action?: {
     type: "scene";
     targetScene: SceneId;
@@ -26,14 +40,14 @@ export type Hotspot = {
 export const hotspots: Hotspot[] = [
   {
     id: "tent-entrance",
-    label: "Enter Tent",
+    label: "Enter Main Town Room",
     scene: "town",
     position: [0, 0, -7.7],
     radius: 2.25,
     markerHeight: 1.9,
     actionLabel: "Press E to enter",
-    action: { type: "scene", targetScene: "tentRoom", spawnPosition: [0, 0, 2.3] },
-    modal: { title: "Tent Room", body: "Enter the craft and event tent.", actionLabel: "Enter" },
+    action: { type: "scene", targetScene: "tentRoom", spawnPosition: [0, 0, 5.5] },
+    modal: { title: "Main Town Room", body: "Enter the town's main meeting room.", actionLabel: "Enter" },
   },
   {
     id: "camp-entrance",
@@ -89,32 +103,34 @@ export const hotspots: Hotspot[] = [
   },
   {
     id: "tent-exit",
-    label: "Tent Door",
+    label: "Main Town Door",
     scene: "tentRoom",
-    position: [0, 0, 3.65],
+    position: [0, 0, 6.55],
     radius: 1.35,
     markerHeight: 1.8,
     actionLabel: "Press E to leave",
     action: { type: "scene", targetScene: "town", spawnPosition: [0, 0, -6.7] },
-    modal: { title: "Leave Tent", body: "Return to the plaza.", actionLabel: "Leave" },
+    modal: { title: "Leave Main Town Room", body: "Return to the plaza.", actionLabel: "Leave" },
   },
   {
-    id: "tent-event-board",
-    label: "Event Board",
+    id: "main-town-police",
+    label: "Talk to Police",
     scene: "tentRoom",
-    position: [-2.4, 0, -1.7],
-    radius: 1.25,
-    markerHeight: 2.1,
-    modal: { title: "Event Board", body: "Today's craft prompt: make one corner feel extra cozy.", variant: "eventBoard" },
+    position: [2.06, 0.48, -5.74],
+    radius: 1.55,
+    markerHeight: 2.2,
+    serviceId: "town-safety",
+    modal: { title: "Town Safety Desk", body: "Help keep the town safe and welcoming.", variant: "townService" },
   },
   {
-    id: "tent-sticker-display",
-    label: "Sticker Display",
+    id: "main-town-business-man",
+    label: "Talk to Business Man",
     scene: "tentRoom",
-    position: [2.35, 0, -1.65],
-    radius: 1.25,
-    markerHeight: 1.85,
-    modal: { title: "Sticker Album", body: "Browse the stickers you have discovered.", variant: "stickerAlbum" },
+    position: [-1, 0.4, 5],
+    radius: 1.55,
+    markerHeight: 2.2,
+    serviceId: "business-advice",
+    modal: { title: "Town Business Desk", body: "Practice budgeting and thoughtful customer service.", variant: "townService" },
   },
   {
     id: "camp-exit",
@@ -151,30 +167,99 @@ export const hotspots: Hotspot[] = [
   },
   {
     id: "service-coffee",
-    label: "Sunbeam Coffee",
+    label: "Enter Sunbeam Coffee",
     scene: "town",
     position: townServicePosition("service-coffee"),
     radius: 4.4,
     markerHeight: 4.4,
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "coffeeShop", spawnPosition: [-0.7, 0, 2.6] },
     modal: { title: "Sunbeam Coffee", body: "Help Mina prepare today's cozy order.", variant: "townService" },
   },
   {
     id: "service-garden",
-    label: "Fern & Sprout",
+    label: "Enter Fern & Sprout",
     scene: "town",
     position: townServicePosition("service-garden"),
     radius: 4,
     markerHeight: 4,
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "flowerShop", spawnPosition: [0, 0, 2.6] },
+    modal: { title: "Fern & Sprout", body: "Read a plant's clues and choose the kindest care.", variant: "townService" },
+  },
+  {
+    id: "coffee-shop-exit",
+    label: "Coffee Shop Door",
+    scene: "coffeeShop",
+    position: [0, 0, 3.15],
+    radius: 1.25,
+    markerHeight: 1.8,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [29.2, 0, 8.8] },
+    modal: { title: "Leave Sunbeam Coffee", body: "Return to the shopping street." },
+  },
+  {
+    id: "coffee-shop-chef",
+    label: "Talk to Chef",
+    scene: "coffeeShop",
+    position: [-1.5, 0.2, -1],
+    radius: 1.35,
+    markerHeight: 2.05,
+    serviceId: "coffee",
+    modal: { title: "Sunbeam Coffee", body: "Help prepare today's cozy order.", variant: "townService" },
+  },
+  {
+    id: "flower-shop-exit",
+    label: "Flower Shop Door",
+    scene: "flowerShop",
+    position: [0, 0, 3.15],
+    radius: 1.25,
+    markerHeight: 1.8,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [34.3, 0, 10.2] },
+    modal: { title: "Leave Fern & Sprout", body: "Return to the shopping street." },
+  },
+  {
+    id: "flower-shop-farmer",
+    label: "Talk to Farmer",
+    scene: "flowerShop",
+    position: [-0.5, 0.2, -1.35],
+    radius: 1.35,
+    markerHeight: 2.05,
+    serviceId: "garden",
     modal: { title: "Fern & Sprout", body: "Read a plant's clues and choose the kindest care.", variant: "townService" },
   },
   {
     id: "service-lost-found",
-    label: "Pip's Useful Things",
+    label: "Enter Melody Music Shop",
     scene: "town",
     position: townServicePosition("service-lost-found"),
     radius: 4.2,
     markerHeight: 4.4,
-    modal: { title: "Pip's Useful Things", body: "Solve a clue at the town lost-and-found desk.", variant: "townService" },
+    actionLabel: "Press E to enter",
+    action: { type: "scene", targetScene: "musicShop", spawnPosition: [0, 0, 2.6] },
+    modal: { title: "Melody Music Shop", body: "Help Streamer match instruments, notes, and rhythms.", variant: "townService" },
+  },
+  {
+    id: "music-shop-exit",
+    label: "Music Shop Door",
+    scene: "musicShop",
+    position: [1.7, 0.2, -3.5],
+    radius: 1.25,
+    markerHeight: 1.8,
+    actionLabel: "Press E to leave",
+    action: { type: "scene", targetScene: "town", spawnPosition: [29.2, 0, 18.4] },
+    modal: { title: "Leave Melody Music Shop", body: "Return to the shopping street." },
+  },
+  {
+    id: "music-shop-streamer",
+    label: "Talk to Streamer",
+    scene: "musicShop",
+    position: [1, 0.2, -0.5],
+    radius: 1.35,
+    markerHeight: 2.05,
+    serviceId: "lost-found",
+    modal: { title: "Melody Music Shop", body: "Help match instruments, notes, and rhythms.", variant: "townService" },
   },
   {
     id: "service-kiosk-news",
@@ -223,12 +308,12 @@ export const hotspots: Hotspot[] = [
   },
   {
     id: "service-train",
-    label: "Pastel Plaza Station",
+    label: "Relax Town Station",
     scene: "town",
     position: townServicePosition("service-train"),
     radius: 5.2,
     markerHeight: 5.1,
-    modal: { title: "Pastel Plaza Station", body: "Help Conductor Jun check a route and platform.", variant: "townService" },
+    modal: { title: "Relax Town Station", body: "Help Conductor Jun check a route and platform.", variant: "townService" },
   },
   {
     id: "fountain",
@@ -539,6 +624,34 @@ function resolveHotspot(
       position: [transform.position[0], 0, transform.position[2]],
       markerHeight: transform.position[1] + roomAsset.markerOffset * transform.scale,
       radius: hotspot.radius * transform.scale,
+    };
+  }
+
+  const npcAsset = interiorNpcLayoutItems.find((item) => item.hotspotId === hotspot.id);
+  if (npcAsset) {
+    const npc = resolveInteriorNpcLayout(
+      npcAsset.id,
+      overrides as Partial<Record<InteriorNpcLayoutId, InteriorNpcTransform>>,
+    );
+    return {
+      ...hotspot,
+      position: [...npc.position],
+      markerHeight: npc.position[1] + (hotspot.markerHeight ?? 0) * npc.scaleMultiplier,
+      radius: hotspot.radius * npc.scaleMultiplier,
+    };
+  }
+
+  const exitAsset = interiorExitLayoutItems.find((item) => item.id === hotspot.id);
+  if (exitAsset) {
+    const exit = resolveInteriorExitLayout(
+      exitAsset.id,
+      overrides as Partial<Record<InteriorExitLayoutId, InteriorExitTransform>>,
+    );
+    return {
+      ...hotspot,
+      position: [...exit.position],
+      markerHeight: exit.position[1] + (hotspot.markerHeight ?? 0) * exit.scaleMultiplier,
+      radius: hotspot.radius * exit.scaleMultiplier,
     };
   }
 

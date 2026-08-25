@@ -299,7 +299,7 @@ export const useEditorStore = create<EditorState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         if (!persisted || typeof persisted !== "object") return persisted as EditorState;
         const saved = persisted as Partial<EditorState>;
@@ -308,6 +308,7 @@ export const useEditorStore = create<EditorState>()(
         if (version < 3 && objects) objects = normalizeLegacyDuplicateLabels(objects);
         if (version < 4 && objects) objects = mergeBakedDefaultObjects(objects);
         if (version < 5 && objects) objects = mergeDefaultGameplayMetadata(objects);
+        if (version < 6 && objects) objects = mergeBakedDefaultObjects(objects);
         return { ...saved, objects } as EditorState;
       },
       partialize: (state) => ({ objects: state.objects, storedItems: state.storedItems }),

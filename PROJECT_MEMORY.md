@@ -1,4 +1,4 @@
-# Project Memory: Pastel Plaza 3D Homepage
+# Project Memory: Relax Town 3D Homepage
 
 Use this file as the handoff note when starting a new chat about this project.
 

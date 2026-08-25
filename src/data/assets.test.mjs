@@ -23,6 +23,9 @@ const expansionAssets = {
   "ice-cream-cart": "/models/town-expansion/IceCreamCart.glb",
   "kiosk-shop": "/models/town-expansion/Kiosk_Shop.glb",
   "misc-shop": "/models/town-expansion/Misc_Shop_1.glb",
+  "music-shop-guitar-1": "/models/music-shop/guitar1.glb",
+  "music-shop-guitar-2": "/models/music-shop/guitar2.glb",
+  "music-shop-piano": "/models/music-shop/piano.glb",
   hospital: "/models/town-expansion/Hospital.glb",
   hotel: "/models/town-expansion/Hotel.glb",
   "bunny-balloon": "/models/town-expansion/White_BunnyBalloon-Flying.glb",
@@ -66,6 +69,10 @@ for (const assetId of freeBuildAssets) {
 
 assert.equal(assetsById.pig.modelUrl, "/models/town-expansion/Pig.glb", "pig uses the supplied GLB instead of the legacy FBX");
 assert.equal(assetsById.chicken.modelUrl, "/models/town-expansion/Chicken.glb", "chicken uses the supplied GLB");
+for (const animalId of ["cow", "sheep", "llama"]) {
+  assert.equal(assetsById[animalId].kind, "primitive", `${animalId} renders only the small low-poly model`);
+  assert.equal(assetsById[animalId].modelUrl, undefined, `${animalId} does not layer a large FBX over the low-poly model`);
+}
 assert.equal(assetsById["custom-model"].buildCost, 0, "future custom-folder GLBs are free");
 
 assert.deepEqual(assetsById.pond.defaultScale, [0.04, 0.04, 0.04]);

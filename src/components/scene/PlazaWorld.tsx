@@ -95,7 +95,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
   const isUnlocked = useAdminLayoutStore((state) => state.isUnlocked);
   const isAdminModeActive = isUnlocked && isOpen;
   const isSelected = selectedAssetId === item.id;
-  const activeCollider = useMemo(() => getGameplayColliderConfig(item.assetId, {}), [item.assetId]);
+  const activeCollider = useMemo(() => getGameplayColliderConfig(item.assetId, item.metadata ?? {}), [item.assetId, item.metadata]);
 
   if (!canEdit) {
     const portalId = item.id === "main-welcome-tent" ? "tent-entrance" : item.id === "camp-collection" ? "camp-entrance" : null;
@@ -112,7 +112,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
         </group>
       );
     }
-    return <TownAssetModel assetId={item.assetId} position={item.position} rotationY={item.rotation[1]} scale={item.scale} id={item.id} />;
+    return <TownAssetModel assetId={item.assetId} position={item.position} rotationY={item.rotation[1]} scale={item.scale} metadata={item.metadata} id={item.id} />;
   }
 
   const moveToPointer = (event: ThreeEvent<PointerEvent>) => {
@@ -170,7 +170,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
         setObjectDragging(false);
       }}
     >
-      <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} id={item.id} />
+      <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} metadata={item.metadata} id={item.id} />
       {isAdminModeActive && activeCollider && activeCollider.mode !== "none" ? (
         <GameplayColliderPreview item={item} isSelected={isSelected} />
       ) : null}
@@ -242,7 +242,7 @@ function Ground() {
 function WaterFeatures() {
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, -0.18]} position={[-15.2, 0.004, -4.75]} scale={[3.2, 1.1, 1]}>
+      {/* <mesh rotation={[-Math.PI / 2, 0, -0.18]} position={[-15.2, 0.004, -4.75]} scale={[3.2, 1.1, 1]}>
         <circleGeometry args={[1, 18]} />
         <meshStandardMaterial color="#8edfed" roughness={0.82} flatShading />
       </mesh>
@@ -253,7 +253,7 @@ function WaterFeatures() {
       <mesh rotation={[-Math.PI / 2, 0, 0.42]} position={[-13.4, 0.002, -5.25]} scale={[3.8, 0.42, 1]}>
         <circleGeometry args={[1, 16]} />
         <meshStandardMaterial color="#a5eef1" roughness={0.86} flatShading />
-      </mesh>
+      </mesh> */}
     </group>
   );
 }

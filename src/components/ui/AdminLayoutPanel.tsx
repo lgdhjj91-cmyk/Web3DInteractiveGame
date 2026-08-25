@@ -16,6 +16,7 @@ import { createLayoutExportJson, downloadLayoutExport } from "./layoutExport";
 import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
 import { useCustomModelAssets } from "../../editor/useCustomModelAssets";
 import { getAdminNudge, nudgePosition } from "../../editor/adminPositionNudge";
+import { townLayoutItems } from "../../data/townLayout";
 import {
   getGameplayColliderConfig,
   getSuggestedGameplayCollider,
@@ -63,12 +64,14 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const selectedCustomAsset = customModels.assets.find((asset) => asset.url === customAssetUrl) ?? customModels.assets[0];
 
   const sceneAssets = getAdminAssetsForScene(activeScene);
+  const assetPickerLabel = getAdminAssetPickerLabel(activeScene);
+  const editorLabel = activeScene === "town" ? "Town base editor" : "Room editor";
   const activeAssetId = sceneAssets.some((asset) => asset.id === selectedAssetId) ? selectedAssetId : sceneAssets[0].id;
   const selectedPlaced = activeScene === "town" ? placedObjects.find((object) => object.id === selectedPlacedId) : undefined;
   const defaultTownObjects = placedObjects.filter((object) => isDefaultBuildObjectId(object.id));
   const userPlacedObjects = placedObjects.filter((object) => !isDefaultBuildObjectId(object.id));
   const isSelectedDefault = Boolean(selectedPlaced && isDefaultBuildObjectId(selectedPlaced.id));
-  const activeTransform = selectedPlaced ? {
+  const activeTransform: AdminLayoutTransform = selectedPlaced ? {
     position: selectedPlaced.position,
     rotationY: selectedPlaced.rotation[1],
     scaleMultiplier: selectedPlaced.scale[0],
@@ -77,8 +80,16 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const selectedAssetLabel = QUICK_ASSET_LABELS[activeAssetId] ?? selectedAsset?.label ?? activeAssetId;
   const isPasswordConfigured = getConfiguredAdminPassword().length > 0;
   const resolvedAdminTransforms = Object.fromEntries(ADMIN_LAYOUT_ASSET_IDS.map((id) => [id, getAdminLayoutTransform(id, content.overrides)]));
-  const activeCollider = selectedPlaced ? getGameplayColliderConfig(selectedPlaced.assetId, selectedPlaced.metadata) : null;
-  const activeColliderMode = selectedPlaced ? getStoredColliderMode(selectedPlaced.metadata, activeCollider) : "none";
+  const selectedTownItem = activeScene === "town" && !selectedPlaced
+    ? townLayoutItems.find((item) => item.id === activeAssetId)
+    : undefined;
+  const colliderAssetId = selectedPlaced?.assetId ?? selectedTownItem?.assetId;
+  const colliderOwnerId = selectedPlaced?.id ?? selectedTownItem?.id;
+  const colliderMetadata = selectedPlaced?.metadata ?? (activeTransform.gameplayCollider
+    ? { ...selectedTownItem?.metadata, gameplayCollider: activeTransform.gameplayCollider }
+    : selectedTownItem?.metadata ?? {});
+  const activeCollider = colliderAssetId ? getGameplayColliderConfig(colliderAssetId, colliderMetadata) : null;
+  const activeColliderMode = colliderAssetId ? getStoredColliderMode(colliderMetadata, activeCollider) : "none";
 
   useEffect(() => {
     if (selectedAssetId !== activeAssetId) selectAsset(activeAssetId);
@@ -170,34 +181,39 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
     setDeleteArmedId(null);
   };
 
+  const saveActiveCollider = (gameplayCollider: GameplayColliderConfig | { mode: "none" }) => {
+    if (selectedPlaced) {
+      updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, gameplayCollider } });
+    } else if (activeScene === "town") {
+      updateTransform(activeAssetId, { ...activeTransform, gameplayCollider });
+    }
+  };
+
   const updateActiveCollider = (next: Partial<GameplayColliderConfig>) => {
-    if (!selectedPlaced) return;
-    const base = activeCollider ?? getSuggestedGameplayCollider(selectedPlaced.assetId) ?? createFallbackCollider();
-    updatePlaced(selectedPlaced.id, {
-      metadata: { ...selectedPlaced.metadata, gameplayCollider: { ...base, ...next } },
-    });
+    if (!colliderAssetId) return;
+    const base = activeCollider ?? getSuggestedGameplayCollider(colliderAssetId) ?? createFallbackCollider();
+    saveActiveCollider({ ...base, ...next });
   };
 
   const setActiveColliderMode = (mode: GameplayColliderMode) => {
-    if (!selectedPlaced) return;
     if (mode === "none") {
-      updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, gameplayCollider: { mode: "none" } } });
+      saveActiveCollider({ mode: "none" });
       return;
     }
     updateActiveCollider({ mode });
   };
 
   const applySuggestedCollider = () => {
-    if (!selectedPlaced) return;
-    const suggested = getSuggestedGameplayCollider(selectedPlaced.assetId);
-    if (suggested) updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, gameplayCollider: suggested } });
+    if (!colliderAssetId) return;
+    const suggested = getSuggestedGameplayCollider(colliderAssetId);
+    if (suggested) saveActiveCollider(suggested);
   };
 
   return (
     <>
       <button className="admin-layout-trigger" type="button" onClick={openPanel} onKeyDown={stopGameKeys}>Admin</button>
       {isOpen ? (
-        <aside className="admin-layout-panel" aria-label="Town base editor" onKeyDown={stopGameKeys}>
+        <aside className="admin-layout-panel" aria-label={editorLabel} onKeyDown={stopGameKeys}>
           {!isUnlocked ? (
             <form className="admin-layout-panel__unlock" onSubmit={(event) => { event.preventDefault(); submitPassword(); }}>
               <div className="admin-layout-panel__heading">
@@ -215,19 +231,19 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
           ) : (
             <section className="admin-layout-panel__editor">
               <div className="admin-layout-panel__heading">
-                <h2>{activeScene === "room" ? "Room editor" : "Town base editor"}</h2>
+                <h2>{editorLabel}</h2>
                 <button className={isDragEnabled ? "is-active" : ""} type="button" aria-pressed={isDragEnabled} onClick={() => setDragEnabled(!isDragEnabled)}>Drag</button>
                 <button type="button" onClick={closePanel}>Close</button>
               </div>
               <div className="admin-layout-panel__tabs" role="tablist" aria-label="Editable town assets">
-                {(activeScene === "room" ? sceneAssets : sceneAssets.filter((asset) => asset.id in QUICK_ASSET_LABELS)).map((asset) => (
+                {(activeScene === "town" ? sceneAssets.filter((asset) => asset.id in QUICK_ASSET_LABELS) : sceneAssets).map((asset) => (
                   <button key={asset.id} className={!selectedPlaced && asset.id === activeAssetId ? "is-active" : ""} role="tab" type="button" aria-selected={!selectedPlaced && asset.id === activeAssetId} onClick={() => chooseAuthoredAsset(asset.id)}>
                     {QUICK_ASSET_LABELS[asset.id] ?? asset.label}
                   </button>
                 ))}
               </div>
               <label className="admin-layout-panel__asset-picker">
-                {getAdminAssetPickerLabel(activeScene)}
+                {assetPickerLabel}
                 {activeScene === "town" ? (
                   <select value={isSelectedDefault ? `default:${selectedPlaced?.id}` : `authored:${activeAssetId}`} onChange={(event) => {
                     const [kind, id] = event.target.value.split(":", 2);
@@ -262,7 +278,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                 <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-size`} label="Size" min={selectedPlaced ? 0.0000001 : 0.1} value={activeTransform.scaleMultiplier} step={0.01} onChange={(value) => updateActiveTransform({ scaleMultiplier: value })} />
                 {selectedPlaced?.assetId === "animated-smoke" ? <NumberField id={`${selectedPlaced.id}-opacity`} label="Opacity" min={0.1} max={1} value={typeof selectedPlaced.metadata.opacity === "number" ? selectedPlaced.metadata.opacity : 0.7} step={0.1} onChange={(value) => updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, opacity: value } })} /> : null}
               </div>
-              {selectedPlaced ? (
+              {colliderAssetId && colliderOwnerId ? (
                 <fieldset className="admin-layout-panel__collider">
                   <legend>Walk collision</legend>
                   <p>Use one simple invisible shape so the character cannot pass through this model.</p>
@@ -278,12 +294,12 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                   {activeCollider ? (
                     <>
                       <div className="admin-layout-panel__fields admin-layout-panel__collider-fields">
-                        <NumberField id={`${selectedPlaced.id}-collider-width`} label="Width" min={0.05} value={activeCollider.width} step={0.1} onChange={(width) => updateActiveCollider({ width })} />
-                        <NumberField id={`${selectedPlaced.id}-collider-height`} label="Height" min={0.05} value={activeCollider.height} step={0.1} onChange={(height) => updateActiveCollider({ height })} />
-                        <NumberField id={`${selectedPlaced.id}-collider-depth`} label="Depth" min={0.05} value={activeCollider.depth} step={0.1} onChange={(depth) => updateActiveCollider({ depth })} />
-                        <NumberField id={`${selectedPlaced.id}-collider-offset-x`} label="Offset X" value={activeCollider.offset[0]} step={0.1} onChange={(value) => updateActiveCollider({ offset: [value, activeCollider.offset[1], activeCollider.offset[2]] })} />
-                        <NumberField id={`${selectedPlaced.id}-collider-offset-y`} label="Offset Y" value={activeCollider.offset[1]} step={0.1} onChange={(value) => updateActiveCollider({ offset: [activeCollider.offset[0], value, activeCollider.offset[2]] })} />
-                        <NumberField id={`${selectedPlaced.id}-collider-offset-z`} label="Offset Z" value={activeCollider.offset[2]} step={0.1} onChange={(value) => updateActiveCollider({ offset: [activeCollider.offset[0], activeCollider.offset[1], value] })} />
+                        <NumberField id={`${colliderOwnerId}-collider-width`} label="Width" min={0.05} value={activeCollider.width} step={0.1} onChange={(width) => updateActiveCollider({ width })} />
+                        <NumberField id={`${colliderOwnerId}-collider-height`} label="Height" min={0.05} value={activeCollider.height} step={0.1} onChange={(height) => updateActiveCollider({ height })} />
+                        <NumberField id={`${colliderOwnerId}-collider-depth`} label="Depth" min={0.05} value={activeCollider.depth} step={0.1} onChange={(depth) => updateActiveCollider({ depth })} />
+                        <NumberField id={`${colliderOwnerId}-collider-offset-x`} label="Offset X" value={activeCollider.offset[0]} step={0.1} onChange={(value) => updateActiveCollider({ offset: [value, activeCollider.offset[1], activeCollider.offset[2]] })} />
+                        <NumberField id={`${colliderOwnerId}-collider-offset-y`} label="Offset Y" value={activeCollider.offset[1]} step={0.1} onChange={(value) => updateActiveCollider({ offset: [activeCollider.offset[0], value, activeCollider.offset[2]] })} />
+                        <NumberField id={`${colliderOwnerId}-collider-offset-z`} label="Offset Z" value={activeCollider.offset[2]} step={0.1} onChange={(value) => updateActiveCollider({ offset: [activeCollider.offset[0], activeCollider.offset[1], value] })} />
                       </div>
                       {activeCollider.mode === "ramp" ? (
                         <label>
@@ -297,7 +313,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                     </>
                   ) : null}
                   <div className="admin-layout-panel__collider-actions">
-                    <button type="button" disabled={!getSuggestedGameplayCollider(selectedPlaced.assetId)} onClick={applySuggestedCollider}>Use suggested</button>
+                    <button type="button" disabled={!getSuggestedGameplayCollider(colliderAssetId)} onClick={applySuggestedCollider}>Use suggested</button>
                     <button type="button" onClick={() => setActiveColliderMode("none")}>Remove</button>
                   </div>
                 </fieldset>

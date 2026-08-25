@@ -16,6 +16,7 @@ import { NoticeBoardModal } from "../../ui/NoticeBoardModal";
 import { SkyCourierGame } from "./SkyCourierGame";
 import { TownServiceModal } from "../../ui/TownServiceModal";
 import { TownPassport } from "../../ui/TownPassport";
+import type { TownServiceId } from "../../data/townServices";
 
 export function ModalOverlay() {
   const activeModalId = useGameStore((state) => state.activeModalId);
@@ -46,7 +47,7 @@ export function ModalOverlay() {
         {hotspot.modal.variant === "ticTacToe" ? <TicTacToeGame resetLabel={hotspot.modal.actionLabel ?? "Reset"} /> : null}
         {hotspot.modal.variant === "gallery" ? <GalleryModal /> : null}
         {hotspot.modal.variant === "skyCourier" ? <SkyCourierGame /> : null}
-        <FeatureModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
+        <FeatureModalContent hotspotId={hotspot.id} serviceId={hotspot.serviceId} variant={hotspot.modal.variant} />
         <RoomModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
         {hotspot.modal.actionLabel && !isManagedModalVariant(hotspot.modal.variant) ? (
           <button className="modal-action" type="button" onClick={closeModal}>
@@ -66,12 +67,12 @@ function isFeatureModalVariant(variant?: string) {
   return variant === "animal" || variant === "stickerAlbum" || variant === "dailyMail" || variant === "dailyQuote" || variant === "townService" || variant === "townPassport";
 }
 
-function FeatureModalContent({ hotspotId, variant }: { hotspotId: string; variant?: string }) {
+function FeatureModalContent({ hotspotId, serviceId, variant }: { hotspotId: string; serviceId?: TownServiceId; variant?: string }) {
   if (variant === "animal") return <NpcDialogueModal npcId={hotspotId} />;
   if (variant === "stickerAlbum") return <StickerAlbum />;
   if (variant === "dailyMail") return <DailyMailModal />;
   if (variant === "dailyQuote") return <NoticeBoardModal />;
-  if (variant === "townService") return <TownServiceModal hotspotId={hotspotId} />;
+  if (variant === "townService") return <TownServiceModal hotspotId={hotspotId} serviceId={serviceId} />;
   if (variant === "townPassport") return <TownPassport />;
   return null;
 }

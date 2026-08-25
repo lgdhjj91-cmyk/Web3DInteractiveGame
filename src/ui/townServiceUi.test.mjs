@@ -39,10 +39,10 @@ assert.deepEqual(
 assert.deepEqual(answerTownServiceChallenge(complete, challenge, challenge.correctChoiceId), complete, "a completed flow cannot submit twice");
 
 let progress = createDefaultTownProgressState();
-assert.deepEqual(getTownPassportSummary(progress), { totalStamps: 0, completedServiceCount: 0, totalServiceCount: 9, claimedErrandCount: 0, totalErrandCount: 5 });
+assert.deepEqual(getTownPassportSummary(progress), { totalStamps: 0, completedServiceCount: 0, totalServiceCount: 11, claimedErrandCount: 0, totalErrandCount: 5 });
 progress = completeServiceForState(progress, "coffee", "2026-08-01").state;
 assert.deepEqual(
   getTownPassportSummary(progress),
-  { totalStamps: 1, completedServiceCount: 1, totalServiceCount: 9, claimedErrandCount: 0, totalErrandCount: 5 },
+  { totalStamps: 1, completedServiceCount: 1, totalServiceCount: 11, claimedErrandCount: 0, totalErrandCount: 5 },
   "passport summary reflects durable service progress",
 );

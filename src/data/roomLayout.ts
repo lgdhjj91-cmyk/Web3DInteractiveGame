@@ -50,7 +50,7 @@ export const roomLayoutItems: readonly RoomLayoutItem[] = baseRoomLayoutItems.ma
     : item;
 });
 
-export const roomExitPosition: Vec3 = [-3.3, 0, 1.35];
+export const roomExitPosition: Vec3 = [-4, 0, 3];
 
 export function applyRoomLayoutOverrides(
   items: readonly RoomLayoutItem[],

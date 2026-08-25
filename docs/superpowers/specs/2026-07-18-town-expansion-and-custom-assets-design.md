@@ -2,7 +2,7 @@
 
 ## Goal
 
-Expand Pastel Plaza with the supplied animal, civic, shopping-street, railway, road-building, floor, gate, and balloon assets while making every new landmark editable and making future GLB files discoverable without source-code edits.
+Expand Relax Town with the supplied animal, civic, shopping-street, railway, road-building, floor, gate, and balloon assets while making every new landmark editable and making future GLB files discoverable without source-code edits.
 
 ## Chosen approach
 

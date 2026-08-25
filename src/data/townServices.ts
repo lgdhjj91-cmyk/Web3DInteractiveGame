@@ -7,7 +7,9 @@ export type TownServiceId =
   | "news-kiosk"
   | "snack-kiosk"
   | "postcard-kiosk"
-  | "train";
+  | "train"
+  | "town-safety"
+  | "business-advice";
 
 export type TownServiceReply = {
   id: string;
@@ -113,31 +115,31 @@ export const townServices: TownServiceDefinition[] = [
   {
     id: "lost-found",
     hotspotId: "service-lost-found",
-    name: "Pip's Useful Things",
-    characterName: "Pip",
-    role: "Lost-and-found clerk",
-    greeting: "Half my job is selling things. The better half is sending lost things home.",
-    taskLabel: "Solve a lost-item clue",
+    name: "Melody Music Shop",
+    characterName: "Streamer",
+    role: "Music shop host",
+    greeting: "Every instrument has its own voice. Let us find the sound that fits today's song.",
+    taskLabel: "Solve a music challenge",
     replies: [
-      reply("detective", "I can be today's detective.", "Excellent. Your first clue is already waiting."),
-      reply("stories", "Do the objects have stories?", "Every single one. Let us find the next chapter."),
+      reply("listen", "I am ready to listen.", "Perfect. Good musicians begin with careful ears."),
+      reply("instruments", "Show me the instruments.", "Guitars, piano, and rhythm—let us match each sound."),
     ],
     challenges: [
       {
-        id: "painted-key",
-        prompt: "A tiny brass key has blue paint and a room tag. Who is most likely looking for it?",
-        choices: [choice("hotel", "The hotel desk"), choice("gardener", "A gardener"), choice("barista", "The cafe host")],
-        correctChoiceId: "hotel",
-        successMessage: "Room key found! Bea at the hotel will be relieved.",
-        retryMessage: "The room tag is the strongest clue. Which building manages rooms?",
+        id: "guitar-strings",
+        prompt: "Which instrument makes music by strumming strings?",
+        choices: [choice("guitar", "Guitar"), choice("drum", "Drum"), choice("flute", "Flute")],
+        correctChoiceId: "guitar",
+        successMessage: "That bright guitar chord rings through the shop.",
+        retryMessage: "Look for the instrument with strings across its body.",
       },
       {
-        id: "seed-pouch",
-        prompt: "A cloth pouch smells earthy and is filled with labeled sunflower seeds.",
-        choices: [choice("garden", "Fern at the garden shop"), choice("train", "The conductor"), choice("doctor", "The hospital")],
-        correctChoiceId: "garden",
-        successMessage: "Fern recognizes the seed pouch immediately.",
-        retryMessage: "Follow what is inside the pouch. Who works with seeds?",
+        id: "piano-high-note",
+        prompt: "On a piano, which direction usually leads to higher notes?",
+        choices: [choice("right", "Move right"), choice("left", "Move left"), choice("pedal", "Press only the pedal")],
+        correctChoiceId: "right",
+        successMessage: "The notes climb higher as you move along the piano keys.",
+        retryMessage: "Imagine the piano keys running from low notes on the left to high notes on the right.",
       },
     ],
   },
@@ -299,7 +301,7 @@ export const townServices: TownServiceDefinition[] = [
   {
     id: "train",
     hotspotId: "service-train",
-    name: "Pastel Plaza Station",
+    name: "Relax Town Station",
     characterName: "Conductor Jun",
     role: "Station conductor",
     greeting: "Welcome aboard the planning part. A smooth trip begins before the train moves.",
@@ -324,6 +326,68 @@ export const townServices: TownServiceDefinition[] = [
         correctChoiceId: "right",
         successMessage: "The route card is stamped and the passenger is on the right platform.",
         retryMessage: "Check the route name, time, and platform together.",
+      },
+    ],
+  },
+  {
+    id: "town-safety",
+    hotspotId: "main-town-police",
+    name: "Town Safety Desk",
+    characterName: "Police",
+    role: "Community safety officer",
+    greeting: "A safe town starts with calm choices and neighbors who look out for each other.",
+    taskLabel: "Solve a safety task",
+    replies: [
+      reply("ready", "I am ready to help.", "Good. Staying observant is one of the best ways to help the town."),
+      reply("learn", "Teach me a safety rule.", "Absolutely. We will practice what to do before a problem becomes bigger."),
+    ],
+    challenges: [
+      {
+        id: "safe-crossing",
+        prompt: "What is the safest way to cross a busy town road?",
+        choices: [choice("crosswalk", "Use the crosswalk and check both ways"), choice("dash", "Run between parked cars"), choice("phone", "Look only at your phone")],
+        correctChoiceId: "crosswalk",
+        successMessage: "Correct. A clear crossing and careful look keep everyone safer.",
+        retryMessage: "Choose the marked crossing and make sure traffic has stopped.",
+      },
+      {
+        id: "lost-child",
+        prompt: "A lost child asks for help in the plaza. What should you do first?",
+        choices: [choice("officer", "Stay nearby and find a trusted officer"), choice("leave", "Walk away"), choice("secret", "Take them somewhere hidden")],
+        correctChoiceId: "officer",
+        successMessage: "Good choice. Staying visible and getting trusted help keeps the child safe.",
+        retryMessage: "Keep the child in a public place and contact a trusted helper.",
+      },
+    ],
+  },
+  {
+    id: "business-advice",
+    hotspotId: "main-town-business-man",
+    name: "Town Business Desk",
+    characterName: "Business Man",
+    role: "Small-business adviser",
+    greeting: "A good business treats its customers fairly and keeps careful track of every coin.",
+    taskLabel: "Solve a business task",
+    replies: [
+      reply("budget", "Help me plan a budget.", "Excellent. A simple plan makes every coin easier to understand."),
+      reply("customer", "How should we help customers?", "Listen carefully, explain clearly, and always be fair."),
+    ],
+    challenges: [
+      {
+        id: "shop-budget",
+        prompt: "The shop budget is 10 coins and supplies cost 7. How many coins remain?",
+        choices: [choice("three", "3 coins"), choice("seven", "7 coins"), choice("seventeen", "17 coins")],
+        correctChoiceId: "three",
+        successMessage: "Exactly. Three coins remain in the budget.",
+        retryMessage: "Subtract the supply price from the total budget.",
+      },
+      {
+        id: "wrong-change",
+        prompt: "A customer receives the wrong change. What should the business do?",
+        choices: [choice("correct", "Apologize and correct the change"), choice("ignore", "Ignore the customer"), choice("hide", "Hide the receipt")],
+        correctChoiceId: "correct",
+        successMessage: "Right. Honest service builds customer trust.",
+        retryMessage: "Choose the response that is fair to the customer.",
       },
     ],
   },

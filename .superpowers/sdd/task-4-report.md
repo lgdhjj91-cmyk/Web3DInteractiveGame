@@ -81,7 +81,7 @@ Viewports:
 - Desktop: 1440 × 900
 - Mobile/touch: 390 × 844
 
-Both runs returned HTTP 200, page title and visible identity “Pastel Plaza”, a full-viewport nonblank canvas, a visible character switcher/overlay, and zero captured console errors or uncaught page errors. Desktop exercised the UI character switcher; mobile used keyboard character cycling after confirming the control was visible because synthetic touch-click switching did not update diagnostics reliably under Playwright mobile emulation.
+Both runs returned HTTP 200, page title and visible identity “Relax Town”, a full-viewport nonblank canvas, a visible character switcher/overlay, and zero captured console errors or uncaught page errors. Desktop exercised the UI character switcher; mobile used keyboard character cycling after confirming the control was visible because synthetic touch-click switching did not update diagnostics reliably under Playwright mobile emulation.
 
 `window.__THREE_GAME_DIAGNOSTICS__` evidence on both viewports:
 

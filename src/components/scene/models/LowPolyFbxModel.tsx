@@ -2,6 +2,7 @@ import { useLoader } from "@react-three/fiber";
 import { Component, useMemo, type ReactNode } from "react";
 import { Box3, Color, Material, Mesh, Object3D, type MeshStandardMaterial } from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { cloneFbxModel, disableMissingFbxVertexColors, keepNamedFbxMeshes, poseStickmanArmsDown } from "./fbxMeshFilter";
 
 type LowPolyFbxModelProps = {
   url: string;
@@ -10,6 +11,7 @@ type LowPolyFbxModelProps = {
   tintStrength?: number;
   alignBottomToGround?: boolean;
   centerOnOrigin?: boolean;
+  includeMeshNames?: readonly string[];
 };
 
 type BoundaryProps = {
@@ -47,6 +49,7 @@ export function LowPolyFbxModel({
   tintStrength = 0.1,
   alignBottomToGround = false,
   centerOnOrigin = false,
+  includeMeshNames,
 }: LowPolyFbxModelProps) {
   return (
     <FbxModelErrorBoundary fallback={fallback} resetKey={url}>
@@ -56,6 +59,7 @@ export function LowPolyFbxModel({
         tintStrength={tintStrength}
         alignBottomToGround={alignBottomToGround}
         centerOnOrigin={centerOnOrigin}
+        includeMeshNames={includeMeshNames}
       />
     </FbxModelErrorBoundary>
   );
@@ -67,18 +71,27 @@ function LoadedFbxModel({
   tintStrength,
   alignBottomToGround,
   centerOnOrigin,
+  includeMeshNames,
 }: {
   url: string;
   pastelTint: string;
   tintStrength: number;
   alignBottomToGround: boolean;
   centerOnOrigin: boolean;
+  includeMeshNames?: readonly string[];
 }) {
   const scene = useLoader(FBXLoader, url);
 
   const model = useMemo(() => {
-    const cloned = scene.clone(true);
+    const cloned = cloneFbxModel(scene);
+    if (includeMeshNames) {
+      keepNamedFbxMeshes(cloned, includeMeshNames);
+    }
     softenModelMaterials(cloned, pastelTint, tintStrength);
+    if (includeMeshNames) {
+      disableMissingFbxVertexColors(cloned);
+      poseStickmanArmsDown(cloned);
+    }
     if (alignBottomToGround || centerOnOrigin) {
       cloned.updateMatrixWorld(true);
       const bounds = new Box3().setFromObject(cloned);
@@ -90,7 +103,7 @@ function LoadedFbxModel({
       cloned.position.y -= bounds.min.y;
     }
     return cloned;
-  }, [alignBottomToGround, centerOnOrigin, pastelTint, scene, tintStrength]);
+  }, [alignBottomToGround, centerOnOrigin, includeMeshNames, pastelTint, scene, tintStrength]);
 
   return <primitive object={model} dispose={null} />;
 }
