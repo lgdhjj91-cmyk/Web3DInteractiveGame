@@ -48,7 +48,7 @@ export type TownStickerLandmarkArea = {
 
 export type TownLayoutPositionOverrides = Partial<Record<string, { position: Vec3 }>>;
 
-export const townPlayerSpawn: Vec3 = [0, 0, 3.6];
+export const townPlayerSpawn: Vec3 = [0, 0, 4.2];
 export const TOWN_OUTER_GROUND_RADIUS = 90;
 export const TOWN_MOVEMENT_BOUNDS = { minX: -54, maxX: 34, minZ: -18, maxZ: 78 } as const;
 

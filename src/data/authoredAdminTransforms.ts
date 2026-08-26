@@ -635,69 +635,6 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
     "rotationY": 0.5235987755982988,
     "scaleMultiplier": 0.7
   },
-  "street-stone-0": {
-    "position": [
-      13.247,
-      0,
-      61.126
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
-  "street-stone-1": {
-    "position": [
-      17.146,
-      0,
-      58.529
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
-  "street-stone-2": {
-    "position": [
-      10.474,
-      0,
-      64.23
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
-  "street-stone-3": {
-    "position": [
-      11.602,
-      0,
-      60.232
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
-  "street-stone-4": {
-    "position": [
-      14.211,
-      0,
-      63.259
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
-  "street-stone-5": {
-    "position": [
-      18.269,
-      0,
-      60.161
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
-  "street-stone-6": {
-    "position": [
-      20.045,
-      0,
-      59.974
-    ],
-    "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
-  },
   "rail-tunnel": {
     "position": [
       61.336,

@@ -8,6 +8,7 @@ const shinchanModel = readFileSync(new URL("../scene/models/ShinchanModel.tsx", 
 
 assert.match(touchControls, /aria-label="Sit"/, "mobile controls expose a Sit action");
 assert.match(touchControls, /requestSit/, "the Sit control dispatches a store request");
+assert.match(touchControls, /Drag with 2 fingers/, "mobile controls explain the camera gesture");
 assert.match(app, /PlayerControlHint/, "the app renders keyboard guidance");
 assert.match(player, /event\.code === "KeyX"/, "X toggles the sitting pose");
 assert.match(player, /isGreeting=\{shinchanAction\.isGreeting\}/, "Player passes greeting state to Shinchan");

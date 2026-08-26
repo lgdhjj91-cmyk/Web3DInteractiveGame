@@ -15,7 +15,7 @@ import { AUTHORED_ADMIN_TRANSFORMS } from "./authoredAdminTransforms.ts";
 const requiredZones = ["entrance", "central_plaza", "main_tent", "market", "nature_camp", "village", "gallery", "shopping_street", "rail_station", "sky_park"];
 
 assert.deepEqual(townZones, requiredZones, "town layout exposes the required zone order");
-assert.deepEqual(townPlayerSpawn, [0, 0, 3.6], "player keeps the original working town spawn");
+assert.deepEqual(townPlayerSpawn, [0, 0, 4.2], "player spawns clear of the fountain collider");
 assert.ok(TOWN_OUTER_GROUND_RADIUS >= 90, "the outer grass ground covers the full northern nature and river walk area");
 assert.ok(TOWN_MOVEMENT_BOUNDS.minX <= -54, "the player can reach the west side of the nature reserve");
 assert.ok(TOWN_MOVEMENT_BOUNDS.maxZ >= 64, "the player can walk beyond the old northern nature limit");

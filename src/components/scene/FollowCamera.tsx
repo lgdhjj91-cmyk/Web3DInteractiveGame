@@ -26,6 +26,8 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
   const yawRef = useRef(0);
   const pitchRef = useRef(DEFAULT_CAMERA_PITCH);
   const dragRef = useRef({ active: false, pointerId: -1, lastX: 0, lastY: 0 });
+  const touchesRef = useRef(new Map<number, { x: number; y: number }>());
+  const touchCenterRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     yawRef.current = 0;
@@ -43,8 +45,34 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
       canvas.style.cursor = "grab";
     };
 
+    const moveCamera = (dx: number, dy: number) => {
+      yawRef.current -= dx * 0.006;
+      pitchRef.current = clampCameraPitch(pitchRef.current - dy * 0.003);
+      setCameraYaw(yawRef.current);
+    };
+
+    const getTouchCenter = () => {
+      let x = 0;
+      let y = 0;
+      for (const touch of touchesRef.current.values()) {
+        x += touch.x;
+        y += touch.y;
+      }
+      return { x: x / touchesRef.current.size, y: y / touchesRef.current.size };
+    };
+
     const handlePointerDown = (event: PointerEvent) => {
       if (useEditorStore.getState().mode === "build") {
+        return;
+      }
+
+      if (event.pointerType === "touch") {
+        touchesRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        canvas.setPointerCapture(event.pointerId);
+        if (touchesRef.current.size === 2) {
+          touchCenterRef.current = getTouchCenter();
+          useGameStore.getState().setMoveTarget(null);
+        }
         return;
       }
 
@@ -59,6 +87,17 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch" && touchesRef.current.has(event.pointerId)) {
+        touchesRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (touchesRef.current.size >= 2) {
+          const center = getTouchCenter();
+          const previous = touchCenterRef.current ?? center;
+          moveCamera(center.x - previous.x, center.y - previous.y);
+          touchCenterRef.current = center;
+        }
+        return;
+      }
+
       if (useAdminLayoutStore.getState().isObjectDragging) {
         stopDrag();
         return;
@@ -74,12 +113,16 @@ export function FollowCamera({ targetRef }: FollowCameraProps) {
       drag.lastX = event.clientX;
       drag.lastY = event.clientY;
 
-      yawRef.current -= dx * 0.006;
-      pitchRef.current = clampCameraPitch(pitchRef.current - dy * 0.003);
-      setCameraYaw(yawRef.current);
+      moveCamera(dx, dy);
     };
 
     const handlePointerUp = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        touchesRef.current.delete(event.pointerId);
+        if (touchesRef.current.size < 2) touchCenterRef.current = null;
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+        return;
+      }
       if (event.pointerId === dragRef.current.pointerId) {
         stopDrag();
       }

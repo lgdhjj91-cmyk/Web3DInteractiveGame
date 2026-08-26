@@ -372,8 +372,8 @@ export const hotspots: Hotspot[] = [
     position: townPosition("sign"),
     radius: 2.1,
     modal: {
-      title: "Contact Hong Seng",
-      body: "Any emergency things pls find hong seng ya",
+      title: "Welcome to JJ Town",
+      body: "Relax and Calm, no worry and be happy",
       actionLabel: "Get in touch",
     },
   },

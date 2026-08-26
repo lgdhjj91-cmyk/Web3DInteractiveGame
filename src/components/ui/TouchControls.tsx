@@ -6,6 +6,7 @@ export function TouchControls() {
 
   return (
     <div className="touch-controls" aria-label="Mobile actions">
+      <span className="touch-camera-hint">Drag with 2 fingers · Camera</span>
       <button className="touch-button touch-button--jump" type="button" aria-label="Jump" onPointerDown={requestJump}>
         J
       </button>

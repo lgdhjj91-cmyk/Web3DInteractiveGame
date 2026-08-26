@@ -1,4 +1,4 @@
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import { MathUtils, Plane, Raycaster, Vector2, Vector3, type Group } from "three";
 import { useEditorStore } from "../editor/editorStore";
@@ -110,27 +110,100 @@ function TapMoveController() {
   const { camera, gl } = useThree();
   const activeScene = useGameStore((state) => state.activeScene);
   const setMoveTarget = useGameStore((state) => state.setMoveTarget);
+  const touchRef = useRef<{ pointerId: number; x: number; y: number; startX: number; startY: number; startedAt: number; moved: boolean; multiTouch: boolean } | null>(null);
+  const touchPointersRef = useRef(new Set<number>());
+  const mouseRef = useRef<{ pointerId: number; startX: number; startY: number; moved: boolean } | null>(null);
+
+  const moveToScreenPoint = (clientX: number, clientY: number) => {
+    const rect = gl.domElement.getBoundingClientRect();
+    tapPointer.set(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    tapRaycaster.setFromCamera(tapPointer, camera);
+    if (!tapRaycaster.ray.intersectPlane(tapGroundPlane, tapGroundPoint)) return;
+    const bounds = MOVEMENT_BOUNDS_BY_SCENE[activeScene];
+    setMoveTarget({
+      x: MathUtils.clamp(tapGroundPoint.x, bounds.minX, bounds.maxX),
+      z: MathUtils.clamp(tapGroundPoint.z, bounds.minZ, bounds.maxZ),
+    });
+  };
+
+  useFrame(() => {
+    const touch = touchRef.current;
+    if (touch && !touch.multiTouch) moveToScreenPoint(touch.x, touch.y);
+  });
 
   useEffect(() => {
     const canvas = gl.domElement;
-    const handleTap = (event: PointerEvent) => {
-      if (event.button !== 0 || (event.pointerType === "mouse" && !window.matchMedia("(max-width: 760px)").matches)) return;
-      const rect = canvas.getBoundingClientRect();
-      tapPointer.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      tapRaycaster.setFromCamera(tapPointer, camera);
-      if (!tapRaycaster.ray.intersectPlane(tapGroundPlane, tapGroundPoint)) return;
-      const bounds = MOVEMENT_BOUNDS_BY_SCENE[activeScene];
-      setMoveTarget({
-        x: MathUtils.clamp(tapGroundPoint.x, bounds.minX, bounds.maxX),
-        z: MathUtils.clamp(tapGroundPoint.z, bounds.minZ, bounds.maxZ),
-      });
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") {
+        if (event.button === 0 && window.matchMedia("(max-width: 760px)").matches) {
+          mouseRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
+        }
+        return;
+      }
+      if (event.pointerType !== "touch") return;
+      touchPointersRef.current.add(event.pointerId);
+      if (touchPointersRef.current.size > 1) {
+        if (touchRef.current) touchRef.current.multiTouch = true;
+        setMoveTarget(null);
+        return;
+      }
+      touchRef.current = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        startX: event.clientX,
+        startY: event.clientY,
+        startedAt: performance.now(),
+        moved: false,
+        multiTouch: false,
+      };
     };
 
-    canvas.addEventListener("pointerup", handleTap, true);
-    return () => canvas.removeEventListener("pointerup", handleTap, true);
+    const handlePointerMove = (event: PointerEvent) => {
+      const mouse = mouseRef.current;
+      if (mouse && event.pointerId === mouse.pointerId) {
+        mouse.moved ||= Math.hypot(event.clientX - mouse.startX, event.clientY - mouse.startY) > 8;
+        return;
+      }
+      const touch = touchRef.current;
+      if (!touch || event.pointerId !== touch.pointerId) return;
+      touch.x = event.clientX;
+      touch.y = event.clientY;
+      touch.moved ||= Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > 8;
+    };
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") {
+        const mouse = mouseRef.current;
+        mouseRef.current = null;
+        if (event.type === "pointerup" && event.button === 0 && !mouse?.moved && window.matchMedia("(max-width: 760px)").matches) {
+          moveToScreenPoint(event.clientX, event.clientY);
+        }
+        return;
+      }
+      if (event.pointerType !== "touch") return;
+      const touch = touchRef.current;
+      touchPointersRef.current.delete(event.pointerId);
+      if (!touch || event.pointerId !== touch.pointerId) return;
+      const isTap = event.type === "pointerup" && !touch.multiTouch && !touch.moved && performance.now() - touch.startedAt < 250;
+      if (isTap) moveToScreenPoint(event.clientX, event.clientY);
+      else setMoveTarget(null);
+      touchRef.current = null;
+    };
+
+    canvas.addEventListener("pointerdown", handlePointerDown, true);
+    canvas.addEventListener("pointermove", handlePointerMove, true);
+    canvas.addEventListener("pointerup", handlePointerEnd, true);
+    canvas.addEventListener("pointercancel", handlePointerEnd, true);
+    return () => {
+      canvas.removeEventListener("pointerdown", handlePointerDown, true);
+      canvas.removeEventListener("pointermove", handlePointerMove, true);
+      canvas.removeEventListener("pointerup", handlePointerEnd, true);
+      canvas.removeEventListener("pointercancel", handlePointerEnd, true);
+    };
   }, [activeScene, camera, gl, setMoveTarget]);
 
   return null;

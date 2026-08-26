@@ -73,6 +73,7 @@ export function TownAssetModel({ assetId, position = [0, 0, 0], rotationY = 0, s
   if (assetId === "animated-smoke") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><AnimatedSmoke opacity={typeof metadata?.opacity === "number" ? metadata.opacity : 0.7} /></group>;
   if (assetId === "river-flow") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><RiverFlow /></group>;
   if (assetId === "lightbulb") return <group position={position} rotation={[0, rotationY, 0]} scale={resolvedScale}><LightbulbAsset /></group>;
+  if (assetId === "light-chain") return <LightChainModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "farm-building") return <FarmBuildingModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "tree") return <PineTreeModel position={position} rotationY={rotationY} scale={resolvedScale} />;
   if (assetId === "cow" || assetId === "sheep" || assetId === "pig" || assetId === "llama" || assetId === "chicken") {
@@ -423,6 +424,9 @@ function FloatingGlbAsset({ assetId, position = [0, 0, 0], rotationY = 0, scale 
 }
 
 function CustomFolderModel({ modelUrl, position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps & { modelUrl: string }) {
+  if (modelUrl.endsWith("/Latern_Path.glb")) {
+    return <LaternPathModel modelUrl={modelUrl} position={position} rotationY={rotationY} scale={scale} />;
+  }
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       {modelUrl ? (
@@ -439,6 +443,33 @@ function CustomFolderModel({ modelUrl, position = [0, 0, 0], rotationY = 0, scal
       )}
     </group>
   );
+}
+
+const stringLightColors = ["#ffcf62", "#ff8fc4", "#82e5ed", "#a9e66f", "#ff9f7f"];
+
+function LaternPathModel({ modelUrl, position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps & { modelUrl: string }) {
+  const intensity = bulbIntensityForMode(useEnvironmentStore((state) => state.mode));
+  return <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+    <LowPolyModel url={modelUrl} fallback={<ShopFallback />} pastelTint="#ffffff" tintStrength={0} alignBottomToGround centerOnGround />
+    {intensity > 0 ? <>
+      <mesh position={[0, 2.9, 0]}><sphereGeometry args={[0.52, 16, 12]} /><meshBasicMaterial color="#fff7d6" /></mesh>
+      <pointLight position={[0, 2.7, 0]} color="#ffe3a0" intensity={intensity * 3.8} distance={10} decay={2} />
+    </> : null}
+  </group>;
+}
+
+function LightChainModel({ position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps) {
+  const intensity = bulbIntensityForMode(useEnvironmentStore((state) => state.mode));
+  return <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+    <LowPolyModel url={townAssetRegistry["light-chain"].modelUrl ?? ""} fallback={<ShopFallback />} pastelTint="#fff8dd" tintStrength={0.01} alignBottomToGround centerOnGround />
+    {intensity > 0 ? Array.from({ length: 9 }, (_, index) => {
+      const x = -2.2 + index * 0.55;
+      return <mesh key={index} position={[x, 0.68 - (1 - Math.abs(x) / 2.2) * 0.18, 0]}>
+        <sphereGeometry args={[0.11, 8, 8]} />
+        <meshBasicMaterial color={stringLightColors[index % stringLightColors.length]} />
+      </mesh>;
+    }) : null}
+  </group>;
 }
 
 function SandFloorAsset({ position = [0, 0, 0], rotationY = 0, scale = 1 }: ModelTransformProps) {

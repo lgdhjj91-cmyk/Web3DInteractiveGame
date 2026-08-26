@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   DEFAULT_CAMERA_PITCH,
   cameraOffsetForOrbit,
@@ -38,3 +39,9 @@ const defaultOffset = cameraOffsetForOrbit(0, DEFAULT_CAMERA_PITCH);
 assertClose(defaultOffset.x, 0, "default offset x");
 assertClose(defaultOffset.y, 6.9, "default offset y");
 assertClose(defaultOffset.z, 10.8, "default offset z");
+
+const cameraSource = readFileSync(new URL("./FollowCamera.tsx", import.meta.url), "utf8");
+const canvasSource = readFileSync(new URL("../GameCanvas.tsx", import.meta.url), "utf8");
+assert.match(cameraSource, /touchesRef\.current\.size === 2/, "two fingers start mobile camera orbit");
+assert.match(canvasSource, /useFrame\(\(\) =>[\s\S]*moveToScreenPoint\(touch\.x, touch\.y\)/, "held touch continuously refreshes the walk target");
+assert.match(canvasSource, /!mouse\?\.moved/, "F12 mouse camera drags do not trigger tap-to-walk");

@@ -1672,13 +1672,28 @@ button {
   bottom: 20px;
   z-index: 5;
   display: none;
-  grid-template-areas: "sit jump";
+  grid-template-areas: "camera camera" "sit jump";
   grid-template-columns: 52px 52px;
-  grid-template-rows: 52px;
+  grid-template-rows: auto 52px;
   gap: 8px;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.touch-camera-hint {
+  grid-area: camera;
+  justify-self: end;
+  width: max-content;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: rgba(255, 250, 238, 0.9);
+  color: #626b65;
+  box-shadow: 0 8px 20px rgba(96, 104, 99, 0.12);
+  font-size: 0.68rem;
+  font-weight: 820;
+  backdrop-filter: blur(14px);
 }
 
 .touch-button {
@@ -1731,7 +1746,7 @@ button {
   }
 
   .interaction-prompt {
-    bottom: 138px;
+    bottom: 172px;
   }
 
   .brand-pill {
@@ -1741,8 +1756,9 @@ button {
   }
 
   .character-switcher {
-    top: 86px;
+    top: 122px;
     right: 14px;
+    z-index: 9;
     min-width: 84px;
     padding: 10px 13px;
   }
@@ -1754,7 +1770,7 @@ button {
   }
 
   .daily-quest-panel {
-    top: 142px;
+    top: 170px;
     right: 14px;
     width: min(310px, calc(100vw - 28px));
     max-height: 36vh;
