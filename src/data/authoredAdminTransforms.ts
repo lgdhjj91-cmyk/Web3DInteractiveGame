@@ -979,12 +979,12 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
   },
   "room-whiteboard": {
     "position": [
-      -3.42,
-      2.72,
-      -0.14
+      -3.6,
+      2.62,
+      -0.34
     ],
     "rotationY": 7.853981633974483,
-    "scaleMultiplier": 1.2
+    "scaleMultiplier": 1.56
   },
   "room-wall-frame-left": {
     "position": [

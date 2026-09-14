@@ -16,7 +16,7 @@ assert.equal(
 );
 assert.equal(
   hashJson(AUTHORED_ADMIN_TRANSFORMS),
-  "23d285bd8d070b5a8262f3178b80f3b7be88d1e52ca88b8abe4143598d5d38f3",
+  "319a666eaaa36c2aaad6b2307d925aec8b719442bbf0908d196ca309a54d4fbd",
   "authored Admin transforms preserve the approved export and every inherited baked size"
 );
 assert.equal(AUTHORED_ADMIN_TRANSFORMS["plaza-fountain"].scaleMultiplier, 2, "the central fountain keeps its previous baked size");
@@ -24,5 +24,5 @@ assert.equal(AUTHORED_ADMIN_TRANSFORMS["plaza-lantern-west"].scaleMultiplier, 3,
 assert.equal(AUTHORED_ADMIN_TRANSFORMS["market-stalls-large"].scaleMultiplier, 1.3, "market stalls keep their previous baked size");
 assert.equal(AUTHORED_ADMIN_TRANSFORMS["village-hedge"].scaleMultiplier, 3, "village grass and hedges keep their previous baked size");
 assert.equal(AUTHORED_ADMIN_TRANSFORMS["town-tree-11"].scaleMultiplier, 3, "town trees keep their previous baked size");
-assert.equal(AUTHORED_ADMIN_TRANSFORMS["room-whiteboard"].scaleMultiplier, 1.2, "room props keep their previous baked size");
+assert.equal(AUTHORED_ADMIN_TRANSFORMS["room-whiteboard"].scaleMultiplier, 1.56, "whiteboard bakes the approved 1.3 editor size into its previous 1.2 base size");
 assert.equal(AUTHORED_ADMIN_TRANSFORMS["market-cart"].scaleMultiplier, 2, "the exported shop-area size edit remains untouched");

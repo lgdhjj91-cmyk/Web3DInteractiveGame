@@ -2,6 +2,7 @@ import type { AssetId } from "./assets";
 import type { Vec3 } from "../types";
 
 export type DefaultBuildObject = {
+  scene?: import("../game/sceneIds").SceneId;
   id: string;
   assetId: AssetId;
   position: Vec3;

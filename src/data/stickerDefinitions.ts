@@ -69,7 +69,7 @@ export const stickerDefinitions: StickerDefinition[] = [
   sticker("sticker-nature-sun", "Pocket Sun", "nature", "uncommon", "A warm piece of afternoon light.", "Find the hidden star deeper in the camp woods.", { type: "COLLECT_HIDDEN_STAR", id: "camp-hidden-star-c" }),
   sticker("sticker-nature-cloud", "Sleepy Cloud", "nature", "common", "A cloud drifting over the plaza.", "Enter Cozy Camp from the town trail.", { type: "VISIT_SCENE", id: "campArea" }),
   sticker("sticker-nature-flower", "Meadow Bloom", "nature", "common", "A flower from the quiet meadow.", "Collect all five daily coins in one day.", { type: "COLLECT_DAILY_COIN_SET", id: "all-five" }),
-  sticker("sticker-nature-moon", "Camp Moon", "nature", "uncommon", "A small moon for late camp visits.", "Visit Cozy Camp and interact with the campfire.", { type: "OPEN_HOTSPOT", id: "camp-fireplace" }),
+  sticker("sticker-nature-moon", "Camp Moon", "nature", "uncommon", "A small moon for late camp visits.", "Visit Cozy Camp.", { type: "VISIT_SCENE", id: "campArea" }),
   sticker("sticker-town-fountain", "Plaza Fountain", "town", "common", "The sparkling center of town.", "Walk close to the fountain in the central plaza.", { type: "DISCOVER_LANDMARK", id: "fountain" }),
   sticker("sticker-town-tent", "Welcome Tent", "town", "common", "A bright tent for events and crafts.", "Walk up to the Welcome Tent entrance.", { type: "DISCOVER_LANDMARK", id: "welcome-tent" }),
   sticker("sticker-town-shop", "Collab Shop", "town", "common", "A cheerful little market stop.", "Walk close to the Collab Shop in the market.", { type: "DISCOVER_LANDMARK", id: "collab-shop" }),

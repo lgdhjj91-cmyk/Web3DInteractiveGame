@@ -23,7 +23,7 @@ const mainTownRoomHotspots = getHotspotsForScene("tentRoom");
 assert.equal(mainTownRoomHotspots.find((hotspot) => hotspot.id === "tent-exit")?.label, "Main Town Door");
 assert.equal(mainTownRoomHotspots.some((hotspot) => hotspot.modal.variant === "stickerAlbum"), false, "obsolete craft interactions are removed");
 assert.ok(getHotspotsForScene("campArea").some((hotspot) => hotspot.id === "camp-exit"));
-assert.ok(getHotspotsForScene("campArea").some((hotspot) => hotspot.modal.variant === "campfire"));
+assert.equal(getHotspotsForScene("campArea").some((hotspot) => hotspot.modal.variant === "campfire"), false);
 
 for (const shop of [
   { portalId: "service-coffee", scene: "coffeeShop", npcId: "coffee-shop-chef", serviceId: "coffee", exitId: "coffee-shop-exit" },

@@ -1,7 +1,10 @@
+import { useGameStore } from "../store/gameStore";
+import { ROOM_BUILD_BOUNDS } from "../editor/buildScenes";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import { Plane, Vector3 } from "three";
-import { useEditorStore } from "../editor/editorStore";
+import { TOWN_MOVEMENT_BOUNDS } from "../data/townLayout";
+import { isPositionLocked, useEditorStore } from "../editor/editorStore";
 import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
 
@@ -9,6 +12,8 @@ const groundPlane = new Plane(new Vector3(0, 1, 0), 0);
 const pointerGround = new Vector3();
 
 export function BuildDragSurface() {
+  const scene = useGameStore(state => state.activeScene);
+  const bounds = scene === "room" || scene === "campArea" ? ROOM_BUILD_BOUNDS[scene] : TOWN_MOVEMENT_BOUNDS;
   const isDraggingRef = useRef(false);
   const dragOffsetRef = useRef(new Vector3());
   const dragStartRef = useRef<Vec3 | null>(null);
@@ -17,7 +22,8 @@ export function BuildDragSurface() {
   const selectedObject = useEditorStore((state) => state.objects.find((object) => object.id === state.selectedObjectId));
   const updateObjectTransform = useEditorStore((state) => state.updateObjectTransform);
 
-  if (mode !== "build" || !selectedObject) {
+  const positionLocked = useEditorStore(state => isPositionLocked(state.selectedObjectId ?? "", state.unlockedPositionIds));
+  if (mode !== "build" || !selectedObject || positionLocked) {
     return null;
   }
 
@@ -38,7 +44,7 @@ export function BuildDragSurface() {
 
   return (
     <mesh
-      position={[0, 0.02, 0]}
+      position={[(bounds.minX + bounds.maxX) / 2, 0.02, (bounds.minZ + bounds.maxZ) / 2]}
       rotation={[-Math.PI / 2, 0, 0]}
       onPointerDown={(event) => {
         if (!event.ray.intersectPlane(groundPlane, pointerGround)) {
@@ -82,7 +88,7 @@ export function BuildDragSurface() {
         hasMovedDuringDragRef.current = false;
       }}
     >
-      <planeGeometry args={[80, 80]} />
+      <planeGeometry args={[bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
   );

@@ -19,6 +19,7 @@ export function WorldFeatureDock() {
       <button className="feature-dock__button" type="button" aria-label="Open daily mail" onClick={() => openModal("town-mailbox")}>Mail{unread ? <span className="feature-dock__unread" aria-label="Unread" /> : null}</button>
       <PhotoModeButton />
       <SoundToggle />
+      <button className="feature-dock__button" type="button" onClick={() => openModal("settings")}>Settings</button>
     </nav>
   );
 }

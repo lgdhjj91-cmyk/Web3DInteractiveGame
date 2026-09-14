@@ -1,3 +1,4 @@
+import { resolveRoomCollisionSurfaces } from "../../data/roomCollisionLayout";
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
@@ -71,11 +72,13 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
   );
 
   const gameplaySurfaces = useMemo(() => {
+    const placed = sceneObjects.filter(object => (object.scene ?? "town") === activeScene);
+    if (activeScene === "room") return [...resolveRoomCollisionSurfaces(townOverrides), ...resolveGameplaySurfaces(placed)];
     const shopSurfaces = getShopGameplaySurfaces(activeScene, townOverrides);
     if (shopSurfaces.length > 0) return shopSurfaces;
-    if (activeScene !== "town") return [];
+    if (activeScene !== "town") return resolveGameplaySurfaces(placed);
     const combined = [
-      ...sceneObjects,
+      ...placed,
       ...townItems.map((item) => ({
         id: item.id,
         assetId: item.assetId,
@@ -138,7 +141,7 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
       if (event.code === "KeyE" && !event.repeat) {
         const { activeScene, nearHotspotId, openModal, setScene } = useGameStore.getState();
         const townOverrides = useAdminLayoutStore.getState().content.overrides;
-        const hotspot = getHotspotsForScene(activeScene, townOverrides).find((item) => item.id === nearHotspotId);
+        const hotspot = getHotspotsForScene(activeScene, townOverrides, useEditorStore.getState().objects).find((item) => item.id === nearHotspotId);
         if (!hotspot) {
           return;
         }
@@ -429,7 +432,7 @@ function ActiveCharacterModel({
   }
 
   if (characterId === "cat") {
-    return <CatPlayerModel />;
+    return <CatPlayerModel animationState={animationState} />;
   }
 
   return <CharacterModel />;
@@ -447,3 +450,4 @@ function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
     }
   };
 }
+

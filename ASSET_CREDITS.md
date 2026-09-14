@@ -34,7 +34,11 @@ The app loads all 3D models from `public/models` through `@react-three/drei` `us
 | `public/models/nature.glb` | `D:\Coding\LowPolyModels\OTherMixedAssets\Nature.glb` / [Poly Pizza Nature by 3Donimus](https://poly.pizza/m/0nsE2b8uXZy) | Creative Commons Attribution. Used as far scenic dressing, not as the whole map base. |
 | `public/models/tent.glb` | Generated locally from simple low-poly primitives | No matching circus/tent GLB was found under `D:\Coding\LowPolyModels`; generated as a lightweight local model to preserve the requested circus-tent look. |
 | `public/models/cat-player.glb` | Generated locally from simple low-poly primitives | No matching cat/player GLB was found under `D:\Coding\LowPolyModels`; generated as a lightweight local cat character. |
+| `public/models/cat-natural.fbx` | [Animated Animals Vol. 2 by Quaternius](https://opengameart.org/content/animated-animales-low-poly) | CC0. Cat mesh, skeleton, idle and walking clips. In-game modifications: shorter muzzle, fuller head, larger ears, thicker tail, ginger-and-cream materials, green eyes, cream muzzle and whiskers attached to the head, scale and facing correction. Replaces the primitive player cat. |
 | `public/models/town-props/*.glb` and `public/models/town-props/Textures/colormap.png` | `D:\Development\3DModels` and existing shared Kenney texture | Curated small town props only: benches, cart, fences, lantern, rocks, hedge, road stones, and plaza stones. |
 | `public/models/coin.glb` | `D:\Development\3DModels\Coin.glb` | Used for daily jump-collect coin pickups. |
 
 Kenney Fantasy Town preview/license marks the pack as CC0 1.0.
+
+- `public/models/custom/assets-new/*.glb`: 20 user-provided models from `D:/Development/Web3DInteractiveGame/3dModeltoUse/AssetsNew`.
+- `public/models/custom/flower-decor/*.glb`: 18 standalone plant, flower, and care decorations extracted from the existing user-provided `public/models/shop-interiors/flower-shop.glb`; original materials retained.

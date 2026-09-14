@@ -32,9 +32,10 @@ assert.equal(getTodayDateKey(new Date("2026-07-10T23:30:00")), "2026-07-10", "da
 assert.ok(dailyQuestDefinitions.length >= 8, "example daily quests are defined");
 
 const defaults = createDefaultQuestState();
-assert.equal(awardCoinsForState(defaults, 2).coins, 2, "game rewards can credit two coins");
+assert.equal(awardCoinsForState(defaults, 2).coins, 52, "game rewards can credit two coins");
 assert.deepEqual(defaults, {
-  coins: 0,
+  coins: 50,
+  pianoRewardDates: {},
   dailyQuestDate: "",
   selectedQuestIds: [],
   progressByQuestId: {},

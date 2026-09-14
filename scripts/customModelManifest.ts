@@ -62,6 +62,11 @@ function walkGlbFiles(directory: string): string[] {
 function humanizeFilename(filename: string) {
   return filename
     .replace(/\.glb$/i, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-zA-Z])(\d)/g, "$1 $2")
+    .replace(/floor rest/i, "Floor Cushion")
+    .replace(/relaxchair/i, "Lounge Chair")
+    .replace(/longchair/i, "Long Chair")
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()

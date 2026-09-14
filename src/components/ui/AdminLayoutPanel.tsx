@@ -1,3 +1,5 @@
+import { useQuestStore } from "../../game/questStore";
+import { isRoomCollisionId } from "../../data/roomCollisionLayout";
 import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import type { SceneId } from "../../store/gameStore";
 import {
@@ -31,6 +33,7 @@ const QUICK_ASSET_LABELS: Record<string, string> = {
 };
 
 export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
+  const coins = useQuestStore(state => state.coins);
   const content = useAdminLayoutStore((state) => state.content);
   const isUnlocked = useAdminLayoutStore((state) => state.isUnlocked);
   const isDragEnabled = useAdminLayoutStore((state) => state.isDragEnabled);
@@ -44,6 +47,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const resetTransform = useAdminLayoutStore((state) => state.resetTransform);
   const isOpen = useAdminLayoutStore((state) => state.isOpen);
   const setIsOpen = useAdminLayoutStore((state) => state.setOpen);
+  const lock = useAdminLayoutStore((state) => state.lock);
   const [password, setPasswordInput] = useState("");
   const [message, setMessage] = useState("");
   const [assetToAdd, setAssetToAdd] = useState<AssetId>(assets[0].id);
@@ -83,13 +87,18 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const selectedTownItem = activeScene === "town" && !selectedPlaced
     ? townLayoutItems.find((item) => item.id === activeAssetId)
     : undefined;
-  const colliderAssetId = selectedPlaced?.assetId ?? selectedTownItem?.assetId;
-  const colliderOwnerId = selectedPlaced?.id ?? selectedTownItem?.id;
+  const isRoomCollision = activeScene === "room" && isRoomCollisionId(activeAssetId);
+  const colliderAssetId = selectedPlaced?.assetId ?? selectedTownItem?.assetId ?? (isRoomCollision ? "custom-model" : undefined);
+  const colliderOwnerId = selectedPlaced?.id ?? selectedTownItem?.id ?? (isRoomCollision ? activeAssetId : undefined);
   const colliderMetadata = selectedPlaced?.metadata ?? (activeTransform.gameplayCollider
     ? { ...selectedTownItem?.metadata, gameplayCollider: activeTransform.gameplayCollider }
     : selectedTownItem?.metadata ?? {});
   const activeCollider = colliderAssetId ? getGameplayColliderConfig(colliderAssetId, colliderMetadata) : null;
   const activeColliderMode = colliderAssetId ? getStoredColliderMode(colliderMetadata, activeCollider) : "none";
+
+  useEffect(() => {
+    setIsOpen(true);
+  }, [setIsOpen]);
 
   useEffect(() => {
     if (selectedAssetId !== activeAssetId) selectAsset(activeAssetId);
@@ -152,7 +161,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
       if (!delta) return;
 
       event.preventDefault();
-      if (selectedPlacedId) {
+      if (activeScene === "town" && selectedPlacedId) {
         const object = useEditorStore.getState().objects.find((candidate) => candidate.id === selectedPlacedId);
         if (object) useEditorStore.getState().updateObjectTransform(object.id, { position: nudgePosition(object.position, delta) });
         return;
@@ -165,7 +174,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
 
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [activeAssetId, isDragEnabled, isMovementUnlocked, isOpen, isUnlocked, selectedPlacedId]);
+  }, [activeAssetId, activeScene, isDragEnabled, isMovementUnlocked, isOpen, isUnlocked, selectedPlacedId]);
 
   const handlePlacedReset = () => {
     if (selectedPlaced) resetObject(selectedPlaced.id, placedBaseline);
@@ -184,9 +193,15 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
   const saveActiveCollider = (gameplayCollider: GameplayColliderConfig | { mode: "none" }) => {
     if (selectedPlaced) {
       updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, gameplayCollider } });
-    } else if (activeScene === "town") {
+    } else if (activeScene === "town" || isRoomCollision) {
       updateTransform(activeAssetId, { ...activeTransform, gameplayCollider });
     }
+  };
+
+  const exitAdmin = () => {
+    lock();
+    useEditorStore.getState().setMode("walk");
+    window.location.assign("/");
   };
 
   const updateActiveCollider = (next: Partial<GameplayColliderConfig>) => {
@@ -211,21 +226,21 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
 
   return (
     <>
-      <button className="admin-layout-trigger" type="button" onClick={openPanel} onKeyDown={stopGameKeys}>Admin</button>
-      {isOpen ? (
+      {isUnlocked ? <button className="admin-layout-trigger" type="button" onClick={openPanel} onKeyDown={stopGameKeys}>Admin</button> : null}
+      {isOpen || !isUnlocked ? (
         <aside className="admin-layout-panel" aria-label={editorLabel} onKeyDown={stopGameKeys}>
           {!isUnlocked ? (
             <form className="admin-layout-panel__unlock" onSubmit={(event) => { event.preventDefault(); submitPassword(); }}>
               <div className="admin-layout-panel__heading">
                 <h2>Admin access</h2>
-                <button type="button" aria-label="Close admin panel" onClick={closePanel}>Close</button>
+                <button type="button" onClick={exitAdmin}>Back to game</button>
               </div>
               <label>
                 Password
                 <input autoComplete="current-password" autoFocus name="admin-password" type="password" value={password} onChange={(event) => setPasswordInput(event.target.value)} />
               </label>
               {!isPasswordConfigured ? <p className="admin-layout-panel__message">Set VITE_ADMIN_PASSWORD in .env.local before using Admin.</p> : null}
-              {message ? <p className="admin-layout-panel__message">{message}</p> : null}
+              {message ? <p className="admin-layout-panel__message" role="alert">{message}</p> : null}
               <button className="admin-layout-panel__primary" disabled={!isPasswordConfigured} type="submit">Unlock</button>
             </form>
           ) : (
@@ -234,7 +249,9 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                 <h2>{editorLabel}</h2>
                 <button className={isDragEnabled ? "is-active" : ""} type="button" aria-pressed={isDragEnabled} onClick={() => setDragEnabled(!isDragEnabled)}>Drag</button>
                 <button type="button" onClick={closePanel}>Close</button>
+                <button type="button" onClick={exitAdmin}>Log out</button>
               </div>
+              <div className="admin-layout-panel__heading"><span>Coins: {coins}</span><button type="button" onClick={() => { if (useAdminLayoutStore.getState().isUnlocked) useQuestStore.getState().awardCoins(500); }}>+500 coins</button></div>
               <div className="admin-layout-panel__tabs" role="tablist" aria-label="Editable town assets">
                 {(activeScene === "town" ? sceneAssets.filter((asset) => asset.id in QUICK_ASSET_LABELS) : sceneAssets).map((asset) => (
                   <button key={asset.id} className={!selectedPlaced && asset.id === activeAssetId ? "is-active" : ""} role="tab" type="button" aria-selected={!selectedPlaced && asset.id === activeAssetId} onClick={() => chooseAuthoredAsset(asset.id)}>
@@ -270,12 +287,13 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                   {userPlacedObjects.map((object, index) => <option key={object.id} value={object.id}>{index + 1}. {object.label}</option>)}
                 </select>
               </label> : null}
+              {isRoomCollision ? <p>Move this collision box with X/Y/Z and Turn. Choose Solid, then adjust its dimensions to fit the furniture. The furniture itself stays in place.</p> : null}
               <div className="admin-layout-panel__fields">
                 <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-x`} label="X" value={activeTransform.position[0]} step={0.1} onChange={(value) => updateActiveTransform({ position: [value, activeTransform.position[1], activeTransform.position[2]] })} />
                 <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-y`} label="Y" value={activeTransform.position[1]} step={0.1} onChange={(value) => updateActiveTransform({ position: [activeTransform.position[0], value, activeTransform.position[2]] })} />
                 <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-z`} label="Z" value={activeTransform.position[2]} step={0.1} onChange={(value) => updateActiveTransform({ position: [activeTransform.position[0], activeTransform.position[1], value] })} />
                 <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-rotation`} label="Turn" value={(activeTransform.rotationY * 180) / Math.PI} step={5} onChange={(value) => updateActiveTransform({ rotationY: (value * Math.PI) / 180 })} />
-                <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-size`} label="Size" min={selectedPlaced ? 0.0000001 : 0.1} value={activeTransform.scaleMultiplier} step={0.01} onChange={(value) => updateActiveTransform({ scaleMultiplier: value })} />
+                {!isRoomCollision && <NumberField id={`${selectedPlaced?.id ?? activeAssetId}-size`} label="Size" min={selectedPlaced ? 0.0000001 : 0.1} value={activeTransform.scaleMultiplier} step={0.01} onChange={(value) => updateActiveTransform({ scaleMultiplier: value })} />}
                 {selectedPlaced?.assetId === "animated-smoke" ? <NumberField id={`${selectedPlaced.id}-opacity`} label="Opacity" min={0.1} max={1} value={typeof selectedPlaced.metadata.opacity === "number" ? selectedPlaced.metadata.opacity : 0.7} step={0.1} onChange={(value) => updatePlaced(selectedPlaced.id, { metadata: { ...selectedPlaced.metadata, opacity: value } })} /> : null}
               </div>
               {colliderAssetId && colliderOwnerId ? (
@@ -286,7 +304,7 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                     Behavior
                     <select value={activeColliderMode} onChange={(event) => setActiveColliderMode(event.target.value as GameplayColliderMode)}>
                       <option value="none">None (walk through)</option>
-                      <option value="block">Block (house / wall)</option>
+                      <option value="block">{isRoomCollision ? "Solid (jump on top)" : "Block (house / wall)"}</option>
                       <option value="platform">Standable (jump on top)</option>
                       <option value="ramp">Ramp (walk up stairs)</option>
                     </select>
@@ -347,9 +365,9 @@ export function AdminLayoutPanel({ activeScene }: { activeScene: SceneId }) {
                 <button className="admin-layout-panel__primary" type="button" disabled={!selectedCustomAsset} onClick={() => { if (selectedCustomAsset) addAdminCustomObject(selectedCustomAsset, [...getRuntimePlayerPosition()]); }}>Add custom free</button>
                 {customModels.error ? <p className="admin-layout-panel__message">{customModels.error}</p> : null}
               </div> : null}
+              <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export positions and collisions JSON</button>
               {activeScene === "town" ? (
                 <div style={{ marginTop: "12px", display: "grid", gap: "8px" }}>
-                  <button className="admin-layout-panel__primary" type="button" onClick={() => downloadLayoutExport(createLayoutExportJson(placedObjects, resolvedAdminTransforms))}>Export all positions JSON</button>
                   <button className="admin-layout-panel__danger" type="button" style={{ background: "#e89776", color: "white", border: "0", borderRadius: "999px", padding: "8px 12px", fontWeight: "bold", cursor: "pointer", fontSize: "0.85rem" }} onClick={() => { if (confirm("Are you sure you want to reset the entire town layout back to defaults? This will delete all your custom placed objects and reset everything.")) resetAllObjects(); }}>Reset Entire Town Layout</button>
                 </div>
               ) : null}
@@ -390,7 +408,7 @@ function cloneSceneObject(object: SceneObject): SceneObject {
 
 function isEditableKeyboardTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
-  return target.matches("input, select, textarea, [contenteditable='true']");
+  return target.closest("dialog") !== null || target.matches("input, select, textarea, [contenteditable='true']");
 }
 
 function stopGameKeys(event: KeyboardEvent) {

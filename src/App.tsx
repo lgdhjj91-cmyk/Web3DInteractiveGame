@@ -1,4 +1,7 @@
+import { canBuildInScene } from "./editor/buildScenes";
 import { GameCanvas } from "./components/GameCanvas";
+import { useCallback, useState } from "react";
+import { StartupLoading } from "./ui/StartupLoading";
 import { CharacterSwitcher } from "./components/ui/CharacterSwitcher";
 import { AdminLayoutPanel } from "./components/ui/AdminLayoutPanel";
 import { InteractionPrompt } from "./components/ui/InteractionPrompt";
@@ -21,6 +24,9 @@ import { AchievementToast } from "./ui/AchievementToast";
 import type { SceneId } from "./game/sceneIds";
 
 export default function App() {
+  const isAdminRoute = /^\/admin\/?$/.test(window.location.pathname);
+  const [ready, setReady] = useState(false);
+  const handleReady = useCallback(() => setReady(true), []);
   const activeScene = useGameStore((state) => state.activeScene);
   const mode = useEditorStore((state) => state.mode);
   const transformMode = useEditorStore((state) => state.transformMode);
@@ -28,13 +34,14 @@ export default function App() {
   const selectedObjectId = useEditorStore((state) => state.selectedObjectId);
   const selectedObject = useEditorStore((state) => state.objects.find((object) => object.id === state.selectedObjectId));
   const isBuildMode = mode === "build";
-  const isTown = activeScene === "town";
+  const canBuild = canBuildInScene(activeScene);
   const isPhotoMode = usePhotoModeStore((state) => state.isActive);
 
   return (
-    <main className="app-shell">
-      <GameCanvas />
-      {!isPhotoMode ? (
+    <main className="app-shell" inert={!ready}>
+      <StartupLoading ready={ready} />
+      <GameCanvas onReady={handleReady} />
+      {ready && !isPhotoMode ? (
         <>
           <div className="brand-pill" aria-label="Homepage title">
             {sceneLabel(activeScene)}
@@ -42,9 +49,9 @@ export default function App() {
           <TopRightHUD />
           <EnvironmentModeControl />
           <DailyQuestPanel />
-          <AdminLayoutPanel activeScene={activeScene} />
-          {isTown ? <BuildModeToolbar /> : null}
-          {isTown ? <AssetLibrary /> : null}
+          {isAdminRoute ? <AdminLayoutPanel activeScene={activeScene} /> : null}
+          {canBuild ? <BuildModeToolbar /> : null}
+          {canBuild ? <AssetLibrary key={activeScene} /> : null}
           {!isBuildMode ? <CharacterSwitcher /> : null}
           {!isBuildMode ? <PlayerControlHint /> : null}
           {!isBuildMode ? <InteractionPrompt /> : null}

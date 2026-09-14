@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(specifier,context,next){try{return next(specifier,context);}catch(error){if(specifier.startsWith('.')&&!/\.\w+$/.test(specifier))return next(specifier+'.ts',context);throw error;}}});
+const memory=new Map();globalThis.localStorage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value),removeItem:key=>memory.delete(key)};globalThis.window={localStorage:globalThis.localStorage};
+const {useEditorStore:editor}=await import('./editorStore.ts');
+const {useGameStore:game}=await import('../store/gameStore.ts');
+const {useQuestStore:quests,createDefaultQuestState,loadQuestState}=await import('../game/questStore.ts');
+const {getShopCategory,getShopPrice}=await import('./shopCatalog.ts');
+assert.equal(createDefaultQuestState().coins,50);
+assert.equal(loadQuestState({getItem:()=>JSON.stringify({...createDefaultQuestState(),coins:0})}).coins,0,'existing zero balances stay zero');
+const catalog=JSON.parse(readFileSync(new URL('../../public/models/custom/manifest.json',import.meta.url))).assets;
+const additions=catalog.filter(asset=>/\/(assets-new|flower-decor)\//.test(asset.url));
+assert.equal(additions.filter(asset=>asset.url.includes('/assets-new/')).length,20);
+assert.equal(additions.filter(asset=>asset.url.includes('/flower-decor/')).length,18);
+game.setState({activeScene:'room'});quests.setState({coins:500});editor.setState({objects:[],pendingPurchase:null,storedCustomItems:[]});
+for(const asset of additions){
+ const file=readFileSync(new URL('../../public'+asset.url,import.meta.url));assert.equal(file.toString('ascii',0,4),'glTF');
+ const gltf=JSON.parse(file.toString('utf8',20,20+file.readUInt32LE(12)));assert.ok(gltf.scenes.length);assert.equal(gltf.meshes.length,1,'standalone prop has only its own mesh');
+ if(asset.url.includes('/flower-decor/'))assert.equal(getShopCategory(asset.url,asset.name),'Decorations');
+ const price=getShopPrice(asset.url,asset.name);assert.ok(price>0,'new props must cost coins');
+ const before=quests.getState().coins;
+ assert.equal(editor.getState().addCustomObject(asset),true,asset.name+' can be placed indoors');
+ assert.equal(quests.getState().coins,before,'preview is free');
+ assert.equal(editor.getState().confirmPlacement(),true);
+ assert.equal(quests.getState().coins,before-price);
+ assert.equal(editor.getState().objects.at(-1).scene,'room');
+}
+const plant=editor.getState().objects.find(object=>object.metadata.modelUrl.includes('/flower-decor/'));
+editor.getState().selectObject(plant.id);editor.getState().storeSelectedObject();game.setState({activeScene:'campArea'});
+const coins=quests.getState().coins;assert.equal(editor.getState().addStoredCustomObject(plant.id),true);assert.equal(quests.getState().coins,coins);assert.equal(editor.getState().objects.at(-1).scene,'campArea');
+console.log('All 38 assets: valid standalone GLBs, paid indoor placement, bag transfer, and 50 starting coins passed.');

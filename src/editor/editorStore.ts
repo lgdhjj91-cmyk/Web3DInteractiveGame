@@ -1,3 +1,10 @@
+import { townLayoutItems } from "../data/townLayout";
+import { isDefaultBuildObjectId } from "../data/defaultBuildLayout";
+import { useAdminLayoutStore } from "../store/adminLayoutStore";
+import { getRuntimePlayerPosition } from "../game/runtimePlayerPosition";
+import { useGameStore } from "../store/gameStore";
+import { canPlaceInScene, constrainBuildPosition } from "./buildScenes";
+import { getShopPrice } from "./shopCatalog.ts";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { assetsById, type AssetId } from "../data/assets";
@@ -27,9 +34,18 @@ export type SceneObject = DefaultBuildObject;
 
 type EditorState = {
   mode: EditorMode;
+  unlockedPositionIds: string[];
+  togglePositionLock: (id: string) => void;
+  buildPanel: "shop" | "inventory";
+  setBuildPanel: (panel: "shop" | "inventory") => void;
   transformMode: TransformMode;
   objects: SceneObject[];
   storedItems: StoredItemCounts;
+  storedCustomItems: SceneObject[];
+  pendingPurchase: { id: string; cost: number } | null;
+  cancelPreview: () => void;
+  confirmPlacement: () => boolean;
+  addStoredCustomObject: (id: string, nearPosition?: Vec3) => boolean;
   selectedObjectId: string | null;
   setMode: (mode: EditorMode) => void;
   setTransformMode: (mode: TransformMode) => void;
@@ -62,10 +78,14 @@ function createObjectId() {
   return `scene-object-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function nextPlacement(objects: SceneObject[], nearPosition: Vec3 = [0, 0, 2.2]): Vec3 {
-  const lane = objects.length % 5;
-  const row = Math.floor(objects.length / 5) % 3;
-  return [nearPosition[0] - 1.8 + lane * 0.9, 0, nearPosition[2] - 2.4 - row * 0.9];
+function nextPlacement(nearPosition: readonly number[] = getRuntimePlayerPosition()): Vec3 {
+  const { cameraYaw, activeScene } = useGameStore.getState();
+  // Place beside the avatar toward the camera, independent of the number of owned objects.
+  return constrainBuildPosition(activeScene, [
+    nearPosition[0] + Math.sin(cameraYaw) * 1.2 + Math.cos(cameraYaw) * 0.6,
+    0,
+    nearPosition[2] + Math.cos(cameraYaw) * 1.2 - Math.sin(cameraYaw) * 0.6,
+  ]);
 }
 
 function offsetForDuplicate(position: Vec3): Vec3 {
@@ -76,12 +96,13 @@ function rotateY(rotation: Vec3, direction: -1 | 1): Vec3 {
   return [rotation[0], Math.round((rotation[1] + direction * (Math.PI / 12)) * 1000) / 1000, rotation[2]];
 }
 
-function createPlacedObject(assetId: AssetId, objects: SceneObject[], nearPosition?: Vec3): SceneObject {
+function createPlacedObject(assetId: AssetId, nearPosition?: Vec3): SceneObject {
   const asset = assetsById[assetId];
   return {
     id: createObjectId(),
     assetId,
-    position: nextPlacement(objects, nearPosition),
+    scene: useGameStore.getState().activeScene,
+    position: nextPlacement(nearPosition),
     rotation: [0, 0, 0],
     scale: [...asset.defaultScale],
     label: asset.name,
@@ -89,9 +110,9 @@ function createPlacedObject(assetId: AssetId, objects: SceneObject[], nearPositi
   };
 }
 
-function createCustomPlacedObject(asset: CustomModelAsset, objects: SceneObject[], nearPosition?: Vec3): SceneObject {
+function createCustomPlacedObject(asset: CustomModelAsset, nearPosition?: Vec3): SceneObject {
   return {
-    ...createPlacedObject("custom-model", objects, nearPosition),
+    ...createPlacedObject("custom-model", nearPosition),
     label: asset.name,
     metadata: createCustomModelMetadata(asset),
   };
@@ -99,47 +120,69 @@ function createCustomPlacedObject(asset: CustomModelAsset, objects: SceneObject[
 
 export const useEditorStore = create<EditorState>()(
   persist(
-    (set, get) => ({
+    (set, get): EditorState => ({
       mode: "walk",
+      unlockedPositionIds: [],
+      togglePositionLock: (id) => set(state => ({ unlockedPositionIds: state.unlockedPositionIds.includes(id) ? state.unlockedPositionIds.filter(value => value !== id) : [...state.unlockedPositionIds, id] })),
+      buildPanel: "shop",
+      setBuildPanel: (buildPanel) => {
+        get().cancelPreview();
+        set({ buildPanel, mode: "build", selectedObjectId: null });
+      },
       transformMode: "translate",
       objects: createDefaultEditorObjects(),
       storedItems: {},
+      storedCustomItems: [],
+      pendingPurchase: null,
       selectedObjectId: null,
-      setMode: (mode) =>
-        set({
-          mode,
-          selectedObjectId: mode === "walk" ? null : get().selectedObjectId,
-        }),
+      cancelPreview: () => {
+        const pending = get().pendingPurchase;
+        if (!pending) return;
+        set(state => ({ objects: state.objects.filter(object => object.id !== pending.id), pendingPurchase: null, selectedObjectId: state.selectedObjectId === pending.id ? null : state.selectedObjectId }));
+      },
+      confirmPlacement: () => {
+        const pending = get().pendingPurchase;
+        if (!pending) { set({ selectedObjectId: null }); return true; }
+        const object = get().objects.find(object => object.id === pending.id);
+        if (!object || !useQuestStore.getState().spendCoinsForBuild(pending.cost)) return false;
+        set({ pendingPurchase: null, selectedObjectId: null });
+        recordQuestEvent("PLACE_ITEM", 1, { id: object.assetId, objectId: object.id });
+        return true;
+      },
+      setMode: (mode) => {
+        if (mode === "walk") get().cancelPreview();
+        set({ mode, selectedObjectId: mode === "walk" ? null : get().selectedObjectId, unlockedPositionIds: mode === "walk" ? [] : get().unlockedPositionIds });
+      },
       setTransformMode: (transformMode) => set({ transformMode }),
       addObject: (assetId, nearPosition) => {
         const asset = assetsById[assetId];
-        if (!asset) {
+        if (!asset || !canPlaceInScene(useGameStore.getState().activeScene, assetId, asset.name)) {
           return false;
         }
 
-        if (!useQuestStore.getState().spendCoinsForBuild(asset.buildCost ?? 1)) {
-          return false;
-        }
+        get().cancelPreview();
 
         const objects = get().objects;
-        const object = createPlacedObject(assetId, objects, nearPosition);
+        const object = createPlacedObject(assetId, nearPosition);
 
         set({
           objects: [...objects, object],
           selectedObjectId: object.id,
           mode: "build",
+          pendingPurchase: { id: object.id, cost: getShopPrice(assetId, asset.name) },
         });
-        recordQuestEvent("PLACE_ITEM", 1, { id: assetId, objectId: object.id });
         return true;
       },
       addStoredObject: (assetId, nearPosition) => {
+        if (!canPlaceInScene(useGameStore.getState().activeScene, assetId, assetsById[assetId]?.name ?? "")) return false;
+        get().cancelPreview();
         const state = get();
         const result = takeStoredItem(state.storedItems, assetId);
         if (!result.taken || !assetsById[assetId]) {
           return false;
         }
 
-        const object = createPlacedObject(assetId, state.objects, nearPosition);
+        const object = createPlacedObject(assetId, nearPosition);
         set({
           objects: [...state.objects, object],
           storedItems: result.storedItems,
@@ -150,29 +193,45 @@ export const useEditorStore = create<EditorState>()(
         return true;
       },
       addAdminObject: (assetId, nearPosition) => {
+        get().cancelPreview();
         if (!assetsById[assetId]) return false;
         const objects = get().objects;
-        const object = createPlacedObject(assetId, objects, nearPosition);
+        const object = createPlacedObject(assetId, nearPosition);
         set({ objects: [...objects, object], selectedObjectId: object.id });
         return true;
       },
       addCustomObject: (asset, nearPosition) => {
+        if (!canPlaceInScene(useGameStore.getState().activeScene, asset.url, asset.name)) return false;
+        get().cancelPreview();
         const objects = get().objects;
-        const object = createCustomPlacedObject(asset, objects, nearPosition);
-        set({ objects: [...objects, object], selectedObjectId: object.id, mode: "build" });
-        recordQuestEvent("PLACE_ITEM", 1, { id: "custom-model", objectId: object.id });
+        const object = createCustomPlacedObject(asset, nearPosition);
+        set({ objects: [...objects, object], selectedObjectId: object.id, mode: "build", pendingPurchase: { id: object.id, cost: getShopPrice(asset.url, asset.name) } });
+        return true;
+      },
+      addStoredCustomObject: (id, nearPosition) => {
+        get().cancelPreview();
+        const state = get();
+        const stored = state.storedCustomItems.find(object => object.id === id);
+        if (!stored || !canPlaceInScene(useGameStore.getState().activeScene, String(stored.metadata.modelUrl), stored.label)) return false;
+        const object = { ...stored, scene: useGameStore.getState().activeScene, position: nextPlacement(nearPosition) };
+        set({ objects: [...state.objects, object], storedCustomItems: state.storedCustomItems.filter(item => item.id !== id), selectedObjectId: id, mode: "build" });
+        recordQuestEvent("PLACE_ITEM", 1, { id: object.assetId, objectId: id });
         return true;
       },
       addAdminCustomObject: (asset, nearPosition) => {
+        get().cancelPreview();
         const objects = get().objects;
-        const object = createCustomPlacedObject(asset, objects, nearPosition);
+        const object = createCustomPlacedObject(asset, nearPosition);
         set({ objects: [...objects, object], selectedObjectId: object.id });
         return true;
       },
-      selectObject: (selectedObjectId) => set({ selectedObjectId }),
+      selectObject: (selectedObjectId) => {
+        if (get().pendingPurchase?.id !== selectedObjectId) get().cancelPreview();
+        set({ selectedObjectId });
+      },
       updateObjectTransform: (id, transform) =>
         set((state) => ({
-          objects: state.objects.map((object) => (object.id === id ? { ...object, ...transform } : object)),
+          objects: state.objects.map((object) => (object.id === id ? { ...object, ...transform, position: transform.position && !isUserPositionLocked(id) ? constrainBuildPosition(object.scene ?? "town", transform.position) : object.position } : object)),
         })),
       resetObject: (id, fallback) => {
         const reset = getDefaultBuildObject(id) ?? fallback;
@@ -189,6 +248,7 @@ export const useEditorStore = create<EditorState>()(
       deleteObject: (id) =>
         set((state) => ({
           objects: state.objects.filter((object) => object.id !== id),
+          pendingPurchase: state.pendingPurchase?.id === id ? null : state.pendingPurchase,
           selectedObjectId: state.selectedObjectId === id ? null : state.selectedObjectId,
         })),
       deleteSelectedObject: () => {
@@ -203,15 +263,12 @@ export const useEditorStore = create<EditorState>()(
           return false;
         }
 
-        const asset = assetsById[selected.assetId];
-        if (!options?.free && !useQuestStore.getState().spendCoinsForBuild(asset?.buildCost ?? 1)) {
-          return false;
-        }
+        get().cancelPreview();
 
         const clone: SceneObject = {
           ...selected,
           id: createObjectId(),
-          position: offsetForDuplicate(selected.position),
+          position: constrainBuildPosition(selected.scene ?? "town", offsetForDuplicate(selected.position)),
           label: getNextDuplicateLabel(selected, get().objects),
           metadata: { ...selected.metadata, copyBaseLabel: getCopyBaseLabel(selected) },
         };
@@ -219,8 +276,8 @@ export const useEditorStore = create<EditorState>()(
         set((state) => ({
           objects: [...state.objects, clone],
           selectedObjectId: clone.id,
+          pendingPurchase: options?.free ? null : { id: clone.id, cost: getShopPrice(selected.assetId === "custom-model" ? String(selected.metadata.modelUrl) : selected.assetId, selected.label) },
         }));
-        if (!options?.free) recordQuestEvent("PLACE_ITEM", 1, { id: selected.assetId, objectId: clone.id });
         return true;
       },
       storeSelectedObject: () => {
@@ -229,8 +286,13 @@ export const useEditorStore = create<EditorState>()(
           return false;
         }
 
-        if (get().objects.find((object) => object.id === selectedObjectId)?.assetId === "custom-model") {
-          return false;
+        const selected = get().objects.find(object => object.id === selectedObjectId);
+        if (!selected) return false;
+        const pending = get().pendingPurchase;
+        if (pending && !useQuestStore.getState().spendCoinsForBuild(pending.cost)) return false;
+        if (selected.assetId === "custom-model") {
+          set(state => ({ objects: state.objects.filter(object => object.id !== selectedObjectId), storedCustomItems: [...state.storedCustomItems, selected], selectedObjectId: null, pendingPurchase: null }));
+          return true;
         }
 
         const result = storeSceneObject(get().objects, get().storedItems, selectedObjectId);
@@ -238,7 +300,7 @@ export const useEditorStore = create<EditorState>()(
           return false;
         }
 
-        set({ objects: result.objects, storedItems: result.storedItems, selectedObjectId: null });
+        set({ objects: result.objects, storedItems: result.storedItems, selectedObjectId: null, pendingPurchase: null });
         return true;
       },
       rotateSelectedObject: (direction) => {
@@ -268,6 +330,7 @@ export const useEditorStore = create<EditorState>()(
         }));
       },
       adjustSelectedObjectHeight: (direction) => {
+        if (isUserPositionLocked(get().selectedObjectId ?? "")) return;
         const selectedObjectId = get().selectedObjectId;
         if (!selectedObjectId) {
           return;
@@ -294,6 +357,8 @@ export const useEditorStore = create<EditorState>()(
           objects: createDefaultEditorObjects(),
           selectedObjectId: null,
           storedItems: {},
+          storedCustomItems: [],
+          pendingPurchase: null,
         });
       },
     }),
@@ -311,7 +376,7 @@ export const useEditorStore = create<EditorState>()(
         if (version < 6 && objects) objects = mergeBakedDefaultObjects(objects);
         return { ...saved, objects } as EditorState;
       },
-      partialize: (state) => ({ objects: state.objects, storedItems: state.storedItems }),
+      partialize: (state) => ({ objects: state.objects.filter(object => object.id !== state.pendingPurchase?.id), storedItems: state.storedItems, storedCustomItems: state.storedCustomItems }),
       merge: (persisted, current) => {
         const saved = persisted as Partial<EditorState> | undefined;
         return {
@@ -319,8 +384,23 @@ export const useEditorStore = create<EditorState>()(
           ...saved,
           objects: Array.isArray(saved?.objects) ? normalizeLegacyDuplicateLabels(saved.objects) : current.objects,
           storedItems: normalizeStoredItemCounts(saved?.storedItems),
+          storedCustomItems: Array.isArray(saved?.storedCustomItems) ? saved.storedCustomItems : [],
+          pendingPurchase: null,
         };
       },
     }
   )
 );
+
+useGameStore.subscribe((state, previous) => {
+  if (state.activeScene !== previous.activeScene) useEditorStore.getState().setMode("walk");
+});
+
+export function isPositionLocked(id: string, unlockedIds: readonly string[]) {
+  return (isDefaultBuildObjectId(id) || townLayoutItems.some(item => item.id === id)) && !unlockedIds.includes(id);
+}
+function isUserPositionLocked(id: string): boolean {
+  const editor = useEditorStore.getState();
+  const admin = useAdminLayoutStore.getState();
+  return editor.mode === "build" && !(admin.isUnlocked && admin.isDragEnabled && admin.isMovementUnlocked) && isPositionLocked(id, editor.unlockedPositionIds);
+}

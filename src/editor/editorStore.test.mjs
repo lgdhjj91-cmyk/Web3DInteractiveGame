@@ -55,9 +55,9 @@ assert.match(controlsSource, />Store</);
 assert.match(controlsSource, />Down</);
 assert.match(controlsSource, />Up</);
 assert.match(controlsSource, /Confirm delete/);
-assert.match(librarySource, />Bag</);
-assert.match(librarySource, />Shop</);
+
+assert.match(librarySource, /Build shop/);
 assert.match(librarySource, /addStoredObject/);
 assert.match(librarySource, /useCustomModelAssets/);
-assert.match(librarySource, />My models</);
+assert.doesNotMatch(librarySource, />My models</);
 assert.match(librarySource, /type="search"/);

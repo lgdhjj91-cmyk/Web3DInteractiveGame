@@ -12,6 +12,11 @@ export type CustomModelMetadata = {
 export function humanizeCustomModelName(url: string) {
   const filename = decodeUrlPart(url.split("/").pop() ?? "Custom Model").replace(/\.glb$/i, "");
   return filename
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-zA-Z])(\d)/g, "$1 $2")
+    .replace(/floor rest/i, "Floor Cushion")
+    .replace(/relaxchair/i, "Lounge Chair")
+    .replace(/longchair/i, "Long Chair")
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()

@@ -14,12 +14,12 @@ assert.deepEqual(ROOM_EDITABLE_ASSET_IDS, [
 ]);
 
 assert.deepEqual(roomLayoutItems.map((item) => item.position), [
-  [-3.42, 2.72, -0.14],
+  [-3.64, 2.62, -0.34],
   [-2.95, 2.98, -2.3],
   [-1.88, 2.98, -2.3],
   [2.75, 2.55, -2.38],
 ]);
-assert.deepEqual(roomLayoutItems.map((item) => item.scale), [1.2, 1.7, 1.7, 1]);
+assert.deepEqual(roomLayoutItems.map((item) => item.scale), [1.56, 1.7, 1.7, 1]);
 assert.equal(roomLayoutItems[0].rotationY, 7.853981633974483);
 assert.deepEqual(roomExitPosition, [-4, 0, 3], "the room door cue uses the approved Admin exit default");
 
@@ -33,5 +33,5 @@ const resolved = applyRoomLayoutOverrides(roomLayoutItems, {
 
 assert.deepEqual(resolved[0].position, [-2.5, 1.9, -2.3]);
 assert.equal(resolved[0].rotationY, 0.1);
-assert.equal(resolved[0].scale, 1.44);
+assert.equal(resolved[0].scale, 1.56 * 1.2);
 assert.deepEqual(resolved[1], roomLayoutItems[1], "an item without an override remains authored");

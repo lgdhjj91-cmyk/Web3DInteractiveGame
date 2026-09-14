@@ -3,12 +3,16 @@ import { SelectedObjectControls } from "./SelectedObjectControls";
 import { useEditorStore, type EditorMode } from "./editorStore";
 
 export function BuildModeToolbar() {
+  const panel = useEditorStore(state => state.buildPanel);
+  const setPanel = useEditorStore(state => state.setBuildPanel);
+  const inventoryCount = useEditorStore(state => Object.values(state.storedItems).reduce((sum, count) => sum + count, 0) + state.storedCustomItems.length);
   const mode = useEditorStore((state) => state.mode);
   const setMode = useEditorStore((state) => state.setMode);
   const hasSelection = useEditorStore((state) => state.selectedObjectId !== null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLElement && event.target.closest("input, select, textarea, dialog, [contenteditable='true']")) return;
       const state = useEditorStore.getState();
       if (state.mode !== "build") {
         return;
@@ -62,13 +66,14 @@ export function BuildModeToolbar() {
       <div className={`build-mode-ui build-mode-ui--${mode}`}>
         <div className="mode-switcher" aria-label="World mode">
           <ModeButton label="Walk" value="walk" activeMode={mode} onSelect={setMode} />
-          <ModeButton label="Build" value="build" activeMode={mode} onSelect={setMode} />
+          <button type="button" className={mode === "build" && panel === "shop" ? "is-active" : ""} aria-pressed={mode === "build" && panel === "shop"} onClick={() => setPanel("shop")}>Build</button>
+          <button type="button" className={mode === "build" && panel === "inventory" ? "is-active" : ""} aria-pressed={mode === "build" && panel === "inventory"} onClick={() => setPanel("inventory")}>Inventory ({inventoryCount})</button>
         </div>
         {mode === "build" ? (
           <div className="build-toolbar" aria-label="Editor toolbar">
             <div className="drag-help" aria-hidden="true">
               <strong>Drag</strong>
-              <span>Drag a town asset or placed item</span>
+              <span>Drag a placed item</span>
             </div>
             {!hasSelection ? <span className="build-toolbar__hint">Click an object</span> : null}
           </div>

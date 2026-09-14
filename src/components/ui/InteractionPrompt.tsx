@@ -1,3 +1,5 @@
+import { useEditorStore } from "../../editor/editorStore";
+import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { getHotspotsForScene } from "../../data/hotspots";
 import { useGameStore } from "../../store/gameStore";
 import { recordQuestEvent } from "../../game/questStore";
@@ -7,7 +9,9 @@ export function InteractionPrompt() {
   const nearHotspotId = useGameStore((state) => state.nearHotspotId);
   const openModal = useGameStore((state) => state.openModal);
   const setScene = useGameStore((state) => state.setScene);
-  const hotspot = getHotspotsForScene(activeScene).find((item) => item.id === nearHotspotId);
+  const objects = useEditorStore(state => state.objects);
+  const overrides = useAdminLayoutStore(state => state.content.overrides);
+  const hotspot = getHotspotsForScene(activeScene, overrides, objects).find((item) => item.id === nearHotspotId);
 
   if (!hotspot) {
     return null;

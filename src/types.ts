@@ -20,6 +20,7 @@ export type ModalContent = {
     | "eventBoard"
     | "campfire"
     | "skyCourier"
+    | "piano"
     | "townService"
     | "townPassport";
 };

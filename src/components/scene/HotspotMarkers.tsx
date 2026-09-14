@@ -1,8 +1,9 @@
+import { getRuntimePlayerPosition } from "../../game/runtimePlayerPosition";
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { memo, useRef } from "react";
+import { memo, useRef, useState } from "react";
 import type { Group } from "three";
-import { getHotspotsForScene, type Hotspot } from "../../data/hotspots";
+import { getHotspotsForScene, isPositionWithinHotspot, type Hotspot } from "../../data/hotspots";
 import { recordQuestEvent } from "../../game/questStore";
 import { useGameStore } from "../../store/gameStore";
 import { useAdminLayoutStore } from "../../store/adminLayoutStore";
@@ -31,8 +32,13 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
   const openModal = useGameStore((state) => state.openModal);
   const setScene = useGameStore((state) => state.setScene);
   const isNear = nearHotspotId === hotspot.id;
+  const isRoomItem = hotspot.scene === "room" && !hotspot.action;
+  const [isInReach, setInReach] = useState(false);
+  const canInteract = isRoomItem ? isInReach : isNear;
 
   useFrame(({ clock }) => {
+    const reachable = isRoomItem && isPositionWithinHotspot(hotspot, getRuntimePlayerPosition());
+    if (reachable !== isInReach) setInReach(reachable);
     if (!groupRef.current) return;
     groupRef.current.position.y = (hotspot.markerHeight ?? 1.9) + Math.sin(clock.elapsedTime * 1.8 + hotspot.position[0]) * 0.08;
   });
@@ -40,6 +46,7 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
   const isAnimal = hotspot.modal.variant === "animal";
   const markerVisual = isNear ? HOTSPOT_MARKER_VISUALS.near : HOTSPOT_MARKER_VISUALS.idle;
   const handleInteract = () => {
+    if (isRoomItem && !isPositionWithinHotspot(hotspot, getRuntimePlayerPosition())) return;
     if (hotspot.action?.type === "scene") {
       if (hotspot.action.targetScene === "room") {
         recordQuestEvent("ENTER_ROOM", 1, { id: hotspot.id, targetScene: hotspot.action.targetScene });
@@ -58,7 +65,7 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
         rotation={[-Math.PI / 2, 0, 0]}
         onClick={(event) => {
           event.stopPropagation();
-          if (isNear) {
+          if (canInteract) {
             handleInteract();
           }
         }}
@@ -75,7 +82,7 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
         />
       </mesh>
       <group ref={groupRef}>
-        {isNear ? (
+        {canInteract ? (
           <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>
             <button
               className={`floating-label${isAnimal ? " floating-label--animal" : ""}${isNear ? " floating-label--near" : ""}`}
@@ -85,7 +92,7 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
                 handleInteract();
               }}
             >
-              {hotspot.label}
+              {isRoomItem ? hotspot.modal.title : hotspot.label}
             </button>
           </Html>
         ) : null}

@@ -1,5 +1,9 @@
+import { PianoGame } from "./PianoGame";
+import { useEditorStore } from "../../editor/editorStore";
+import { useAdminLayoutStore } from "../../store/adminLayoutStore";
+import { GameSettings } from "../../ui/GameSettings";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
-import { hotspots } from "../../data/hotspots";
+import { getHotspotsForScene, hotspots } from "../../data/hotspots";
 import { recordQuestEvent } from "../../game/questStore";
 import { useGalleryContentStore } from "../../store/galleryContentStore";
 import { useGameStore } from "../../store/gameStore";
@@ -21,7 +25,12 @@ import type { TownServiceId } from "../../data/townServices";
 export function ModalOverlay() {
   const activeModalId = useGameStore((state) => state.activeModalId);
   const closeModal = useGameStore((state) => state.closeModal);
-  const hotspot = hotspots.find((item) => item.id === activeModalId);
+  const scene = useGameStore(state => state.activeScene);
+  const objects = useEditorStore(state => state.objects);
+  const overrides = useAdminLayoutStore(state => state.content.overrides);
+  const hotspot = getHotspotsForScene(scene, overrides, objects).find((item) => item.id === activeModalId) ?? hotspots.find(item => item.id === activeModalId);
+
+  if (activeModalId === "settings") return <GameSettings />;
 
   if (!hotspot) {
     return null;
@@ -37,7 +46,7 @@ export function ModalOverlay() {
         }
       }}
     >
-      <section className={`modal-card${hotspot.modal.variant === "skyCourier" ? " modal-card--sky-courier" : ""}`} role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <section className={`modal-card${hotspot.modal.variant === "skyCourier" ? " modal-card--sky-courier" : hotspot.modal.variant === "piano" ? " modal-card--piano" : ""}`} role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button className="modal-close" type="button" aria-label="Close modal" onClick={closeModal}>
           x
         </button>
@@ -46,6 +55,7 @@ export function ModalOverlay() {
         {!isFeatureModalVariant(hotspot.modal.variant) ? <p>{hotspot.modal.body}</p> : null}
         {hotspot.modal.variant === "ticTacToe" ? <TicTacToeGame resetLabel={hotspot.modal.actionLabel ?? "Reset"} /> : null}
         {hotspot.modal.variant === "gallery" ? <GalleryModal /> : null}
+        {hotspot.modal.variant === "piano" ? <PianoGame key={hotspot.id} /> : null}
         {hotspot.modal.variant === "skyCourier" ? <SkyCourierGame /> : null}
         <FeatureModalContent hotspotId={hotspot.id} serviceId={hotspot.serviceId} variant={hotspot.modal.variant} />
         <RoomModalContent hotspotId={hotspot.id} variant={hotspot.modal.variant} />
@@ -424,7 +434,7 @@ function WhiteboardMemoModal() {
       return;
     }
 
-    context.fillStyle = "#fffdf5";
+    context.fillStyle = "#ffffff";
     context.fillRect(0, 0, canvas.width, canvas.height);
     if (storedDrawing) {
       const image = new Image();
@@ -471,7 +481,7 @@ function WhiteboardMemoModal() {
       return;
     }
 
-    context.fillStyle = "#fffdf5";
+    context.fillStyle = "#ffffff";
     context.fillRect(0, 0, canvas.width, canvas.height);
     setWhiteboardDrawing(null);
     setSaved(false);
@@ -534,3 +544,4 @@ function BedSleepModal() {
     </div>
   );
 }
+

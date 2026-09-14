@@ -144,15 +144,6 @@ export const hotspots: Hotspot[] = [
     modal: { title: "Leave Camp", body: "Return to the outside trail.", actionLabel: "Leave" },
   },
   {
-    id: "camp-fireplace",
-    label: "Campfire",
-    scene: "campArea",
-    position: [0, 0, -0.2],
-    radius: 1.8,
-    markerHeight: 1.4,
-    modal: { title: "Cozy Campfire", body: "The fire crackles softly. This is a good place to rest for a moment.", variant: "campfire" },
-  },
-  {
     id: "circus",
     label: "Town Helper Passport",
     scene: "town",
@@ -585,9 +576,18 @@ export function getHotspotsForScene(
   overrides: AdminLayoutContent["overrides"] | TownLayoutPositionOverrides = {},
   sceneObjects: readonly DefaultBuildObject[] = [],
 ) {
-  return hotspots
+  const pianos: Hotspot[] = sceneObjects.filter(object => (object.scene ?? "town") === scene && (object.assetId === "music-shop-piano" || (object.assetId === "custom-model" && /piano/i.test(String(object.metadata.modelUrl))))).map(object => ({
+    id: `piano:${object.id}`, label: "Play Piano", scene, position: [...object.position], radius: 2.8, markerHeight: 1.7,
+    actionLabel: "Press E to play piano", modal: { title: "Piano Playground", body: "Make a little music.", variant: "piano" },
+  }));
+  if (scene === "musicShop") pianos.push({ id: "piano:music-shop", label: "Play Piano", scene, position: [-0.45, 0, 1.7], radius: 2.4, markerHeight: 1.7, actionLabel: "Press E to play piano", modal: { title: "Piano Playground", body: "Make a little music.", variant: "piano" } });
+  if (scene === "town") {
+    const piano = townLayoutItems.find(item => item.id === "street-music-piano")!;
+    pianos.push({ id: "piano:street", label: "Play Piano", scene, position: [...(overrides[piano.id]?.position ?? piano.position)], radius: 2.8, markerHeight: 1.7, actionLabel: "Press E to play piano", modal: { title: "Piano Playground", body: "Make a little music.", variant: "piano" } });
+  }
+  return [...pianos, ...hotspots
     .filter((hotspot) => hotspot.scene === scene)
-    .map((hotspot) => resolveHotspot(hotspot, overrides, sceneObjects));
+    .map((hotspot) => resolveHotspot(hotspot, overrides, sceneObjects))];
 }
 
 const ROOM_HOTSPOT_ASSETS: Partial<Record<string, { assetId: RoomEditableAssetId; markerOffset: number }>> = {
@@ -603,7 +603,7 @@ function resolveHotspot(
   sceneObjects: readonly DefaultBuildObject[],
 ): Hotspot {
   if (hotspot.id === "balloon-flight") {
-    const balloon = sceneObjects.find((object) => object.assetId === "hot-air-balloon-blue");
+    const balloon = sceneObjects.find((object) => (object.scene ?? "town") === "town" && object.assetId === "hot-air-balloon-blue");
     if (balloon) {
       const offsetZ = 1.3;
       return {
@@ -671,9 +671,10 @@ function resolveHotspot(
   return { ...hotspot, position: position ? [...position] : [...hotspot.position] };
 }
 
-export function isPositionWithinHotspot(hotspot: Hotspot | undefined, position: Vec3) {
+export function isPositionWithinHotspot(hotspot: Hotspot | undefined, position: readonly [number, number, number]) {
   if (!hotspot) return false;
   const horizontalDistance = Math.hypot(hotspot.position[0] - position[0], hotspot.position[2] - position[2]);
   const verticalDistance = Math.abs(hotspot.position[1] - position[1]);
-  return horizontalDistance <= hotspot.radius && (hotspot.verticalRadius === undefined || verticalDistance <= hotspot.verticalRadius);
+  const reach = hotspot.scene === "room" && !hotspot.action ? Math.max(5, hotspot.radius) : hotspot.radius;
+  return horizontalDistance <= reach && (hotspot.verticalRadius === undefined || verticalDistance <= hotspot.verticalRadius);
 }

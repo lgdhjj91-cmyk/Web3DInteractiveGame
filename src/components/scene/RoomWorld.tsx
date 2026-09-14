@@ -1,4 +1,5 @@
-import { Html } from "@react-three/drei";
+import { resolveRoomCollisionSurfaces } from "../../data/roomCollisionLayout";
+import { Edges, Html } from "@react-three/drei";
 import { applyRoomLayoutOverrides, roomExitPosition, roomLayoutItems } from "../../data/roomLayout";
 import { useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { useRoomContentStore } from "../../store/roomContentStore";
@@ -25,6 +26,7 @@ export function RoomWorld() {
       <WallPictureFrame frameId="left" transform={transform("room-wall-frame-left")} />
       <WallPictureFrame frameId="right" transform={transform("room-wall-frame-right")} />
       <DrawableWhiteboard transform={transform("room-whiteboard")} />
+      <RoomCollisionPreview />
       <DoorGlow />
     </group>
   );
@@ -59,14 +61,6 @@ function DrawableWhiteboard({ transform }: { transform: RoomRenderTransform }) {
 
   return (
     <group position={transform.position} rotation={[0, transform.rotationY, 0]} scale={transform.scale}>
-      <mesh position={[0, 0, -0.04]}>
-        <boxGeometry args={[1.3, 0.92, 0.05]} />
-        <meshStandardMaterial color="#e7e3da" roughness={0.9} flatShading />
-      </mesh>
-      <mesh position={[0, 0, 0.01]}>
-        <planeGeometry args={[1.16, 0.78]} />
-        <meshStandardMaterial color="#f7f5ef" roughness={0.84} flatShading />
-      </mesh>
       {drawingDataUrl ? (
         <Html center transform distanceFactor={2.8} zIndexRange={[1, 0]} style={{ pointerEvents: "none" }}>
           <img className="room-whiteboard-drawing" src={drawingDataUrl} alt="" />
@@ -121,5 +115,19 @@ function DoorGlow() {
         <meshBasicMaterial color="#fff4c8" transparent opacity={0.28} />
       </mesh>
     </group>
+  );
+}
+
+function RoomCollisionPreview() {
+  const { content, selectedAssetId, isUnlocked, isOpen } = useAdminLayoutStore();
+  if (!isUnlocked || !isOpen) return null;
+  const surface = resolveRoomCollisionSurfaces(content.overrides).find(({ id }) => id === selectedAssetId);
+  if (!surface) return null;
+  return (
+    <mesh name="room-collision-preview" position={surface.center} rotation={[0, surface.rotationY, 0]} raycast={() => {}}>
+      <boxGeometry args={[surface.width, surface.height, surface.depth]} />
+      <meshBasicMaterial color="#00e5ff" transparent opacity={0.12} depthWrite={false} />
+      <Edges color="#00b8d4" raycast={() => {}} />
+    </mesh>
   );
 }

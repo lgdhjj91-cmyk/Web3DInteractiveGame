@@ -1,10 +1,11 @@
+import { constrainBuildPosition } from "../editor/buildScenes";
 import { useGLTF } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import { Plane, Vector3, type Group } from "three";
 import { assets } from "../data/assets";
 import { TownAssetModel } from "../components/scene/models/WorldModels";
-import { useEditorStore, type SceneObject } from "../editor/editorStore";
+import { isPositionLocked, useEditorStore, type SceneObject } from "../editor/editorStore";
 import { recordQuestEvent } from "../game/questStore";
 import type { Vec3 } from "../types";
 import type { TownAssetId } from "../data/assetRegistry";
@@ -38,7 +39,8 @@ export function SceneItem({ item }: SceneItemProps) {
   const isAdminEditing = isUnlocked && isDragEnabled;
   const canEdit = mode === "build" || isAdminEditing;
   const isSelected = selectedObjectId === item.id && (mode === "build" || isAdminModeActive);
-  const canMove = mode === "build" || (isAdminEditing && isMovementUnlocked);
+  const positionLocked = useEditorStore(state => isPositionLocked(item.id, state.unlockedPositionIds));
+  const canMove = isAdminEditing ? isMovementUnlocked : mode === "build" && !positionLocked;
 
   const moveToPointer = (event: ThreeEvent<PointerEvent>) => {
     const group = groupRef.current;
@@ -46,11 +48,11 @@ export function SceneItem({ item }: SceneItemProps) {
       return;
     }
 
-    const nextPosition = positionOnGroundDrag(
+    const nextPosition = constrainBuildPosition(item.scene ?? "town", positionOnGroundDrag(
       vectorToVec3(pointerGround.toArray()),
       vectorToVec3(dragOffsetRef.current.toArray()),
       group.position.y
-    );
+    ));
     group.position.set(...nextPosition);
     if (dragStartRef.current && distance2D(dragStartRef.current, nextPosition) > 0.08) {
       hasMovedDuringDragRef.current = true;

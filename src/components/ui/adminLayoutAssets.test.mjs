@@ -12,7 +12,7 @@ const musicNpcs = getAdminAssetsForScene("musicShop");
 assert.equal(townAssets.some((asset) => asset.id.startsWith("room-")), false, "town picker excludes room assets");
 assert.deepEqual(
   roomAssets.map((asset) => asset.id),
-  ["room-whiteboard", "room-wall-frame-left", "room-wall-frame-right", "room-photo-frame", "room-exit"],
+  ["room-whiteboard", "room-wall-frame-left", "room-wall-frame-right", "room-photo-frame", "room-collision-bed", "room-collision-desk", "room-collision-chair", "room-collision-bedside", "room-collision-wardrobe", "room-collision-suitcase", "room-collision-extra-1", "room-collision-extra-2", "room-exit"],
   "room picker exposes its decorations and exit"
 );
 assert.equal(getAdminAssetPickerLabel("town"), "Town asset");

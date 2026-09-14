@@ -1,4 +1,6 @@
+import { canBuildInScene, isObjectInScene } from "../editor/buildScenes";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { StartupWarmup } from "../ui/StartupLoading";
 import { Suspense, useEffect, useRef } from "react";
 import { MathUtils, Plane, Raycaster, Vector2, Vector3, type Group } from "three";
 import { useEditorStore } from "../editor/editorStore";
@@ -33,7 +35,7 @@ declare global {
   }
 }
 
-export function GameCanvas() {
+export function GameCanvas({ onReady }: { onReady: () => void }) {
   const playerRef = useRef<Group>(null);
   const editorMode = useEditorStore((state) => state.mode);
   const transformMode = useEditorStore((state) => state.transformMode);
@@ -83,11 +85,11 @@ export function GameCanvas() {
         {activeScene === "coffeeShop" ? <ShopInteriorScene shop="coffee" /> : null}
         {activeScene === "flowerShop" ? <ShopInteriorScene shop="flower" /> : null}
         {activeScene === "musicShop" ? <ShopInteriorScene shop="music" /> : null}
-        {isTown ? <EditableSceneItems /> : null}
+        {canBuildInScene(activeScene) ? <EditableSceneItems /> : null}
         {isTown ? <WorldFeatureObjects /> : null}
         {isTown ? <DailyCoins /> : null}
         {isTown ? <HiddenStars /> : null}
-        {isTown ? <BuildDragSurface /> : null}
+        {canBuildInScene(activeScene) ? <BuildDragSurface key={activeScene} /> : null}
         <Suspense fallback={null}>
           <PlacedStickerLayer />
         </Suspense>
@@ -96,6 +98,7 @@ export function GameCanvas() {
         {editorMode === "walk" && !isAdminDragEnabled ? <HotspotMarkers /> : null}
         <Player ref={playerRef} />
         <FollowCamera targetRef={playerRef} />
+        <StartupWarmup onReady={onReady} />
       </Suspense>
     </Canvas>
   );
@@ -221,11 +224,12 @@ function CaptureFrameBridge() {
 }
 
 function EditableSceneItems() {
+  const activeScene = useGameStore(state => state.activeScene);
   const objects = useEditorStore((state) => state.objects);
 
   return (
     <>
-      {objects.map((item) => (
+      {objects.filter(item => isObjectInScene(item, activeScene)).map((item) => (
         <SceneItem key={item.id} item={item} />
       ))}
     </>

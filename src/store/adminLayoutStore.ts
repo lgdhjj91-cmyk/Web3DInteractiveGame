@@ -1,3 +1,4 @@
+import { ROOM_COLLISION_IDS, isRoomCollisionId, getRoomCollisionTransform, type RoomCollisionId } from "../data/roomCollisionLayout.ts";
 import { create } from "zustand";
 import { townEditableAssetIds, townLayoutItems, type TownEditableAssetId, type TownLayoutItem } from "../data/townLayout.ts";
 import { ROOM_EDITABLE_ASSET_IDS, roomLayoutItems, type RoomEditableAssetId } from "../data/roomLayout.ts";
@@ -18,9 +19,9 @@ import {
 
 export const ADMIN_LAYOUT_STORAGE_KEY = "pastel-plaza-admin-layout:v3";
 export const ADMIN_SESSION_STORAGE_KEY = "pastel-plaza-admin-session:v1";
-export const ADMIN_LAYOUT_ASSET_IDS = [...townEditableAssetIds, ...ROOM_EDITABLE_ASSET_IDS, ...INTERIOR_NPC_LAYOUT_IDS, ...INTERIOR_EXIT_LAYOUT_IDS] as const;
+export const ADMIN_LAYOUT_ASSET_IDS = [...townEditableAssetIds, ...ROOM_EDITABLE_ASSET_IDS, ...ROOM_COLLISION_IDS, ...INTERIOR_NPC_LAYOUT_IDS, ...INTERIOR_EXIT_LAYOUT_IDS] as const;
 
-export type AdminLayoutAssetId = TownEditableAssetId | RoomEditableAssetId | InteriorNpcLayoutId | InteriorExitLayoutId;
+export type AdminLayoutAssetId = TownEditableAssetId | RoomEditableAssetId | RoomCollisionId | InteriorNpcLayoutId | InteriorExitLayoutId;
 
 export type AdminLayoutTransform = {
   position: Vec3;
@@ -61,7 +62,7 @@ type AdminLayoutStore = {
 
 export const useAdminLayoutStore = create<AdminLayoutStore>((set, get) => ({
   content: loadAdminLayoutContent(),
-  isUnlocked: isAdminSessionUnlocked(),
+  isUnlocked: false,
   isDragEnabled: false,
   isMovementUnlocked: false,
   isObjectDragging: false,
@@ -255,6 +256,8 @@ export function getAdminLayoutTransform(
   if (override) {
     return cloneTransform(override);
   }
+
+  if (isRoomCollisionId(assetId)) return getRoomCollisionTransform(assetId);
 
   const item = townLayoutItems.find((candidate) => candidate.id === assetId);
   if (item) {

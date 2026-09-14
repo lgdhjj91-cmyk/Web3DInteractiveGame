@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import { MathUtils, Plane, Vector3, type Group } from "three";
 import { TOWN_OUTER_GROUND_RADIUS, townLayoutItems, type TownLayoutItem } from "../../data/townLayout";
-import { useEditorStore } from "../../editor/editorStore";
+import { isPositionLocked, useEditorStore } from "../../editor/editorStore";
 import { applyAdminLayoutOverrides, getAdminLayoutTransform, useAdminLayoutStore } from "../../store/adminLayoutStore";
 import { useGameStore } from "../../store/gameStore";
 import { chooseAnimalWanderTargetInHabitat, createAnimalWanderState, updateAnimalWander, type AnimalHabitat, type AnimalWanderState } from "./animalWander";
@@ -88,7 +88,8 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
   const nearHotspotId = useGameStore((state) => state.nearHotspotId);
   const setScene = useGameStore((state) => state.setScene);
   const canEdit = mode === "build" || isAdminEditing;
-  const canMove = mode === "build" || (isAdminEditing && isMovementUnlocked);
+  const positionLocked = useEditorStore(state => isPositionLocked(item.id, state.unlockedPositionIds));
+  const canMove = isAdminEditing ? isMovementUnlocked : mode === "build" && !positionLocked;
 
   const selectedAssetId = useAdminLayoutStore((state) => state.selectedAssetId);
   const isOpen = useAdminLayoutStore((state) => state.isOpen);
@@ -140,7 +141,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
         }
 
         event.stopPropagation();
-        selectPlacedObject(null);
+        selectPlacedObject(item.id);
         selectAsset(item.id);
         if (!canMove) {
           return;
