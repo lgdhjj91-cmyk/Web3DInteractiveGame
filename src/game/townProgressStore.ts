@@ -1,4 +1,7 @@
+import { normalizeWelcome, getWelcomeReadiness, type WelcomeProject } from './welcomeProject.ts';
+import { normalizeCamp, startCamp, finishCamp, type CampProject, type MainQuestId } from './campProject.ts';
 import { create } from "zustand";
+import { normalizePicnic, startPicnic, choosePicnicSpot, finishPicnic, type PicnicProject } from './picnicProject.ts';
 import { animalErrands, animalErrandsByNpcId } from "../data/animalErrands.ts";
 import {
   townAchievements,
@@ -7,7 +10,7 @@ import {
   type TownAchievementId,
   type TownServiceId,
 } from "../data/townServices.ts";
-import { getTodayDateKey } from "./questStore.ts";
+import { getTodayDateKey, useQuestStore } from "./questStore.ts";
 
 export const TOWN_PROGRESS_STORAGE_KEY = "pastel-plaza-town-progress:v1";
 
@@ -24,6 +27,10 @@ export type AnimalErrandProgress = {
 };
 
 export type TownProgressState = {
+  welcome: WelcomeProject;
+  picnic: PicnicProject;
+  camp: CampProject;
+  gatherings: { picnic: boolean; camp: boolean; welcome: boolean };
   serviceProgressById: Partial<Record<TownServiceId, TownServiceProgress>>;
   totalStamps: number;
   animalErrandsByNpcId: Record<string, AnimalErrandProgress>;
@@ -45,6 +52,16 @@ export type AnimalErrandActionResult = {
 };
 
 type TownProgressStore = TownProgressState & {
+  acceptWelcome: () => void;
+  findWelcomePhoto: () => void;
+  finishWelcome: (objects: Parameters<typeof getWelcomeReadiness>[1], stickers: Parameters<typeof getWelcomeReadiness>[2], pendingId?: string | null) => boolean;
+  setGathering: (id: MainQuestId, invited: boolean) => void;
+  acceptCamp: () => boolean;
+  finishCamp: (objects: Parameters<typeof finishCamp>[1], pendingId?: string | null) => boolean;
+  claimMainReward: (id: MainQuestId) => void;
+  acceptPicnic: () => boolean;
+  choosePicnicSpot: (spot: import('../types.ts').Vec3) => void;
+  finishPicnic: (objects: Parameters<typeof finishPicnic>[1], pendingId?: string | null) => boolean;
   completeService: (serviceId: TownServiceId, now?: Date) => CompleteTownServiceResult;
   acceptAnimalErrand: (npcId: string) => AnimalErrandActionResult;
   claimAnimalErrand: (npcId: string) => AnimalErrandActionResult;
@@ -58,6 +75,64 @@ type StorageLike = {
 
 export const useTownProgressStore = create<TownProgressStore>((set, get) => ({
   ...loadTownProgressState(),
+  acceptWelcome: () => {
+    if (get().camp.stage !== 'complete' || get().welcome.stage !== 'available') return;
+    const welcome: WelcomeProject = { stage: 'planning', photo: false };
+    saveTownProgressState(undefined, { ...get(), welcome }); set({ welcome });
+  },
+  findWelcomePhoto: () => {
+    if (get().welcome.stage !== 'planning') return;
+    const welcome = { ...get().welcome, photo: true };
+    saveTownProgressState(undefined, { ...get(), welcome }); set({ welcome });
+  },
+  finishWelcome: (objects, stickers, pendingId) => {
+    if (get().welcome.stage !== 'planning' || !getWelcomeReadiness(get().welcome, objects, stickers, pendingId).ready) return false;
+    const welcome: WelcomeProject = { ...get().welcome, stage: 'complete' };
+    const gatherings = { ...get().gatherings, welcome: true };
+    saveTownProgressState(undefined, { ...get(), welcome, gatherings }); set({ welcome, gatherings }); return true;
+  },
+  setGathering: (id, invited) => {
+    if (get()[id].stage !== 'complete') return;
+    const gatherings = { ...get().gatherings, [id]: invited };
+    saveTownProgressState(undefined, { ...get(), gatherings });
+    set({ gatherings });
+  },
+  claimMainReward: (id) => {
+    if (get()[id].stage === 'complete') useQuestStore.getState().claimMainQuestReward(id);
+  },
+  acceptCamp: () => {
+    const camp = startCamp(get().picnic.stage === 'complete', get().camp);
+    if (camp === get().camp) return false;
+    saveTownProgressState(undefined, { ...get(), camp });
+    set({ camp });
+    return true;
+  },
+  finishCamp: (objects, pendingId) => {
+    const camp = finishCamp(get().camp, objects, pendingId);
+    if (camp === get().camp) return false;
+    saveTownProgressState(undefined, { ...get(), camp });
+    set({ camp });
+    return true;
+  },
+  acceptPicnic: () => {
+    const picnic = startPicnic(get().picnic);
+    if (picnic === get().picnic) return false;
+    saveTownProgressState(undefined, { ...get(), picnic });
+    set({ picnic });
+    return true;
+  },
+  choosePicnicSpot: (spot) => {
+    const picnic = choosePicnicSpot(get().picnic, spot);
+    saveTownProgressState(undefined, { ...get(), picnic });
+    set({ picnic });
+  },
+  finishPicnic: (objects, pendingId) => {
+    const picnic = finishPicnic(get().picnic, objects, pendingId);
+    if (picnic === get().picnic) return false;
+    saveTownProgressState(undefined, { ...get(), picnic });
+    set({ picnic });
+    return true;
+  },
   completeService: (serviceId, now = new Date()) => {
     const result = completeServiceForState(get(), serviceId, getTodayDateKey(now));
     saveTownProgressState(undefined, result.state);
@@ -85,6 +160,10 @@ export const useTownProgressStore = create<TownProgressStore>((set, get) => ({
 
 export function createDefaultTownProgressState(): TownProgressState {
   return {
+    picnic: normalizePicnic(null),
+    camp: normalizeCamp(null),
+    welcome: normalizeWelcome(null),
+    gatherings: { picnic: false, camp: false, welcome: false },
     serviceProgressById: {},
     totalStamps: 0,
     animalErrandsByNpcId: {},
@@ -117,6 +196,9 @@ export function completeServiceForState(state: TownProgressState, serviceId: str
 
   const nextState: TownProgressState = {
     ...state,
+    picnic: typedServiceId === 'coffee' && state.picnic.stage === 'planning'
+      ? { ...state.picnic, refreshments: true } : state.picnic,
+    camp: typedServiceId === 'coffee' && state.camp.stage === 'planning' ? { ...state.camp, supplies: true } : state.camp,
     serviceProgressById: { ...state.serviceProgressById, [typedServiceId]: nextProgress },
     totalStamps: state.totalStamps + (rewarded ? 1 : 0),
     animalErrandsByNpcId,
@@ -198,6 +280,14 @@ export function normalizeTownProgressState(value: unknown): TownProgressState {
     : [];
 
   return {
+    welcome: normalizePicnic(candidate.picnic).stage === 'complete' && normalizeCamp(candidate.camp).stage === 'complete' ? normalizeWelcome(candidate.welcome) : normalizeWelcome(null),
+    gatherings: {
+      welcome: normalizeWelcome(candidate.welcome).stage === 'complete' && candidate.gatherings?.welcome === true,
+      picnic: normalizePicnic(candidate.picnic).stage === 'complete' && candidate.gatherings?.picnic !== false,
+      camp: normalizeCamp(candidate.camp).stage === 'complete' && candidate.gatherings?.camp !== false,
+    },
+    picnic: normalizePicnic(candidate.picnic),
+    camp: normalizePicnic(candidate.picnic).stage === 'complete' ? normalizeCamp(candidate.camp) : normalizeCamp(null),
     serviceProgressById,
     totalStamps: finiteNonNegativeInteger(candidate.totalStamps),
     animalErrandsByNpcId,

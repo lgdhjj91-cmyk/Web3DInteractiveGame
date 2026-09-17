@@ -5,9 +5,13 @@ import { getTownPassportSummary } from "./townServiceFlow.ts";
 export function TownPassport() {
   const serviceProgressById = useTownProgressStore((state) => state.serviceProgressById);
   const totalStamps = useTownProgressStore((state) => state.totalStamps);
+  const picnic = useTownProgressStore((state) => state.picnic);
   const animalErrandsByNpcId = useTownProgressStore((state) => state.animalErrandsByNpcId);
   const unlockedAchievementIds = useTownProgressStore((state) => state.unlockedAchievementIds);
-  const summary = getTownPassportSummary({
+  const summary = getTownPassportSummary({ welcome: useTownProgressStore.getState().welcome,
+    picnic,
+    gatherings: useTownProgressStore.getState().gatherings,
+    camp: useTownProgressStore.getState().camp,
     serviceProgressById,
     totalStamps,
     animalErrandsByNpcId,

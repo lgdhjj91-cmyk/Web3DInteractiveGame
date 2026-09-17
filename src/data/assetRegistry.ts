@@ -108,6 +108,8 @@ export type TownAssetDefinition = {
 };
 
 export const buildAssetIds = [
+  "lantern",
+  "bench",
   "tree",
   "campfire",
   "gallery",

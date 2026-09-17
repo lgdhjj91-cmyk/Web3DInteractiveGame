@@ -1,3 +1,5 @@
+import { useTownProgressStore } from '../game/townProgressStore';
+import { isWelcomePurchase } from '../game/welcomeProject';
 import { townLayoutItems } from "../data/townLayout";
 import { isDefaultBuildObjectId } from "../data/defaultBuildLayout";
 import { useAdminLayoutStore } from "../store/adminLayoutStore";
@@ -110,7 +112,7 @@ function createPlacedObject(assetId: AssetId, nearPosition?: Vec3): SceneObject 
   };
 }
 
-function createCustomPlacedObject(asset: CustomModelAsset, nearPosition?: Vec3): SceneObject {
+export function createCustomPlacedObject(asset: CustomModelAsset, nearPosition?: Vec3): SceneObject {
   return {
     ...createPlacedObject("custom-model", nearPosition),
     label: asset.name,
@@ -145,7 +147,7 @@ export const useEditorStore = create<EditorState>()(
         if (!pending) { set({ selectedObjectId: null }); return true; }
         const object = get().objects.find(object => object.id === pending.id);
         if (!object || !useQuestStore.getState().spendCoinsForBuild(pending.cost)) return false;
-        set({ pendingPurchase: null, selectedObjectId: null });
+        set(state => ({ pendingPurchase: null, selectedObjectId: null, objects: state.objects.map(item => item.id === object.id && pending.cost > 0 && useTownProgressStore.getState().welcome.stage === 'planning' && isWelcomePurchase(item) ? { ...item, metadata: { ...item.metadata, welcomeReceipt: item.id, welcomeCost: pending.cost } } : item) }));
         recordQuestEvent("PLACE_ITEM", 1, { id: object.assetId, objectId: object.id });
         return true;
       },

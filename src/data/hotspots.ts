@@ -1,3 +1,6 @@
+import { useTownProgressStore } from '../game/townProgressStore.ts';
+import { useStickerPlacementStore } from '../game/stickerPlacementStore.ts';
+import { getWelcomeReadiness } from '../game/welcomeProject.ts';
 import type { ModalContent, Vec3 } from "../types";
 import type { SceneId } from "../store/gameStore";
 import type { AdminLayoutContent } from "../store/adminLayoutStore";
@@ -585,8 +588,10 @@ export function getHotspotsForScene(
     const piano = townLayoutItems.find(item => item.id === "street-music-piano")!;
     pianos.push({ id: "piano:street", label: "Play Piano", scene, position: [...(overrides[piano.id]?.position ?? piano.position)], radius: 2.8, markerHeight: 1.7, actionLabel: "Press E to play piano", modal: { title: "Piano Playground", body: "Make a little music.", variant: "piano" } });
   }
+  const progress = useTownProgressStore.getState();
+  const visiting = progress.gatherings.welcome && getWelcomeReadiness(progress.welcome, sceneObjects, useStickerPlacementStore.getState().placements).ready;
   return [...pianos, ...hotspots
-    .filter((hotspot) => hotspot.scene === scene)
+    .filter((hotspot) => hotspot.scene === scene && !(visiting && ['main-town-business-man', 'main-town-police'].includes(hotspot.id)))
     .map((hotspot) => resolveHotspot(hotspot, overrides, sceneObjects))];
 }
 

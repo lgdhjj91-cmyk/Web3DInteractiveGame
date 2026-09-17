@@ -4,9 +4,7 @@ import { useQuestStore } from "../game/questStore";
 import { playSound } from "../audio/soundManager";
 
 export function DailyQuestPanel() {
-  const [isExpanded, setIsExpanded] = useState(() =>
-    typeof window === "undefined" || !window.matchMedia("(hover: none), (max-width: 760px)").matches
-  );
+  const [isExpanded, setIsExpanded] = useState(false);
   const dailyQuestDate = useQuestStore((state) => state.dailyQuestDate);
   const selectedQuestIds = useQuestStore((state) => state.selectedQuestIds);
   const progressByQuestId = useQuestStore((state) => state.progressByQuestId);

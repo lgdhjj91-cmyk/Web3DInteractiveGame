@@ -55,6 +55,10 @@ export const useGameStore = create<GameState>((set) => ({
   sitRequestId: 0,
   setPlayerPosition: (playerPosition) => set({ playerPosition }),
   setScene: (activeScene, sceneSpawnPosition) => {
+    // Travel hands keyboard control back to the world, not the button that started it.
+    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     const applyScene = () => set((state) => {
       playSound(activeScene === "town" ? "exit" : "enter");
       if (activeScene === "campArea") recordQuestEvent("VISIT_LOCATION", 1, { id: "camp" });
@@ -100,7 +104,10 @@ export const useGameStore = create<GameState>((set) => ({
     playSound("modalClose");
     set({ activeModalId: null });
   },
-  setMoveTarget: (moveTarget) => set({ moveTarget }),
+  setMoveTarget: (moveTarget) => {
+    if (moveTarget && typeof document !== "undefined" && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    set({ moveTarget });
+  },
   setCameraYaw: (cameraYaw) => set({ cameraYaw }),
   requestJump: () => set((state) => ({ jumpRequestId: state.jumpRequestId + 1 })),
   requestSit: () => set((state) => ({ sitRequestId: state.sitRequestId + 1 })),

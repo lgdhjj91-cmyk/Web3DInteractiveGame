@@ -6,10 +6,12 @@ import { getFriendshipLevel, useNpcFriendshipStore, type NpcTalkResult } from ".
 import { useStickerCollectionStore } from "../game/stickerCollectionStore";
 import { useTownProgressStore } from "../game/townProgressStore";
 import { getAnimalErrandClaimReward, getAnimalErrandView } from "./animalErrandUi";
+import { PicnicProject } from './PicnicProject';
 
 export function NpcDialogueModal({ npcId }: { npcId: string }) {
   const npc = npcAnimalsById[npcId];
   const currentEntry = useNpcFriendshipStore((state) => state.byNpcId[npcId]);
+  const picnic = useTownProgressStore(state => state.picnic);
   const [result, setResult] = useState<NpcTalkResult | null>(null);
   const didTalkRef = useRef(false);
 
@@ -36,7 +38,9 @@ export function NpcDialogueModal({ npcId }: { npcId: string }) {
         <span className="npc-dialogue__portrait" aria-hidden="true">{npc.species.slice(0, 1).toUpperCase()}</span>
         <div><strong>{npc.name}</strong><span>{npc.role}</span></div>
       </div>
-      <blockquote>{dialogue}</blockquote>
+      <blockquote>{picnic.stage === 'complete' && npcId === 'animal-cow' ? 'Remember when this was just a patch of grass? Now Puff and I have a place to share our afternoons. You made that happen.'
+        : picnic.stage === 'complete' && npcId === 'animal-sheep' ? 'I used to eat by myself. Mallow saved me a place at the picnic you made. Stay a little while?'
+        : dialogue}</blockquote>
       <div className="friendship-meter" aria-label={`Friendship level ${level}, ${entry.points} points`}>
         <div><span>Friendship level {level}</span><strong>{entry.points}/5</strong></div>
         <progress max={5} value={Math.min(entry.points, 5)} />
@@ -45,7 +49,8 @@ export function NpcDialogueModal({ npcId }: { npcId: string }) {
       {result && !result.increased ? <p className="feature-feedback">Already talked today. Come back tomorrow!</p> : null}
       {rewardLabel ? <p className="feature-reward">Unlocked: {rewardLabel}</p> : null}
       {entry.points >= 5 ? <p className="feature-reward">Level 5 special dialogue unlocked.</p> : null}
-      <AnimalErrandPanel npcId={npcId} />
+      {npcId === 'animal-cow' ? <PicnicProject dialogue /> : null}
+      {npcId !== 'animal-cow' || picnic.stage === 'complete' ? <AnimalErrandPanel npcId={npcId} /> : null}
     </div>
   );
 }

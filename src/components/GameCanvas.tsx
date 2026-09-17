@@ -1,3 +1,5 @@
+import { WelcomeCorner } from './scene/WelcomeCorner';
+import { QuestDirectionArrow } from '../ui/QuestDirections';
 import { canBuildInScene, isObjectInScene } from "../editor/buildScenes";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { StartupWarmup } from "../ui/StartupLoading";
@@ -97,6 +99,8 @@ export function GameCanvas({ onReady }: { onReady: () => void }) {
         {editorMode === "walk" && !isAdminDragEnabled ? <TapMoveController /> : null}
         {editorMode === "walk" && !isAdminDragEnabled ? <HotspotMarkers /> : null}
         <Player ref={playerRef} />
+        <QuestDirectionArrow />
+        <WelcomeCorner />
         <FollowCamera targetRef={playerRef} />
         <StartupWarmup onReady={onReady} />
       </Suspense>

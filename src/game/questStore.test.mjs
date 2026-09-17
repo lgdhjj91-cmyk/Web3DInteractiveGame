@@ -35,6 +35,7 @@ const defaults = createDefaultQuestState();
 assert.equal(awardCoinsForState(defaults, 2).coins, 52, "game rewards can credit two coins");
 assert.deepEqual(defaults, {
   coins: 50,
+  mainQuestRewards: [],
   pianoRewardDates: {},
   dailyQuestDate: "",
   selectedQuestIds: [],

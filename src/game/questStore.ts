@@ -1,3 +1,4 @@
+import { MAIN_QUEST_REWARDS, type MainQuestId } from './campProject.ts';
 import { PIANO_DAILY_REWARD, PIANO_SONGS } from "./pianoGame.ts";
 import { create } from "zustand";
 import {
@@ -19,6 +20,7 @@ export type QuestEvent = {
 
 export type QuestState = {
   coins: number;
+  mainQuestRewards: string[];
   pianoRewardDates: Record<string, string>;
   dailyQuestDate: string;
   selectedQuestIds: string[];
@@ -40,6 +42,7 @@ type QuestStore = QuestState & {
   collectDailyCoin: (coinId: string, now?: Date) => boolean;
   collectHiddenStar: (starId: string, now?: Date) => boolean;
   awardCoins: (amount: number) => void;
+  claimMainQuestReward: (id: MainQuestId) => void;
   claimPianoReward: (songId: string, completedNotes: number, now?: Date) => number;
 };
 
@@ -114,6 +117,11 @@ export const useQuestStore = create<QuestStore>((set, get) => ({
     set(next);
     return PIANO_DAILY_REWARD;
   },
+  claimMainQuestReward: (id) => {
+    const next = claimMainQuestRewardForState(get(), id);
+    saveQuestState(undefined, next);
+    set(next);
+  },
   awardCoins: (amount) => {
     const nextState = awardCoinsForState(get(), amount);
     saveQuestState(undefined, nextState);
@@ -162,6 +170,7 @@ export function getTodayDateKey(now = new Date()) {
 export function createDefaultQuestState(): QuestState {
   return {
     coins: 50,
+    mainQuestRewards: [],
     pianoRewardDates: {},
     dailyQuestDate: "",
     selectedQuestIds: [],
@@ -186,6 +195,7 @@ export function initializeDailyQuestState(state: QuestState, now = new Date()): 
   const selectedQuestIds = selectDailyQuestIds(today);
   return {
     coins: Math.max(0, Math.floor(state.coins)),
+    mainQuestRewards: state.mainQuestRewards ?? [],
     pianoRewardDates: state.pianoRewardDates ?? {},
     dailyQuestDate: today,
     selectedQuestIds,
@@ -369,6 +379,7 @@ function ensureQuestMaps(state: QuestState): QuestState {
 
   return {
     coins: Math.max(0, Math.floor(state.coins)),
+    mainQuestRewards: state.mainQuestRewards ?? [],
     pianoRewardDates: Object.fromEntries(PIANO_SONGS.filter(song => typeof state.pianoRewardDates?.[song.id] === "string").map(song => [song.id, state.pianoRewardDates[song.id]])),
     dailyQuestDate: state.dailyQuestDate,
     selectedQuestIds: state.selectedQuestIds,
@@ -401,6 +412,7 @@ function normalizeQuestState(value: unknown): QuestState {
   const claimedByQuestId = normalizeBooleanMap(candidate.claimedByQuestId);
 
   return ensureQuestMaps({
+    mainQuestRewards: Array.isArray(candidate.mainQuestRewards) ? [...new Set(candidate.mainQuestRewards.filter(id => Object.hasOwn(MAIN_QUEST_REWARDS, id)))] : [],
     pianoRewardDates: candidate.pianoRewardDates ?? {},
     coins: typeof candidate.coins === "number" && Number.isFinite(candidate.coins) ? candidate.coins : 0,
     dailyQuestDate: typeof candidate.dailyQuestDate === "string" ? candidate.dailyQuestDate : "",
@@ -452,4 +464,9 @@ function getBrowserStorage(): StorageLike | undefined {
   }
 
   return window.localStorage;
+}
+
+export function claimMainQuestRewardForState(state: QuestState, id: MainQuestId): QuestState {
+  if (!Object.hasOwn(MAIN_QUEST_REWARDS, id) || state.mainQuestRewards.includes(id)) return state;
+  return { ...state, coins: state.coins + MAIN_QUEST_REWARDS[id], mainQuestRewards: [...state.mainQuestRewards, id] };
 }

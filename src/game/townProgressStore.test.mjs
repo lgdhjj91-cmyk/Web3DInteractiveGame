@@ -18,6 +18,10 @@ class MemoryStorage {
 
 const defaults = createDefaultTownProgressState();
 assert.deepEqual(defaults, {
+  picnic: { stage: 'available', spot: null, refreshments: false },
+  camp: { stage: 'available', supplies: false },
+  welcome: { stage: 'available', photo: false },
+  gatherings: { picnic: false, camp: false, welcome: false },
   serviceProgressById: {},
   totalStamps: 0,
   animalErrandsByNpcId: {},

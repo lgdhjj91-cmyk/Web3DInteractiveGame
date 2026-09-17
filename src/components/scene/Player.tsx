@@ -125,6 +125,10 @@ export const Player = forwardRef<Group>(function Player(_, ref) {
 
       pressedKeys.current.add(event.code);
 
+      if (/^Key[WASD]$/.test(event.code) && document.activeElement instanceof HTMLButtonElement) {
+        document.activeElement.blur();
+      }
+
       if (event.code === "Space" && !event.repeat) {
         jumpQueuedRef.current = true;
       }

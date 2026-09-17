@@ -13,6 +13,8 @@ import { BuildModeToolbar } from "./editor/BuildModeToolbar";
 import { useEditorStore } from "./editor/editorStore";
 import { useGameStore } from "./store/gameStore";
 import { DailyQuestPanel } from "./ui/DailyQuestPanel";
+import { QuestJournal } from './ui/QuestJournal';
+import { QuestDirections } from './ui/QuestDirections';
 import { TopRightHUD } from "./ui/TopRightHUD";
 import { EnvironmentModeControl } from "./ui/EnvironmentModeControl";
 import { WorldFeatureDock } from "./ui/WorldFeatureDock";
@@ -48,7 +50,11 @@ export default function App() {
           </div>
           <TopRightHUD />
           <EnvironmentModeControl />
-          <DailyQuestPanel />
+          <aside className="town-journal" aria-label="Your town story" data-building={isBuildMode}>
+            <QuestDirections />
+            <QuestJournal />
+            <DailyQuestPanel />
+          </aside>
           {isAdminRoute ? <AdminLayoutPanel activeScene={activeScene} /> : null}
           {canBuild ? <BuildModeToolbar /> : null}
           {canBuild ? <AssetLibrary key={activeScene} /> : null}

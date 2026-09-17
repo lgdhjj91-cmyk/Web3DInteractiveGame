@@ -15,6 +15,9 @@ import { InteractiveObjectWrapper } from "../../world/InteractiveObjectWrapper";
 import { removeRuntimeAnimalPosition, setRuntimeAnimalPosition } from "../../game/runtimeAnimalPositions";
 import { getGameplayColliderConfig } from "../../game/gameplaySurfaces";
 import { GameplayColliderPreview } from "../../world/SceneItem";
+import { PicnicCorner } from './PicnicCorner';
+import { useTownProgressStore } from '../../game/townProgressStore';
+import { getPicnicReadiness } from '../../game/picnicProject';
 
 const BARN_ANIMAL_HABITAT: AnimalHabitat = {
   center: { x: -35.9, z: 33 },
@@ -58,6 +61,7 @@ export function PlazaWorld() {
       <Ground />
       <CloudBand />
       <WaterFeatures />
+      <PicnicCorner />
       <Suspense fallback={null}>
         {staticItems.map((item) => (
           <EditableTownAsset key={item.id} item={item} />
@@ -308,21 +312,32 @@ function MovingCloud({ baseY, z, scale, speed, phase, children }: { baseY: numbe
 }
 
 function Animals({ items }: { items: AnimalTownItem[] }) {
+  const picnic = useTownProgressStore(state => state.picnic);
+  const objects = useEditorStore(state => state.objects);
+  const pending = useEditorStore(state => state.pendingPurchase?.id);
+  const invitedGuests = useTownProgressStore(state => state.gatherings.picnic);
+  const gathering = invitedGuests && picnic.stage === 'complete' && getPicnicReadiness(picnic, objects, pending).ready;
   return (
     <>
-      {items.map((item, index) => (
+      {items.map((item, index) => {
+        const invited = gathering && (item.hotspotId === 'animal-cow' || item.hotspotId === 'animal-sheep');
+        const home: [number, number, number] = invited && picnic.spot
+          ? [picnic.spot[0] + (item.hotspotId === 'animal-cow' ? -1.1 : 1.1), 0.05, picnic.spot[2] - 0.4] : item.position;
+        const habitat = invited ? { center: { x: home[0], z: home[2] }, radiusX: 0.4, radiusZ: 0.4 } : BARN_ANIMAL_HABITAT;
+        return (
         <WanderingAnimal
-          key={item.id}
+          key={`${item.id}-${invited ? home.join(',') : 'barn'}`}
           kind={item.assetId}
           hotspotId={item.hotspotId}
-          label={ANIMAL_LABELS[item.assetId]}
-          homePosition={item.position}
+          label={invited ? item.hotspotId === 'animal-cow' ? 'Mallow: You made this happen!' : 'Puff: There’s a place for you, too.' : ANIMAL_LABELS[item.assetId]}
+          homePosition={home}
+          habitat={habitat}
           scale={item.scale[0]}
           speed={ANIMAL_SPEEDS[item.assetId]}
           markerHeight={ANIMAL_MARKER_HEIGHTS[item.assetId]}
           seedOffset={index * 0.17}
         />
-      ))}
+      ); })}
     </>
   );
 }
@@ -336,6 +351,7 @@ function WanderingAnimal({
   speed,
   markerHeight,
   seedOffset,
+  habitat,
 }: {
   kind: AnimalKind;
   hotspotId: string;
@@ -345,13 +361,14 @@ function WanderingAnimal({
   speed: number;
   markerHeight: number;
   seedOffset: number;
+  habitat: AnimalHabitat;
 }) {
   const groupRef = useRef<Group>(null);
   const bubbleRef = useRef<Group>(null);
   const stateRef = useRef<AnimalWanderState>(
     createAnimalWanderState(
       { x: homePosition[0], z: homePosition[2] },
-      chooseAnimalWanderTargetInHabitat(BARN_ANIMAL_HABITAT, seedOffset, 0.82)
+      chooseAnimalWanderTargetInHabitat(habitat, seedOffset, 0.82)
     )
   );
   const openModal = useGameStore((state) => state.openModal);
@@ -369,7 +386,7 @@ function WanderingAnimal({
 
     const next = updateAnimalWander({
       state: stateRef.current,
-      habitat: BARN_ANIMAL_HABITAT,
+      habitat,
       speed,
       delta: Math.min(delta, 0.05),
       nextRandom: Math.random,
