@@ -23,8 +23,8 @@ for (const hotspot of animalHotspots) {
   assert.ok(hotspot.position[2] >= 11, `${hotspot.id} starts near the barn and nature backdrop`);
 }
 
-assert.deepEqual(townPlayerSpawn, [0, 0, 3.6], "town spawn keeps the original working player start");
-assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "circus")?.position, townHotspotPositions.circus);
+assert.deepEqual(townPlayerSpawn, [0, 0, 4.2], "town spawn keeps the original working player start");
+assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "circus")?.position, [4.98, 0, -6.884]);
 assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "fountain")?.position, townHotspotPositions.fountain);
 assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "shop")?.position, townHotspotPositions.shop);
 assert.deepEqual(hotspots.find((hotspot) => hotspot.id === "gallery")?.position, townHotspotPositions.gallery);
@@ -76,8 +76,8 @@ const resolvedTownHallPassport = getHotspotsForScene("town").find((hotspot) => h
 const tentEntrance = getHotspotsForScene("town").find((hotspot) => hotspot.id === "tent-entrance");
 assert.deepEqual(
   resolvedTownHallPassport?.position,
-  [townHotspotPositions.circus[0] + 3.5, townHotspotPositions.circus[1], townHotspotPositions.circus[2] + 3.9],
-  "the Town Hall passport desk sits at its reachable front-right entrance instead of inside the building",
+  [4.98, 0, -6.884],
+  "the Town Hall passport desk sits at the signboard beside the building",
 );
 assert.ok(
   Math.hypot(

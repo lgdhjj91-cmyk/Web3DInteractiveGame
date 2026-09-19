@@ -651,7 +651,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       53.7
     ],
     "rotationY": 1.5707963267948966,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 2.5,
+      "depth": 16,
+      "height": 2.5,
+      "offset": [
+        0,
+        0,
+        -1.5
+      ],
+      "rampDirection": -1
+    }
   },
   "rail-station-floor": {
     "position": [
@@ -660,7 +672,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       47.304
     ],
     "rotationY": 0,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1,
+    "gameplayCollider": {
+      "mode": "platform",
+      "width": 7,
+      "depth": 3.5,
+      "height": 0.6,
+      "offset": [
+        0,
+        0,
+        -0.3
+      ],
+      "rampDirection": -1
+    }
   },
   "rail-station": {
     "position": [
@@ -669,7 +693,19 @@ export const AUTHORED_ADMIN_TRANSFORMS: Readonly<Record<string, AuthoredAdminTra
       47.444
     ],
     "rotationY": 0,
-    "scaleMultiplier": 1
+    "scaleMultiplier": 1,
+    "gameplayCollider": {
+      "mode": "block",
+      "width": 7,
+      "depth": 3.5,
+      "height": 0.6,
+      "offset": [
+        0,
+        0,
+        -0.3
+      ],
+      "rampDirection": -1
+    }
   },
   "rail-barrier-west": {
     "position": [

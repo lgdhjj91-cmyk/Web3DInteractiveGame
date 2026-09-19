@@ -1,4 +1,6 @@
 import { WelcomeCorner } from './scene/WelcomeCorner';
+import { FinaleStarItem } from './scene/FinaleStarItem';
+import { RoomKeepsakeStand } from './scene/RoomKeepsakeStand';
 import { QuestDirectionArrow } from '../ui/QuestDirections';
 import { canBuildInScene, isObjectInScene } from "../editor/buildScenes";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -101,6 +103,8 @@ export function GameCanvas({ onReady }: { onReady: () => void }) {
         <Player ref={playerRef} />
         <QuestDirectionArrow />
         <WelcomeCorner />
+        <FinaleStarItem />
+        <RoomKeepsakeStand />
         <FollowCamera targetRef={playerRef} />
         <StartupWarmup onReady={onReady} />
       </Suspense>

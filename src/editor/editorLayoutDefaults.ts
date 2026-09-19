@@ -14,6 +14,7 @@ export function resetEditorObjects() {
 export function mergeBakedDefaultObjects(objects: readonly DefaultBuildObject[]) {
   const userObjects = objects
     .filter((object) => !isDefaultBuildObjectId(object.id))
+    .filter((object) => !(object.assetId === "signboard" && Math.hypot(object.position[0] - 4.98, object.position[2] - (-6.884)) < 1.0))
     .map((object) => ({
       ...object,
       position: [...object.position] as DefaultBuildObject["position"],

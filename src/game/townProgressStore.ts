@@ -2,6 +2,8 @@ import { normalizeWelcome, getWelcomeReadiness, type WelcomeProject } from './we
 import { normalizeCamp, startCamp, finishCamp, type CampProject, type MainQuestId } from './campProject.ts';
 import { create } from "zustand";
 import { normalizePicnic, startPicnic, choosePicnicSpot, finishPicnic, type PicnicProject } from './picnicProject.ts';
+import { normalizeConcert, startConcert, visitHouseForConcert, recordConcertPlayed, finishConcert, type ConcertProject, type ConcertHouse } from './concertProject.ts';
+import { normalizeFinale, startFinale, collectFinaleStar, decorateFinaleRoom, finishFinale, type FinaleProject } from './finaleProject.ts';
 import { animalErrands, animalErrandsByNpcId } from "../data/animalErrands.ts";
 import {
   townAchievements,
@@ -30,7 +32,9 @@ export type TownProgressState = {
   welcome: WelcomeProject;
   picnic: PicnicProject;
   camp: CampProject;
-  gatherings: { picnic: boolean; camp: boolean; welcome: boolean };
+  concert: ConcertProject;
+  finale: FinaleProject;
+  gatherings: { picnic: boolean; camp: boolean; welcome: boolean; concert: boolean };
   serviceProgressById: Partial<Record<TownServiceId, TownServiceProgress>>;
   totalStamps: number;
   animalErrandsByNpcId: Record<string, AnimalErrandProgress>;
@@ -66,6 +70,14 @@ type TownProgressStore = TownProgressState & {
   acceptAnimalErrand: (npcId: string) => AnimalErrandActionResult;
   claimAnimalErrand: (npcId: string) => AnimalErrandActionResult;
   dismissAchievement: () => void;
+  acceptConcert: () => boolean;
+  visitHouse: (house: ConcertHouse) => void;
+  markConcertPlayed: () => void;
+  completeConcert: () => boolean;
+  acceptFinale: () => boolean;
+  collectFinaleStar: () => boolean;
+  decorateFinaleRoom: () => boolean;
+  completeFinale: () => boolean;
 };
 
 type StorageLike = {
@@ -156,6 +168,66 @@ export const useTownProgressStore = create<TownProgressStore>((set, get) => ({
     saveTownProgressState(undefined, nextState);
     set({ celebrationQueue: nextState.celebrationQueue });
   },
+  acceptConcert: () => {
+    const concert = startConcert(get().welcome.stage === 'complete', get().concert);
+    if (concert === get().concert) return false;
+    saveTownProgressState(undefined, { ...get(), concert });
+    set({ concert });
+    return true;
+  },
+  visitHouse: (house) => {
+    const concert = visitHouseForConcert(get().concert, house);
+    if (concert === get().concert) return;
+    saveTownProgressState(undefined, { ...get(), concert });
+    set({ concert });
+  },
+  markConcertPlayed: () => {
+    const concert = recordConcertPlayed(get().concert);
+    if (concert === get().concert) return;
+    const finished = finishConcert(concert);
+    const gatherings = finished.stage === 'complete' && get().concert.stage !== 'complete'
+      ? { ...get().gatherings, concert: true } : get().gatherings;
+    saveTownProgressState(undefined, { ...get(), concert: finished, gatherings });
+    set({ concert: finished, gatherings });
+  },
+  completeConcert: () => {
+    const concert = finishConcert(get().concert);
+    if (concert === get().concert) return false;
+    const gatherings = { ...get().gatherings, concert: true };
+    saveTownProgressState(undefined, { ...get(), concert, gatherings });
+    set({ concert, gatherings });
+    return true;
+  },
+  acceptFinale: () => {
+    const finale = startFinale(get().concert.stage === 'complete', get().finale);
+    if (finale === get().finale) return false;
+    saveTownProgressState(undefined, { ...get(), finale });
+    set({ finale });
+    return true;
+  },
+  collectFinaleStar: () => {
+    const finale = collectFinaleStar(get().finale);
+    if (finale === get().finale) return false;
+    const finished = finishFinale(finale);
+    saveTownProgressState(undefined, { ...get(), finale: finished });
+    set({ finale: finished });
+    return true;
+  },
+  decorateFinaleRoom: () => {
+    const finale = decorateFinaleRoom(get().finale);
+    if (finale === get().finale) return false;
+    const finished = finishFinale(finale);
+    saveTownProgressState(undefined, { ...get(), finale: finished });
+    set({ finale: finished });
+    return true;
+  },
+  completeFinale: () => {
+    const finale = finishFinale(get().finale);
+    if (finale === get().finale) return false;
+    saveTownProgressState(undefined, { ...get(), finale });
+    set({ finale });
+    return true;
+  },
 }));
 
 export function createDefaultTownProgressState(): TownProgressState {
@@ -163,7 +235,9 @@ export function createDefaultTownProgressState(): TownProgressState {
     picnic: normalizePicnic(null),
     camp: normalizeCamp(null),
     welcome: normalizeWelcome(null),
-    gatherings: { picnic: false, camp: false, welcome: false },
+    concert: normalizeConcert(null),
+    finale: normalizeFinale(null),
+    gatherings: { picnic: false, camp: false, welcome: false, concert: false },
     serviceProgressById: {},
     totalStamps: 0,
     animalErrandsByNpcId: {},
@@ -279,12 +353,18 @@ export function normalizeTownProgressState(value: unknown): TownProgressState {
     ? [...new Set(candidate.unlockedAchievementIds.filter((id): id is TownAchievementId => typeof id === "string" && knownAchievements.has(id as TownAchievementId)))]
     : [];
 
+  const normalizedWelcome = normalizePicnic(candidate.picnic).stage === 'complete' && normalizeCamp(candidate.camp).stage === 'complete' ? normalizeWelcome(candidate.welcome) : normalizeWelcome(null);
+  const normalizedConcert = normalizedWelcome.stage === 'complete' ? normalizeConcert(candidate.concert) : normalizeConcert(null);
+  const normalizedFinale = normalizedConcert.stage === 'complete' ? normalizeFinale(candidate.finale) : normalizeFinale(null);
   return {
-    welcome: normalizePicnic(candidate.picnic).stage === 'complete' && normalizeCamp(candidate.camp).stage === 'complete' ? normalizeWelcome(candidate.welcome) : normalizeWelcome(null),
+    welcome: normalizedWelcome,
+    concert: normalizedConcert,
+    finale: normalizedFinale,
     gatherings: {
-      welcome: normalizeWelcome(candidate.welcome).stage === 'complete' && candidate.gatherings?.welcome === true,
+      welcome: normalizedWelcome.stage === 'complete' && candidate.gatherings?.welcome === true,
       picnic: normalizePicnic(candidate.picnic).stage === 'complete' && candidate.gatherings?.picnic !== false,
       camp: normalizeCamp(candidate.camp).stage === 'complete' && candidate.gatherings?.camp !== false,
+      concert: normalizedConcert.stage === 'complete' && candidate.gatherings?.concert !== false,
     },
     picnic: normalizePicnic(candidate.picnic),
     camp: normalizePicnic(candidate.picnic).stage === 'complete' ? normalizeCamp(candidate.camp) : normalizeCamp(null),

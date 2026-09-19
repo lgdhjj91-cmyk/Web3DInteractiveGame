@@ -1,6 +1,7 @@
 import { WelcomeProject } from './WelcomeProject';
 import { useMemo, useState } from "react";
 import { CampProject } from './CampProject';
+import { ConcertProject } from './ConcertProject';
 import { townServicesByHotspotId, townServicesById, type TownServiceId } from "../data/townServices.ts";
 import { getTodayDateKey, recordQuestEvent, useQuestStore } from "../game/questStore.ts";
 import { useTownProgressStore } from "../game/townProgressStore.ts";
@@ -20,6 +21,7 @@ export function TownServiceModal({ hotspotId, serviceId }: { hotspotId: string; 
   const totalStamps = useTownProgressStore((state) => state.totalStamps);
   const picnic = useTownProgressStore(state => state.picnic);
   const camp = useTownProgressStore(state => state.camp);
+  const welcome = useTownProgressStore(state => state.welcome);
   const awardCoins = useQuestStore((state) => state.awardCoins);
   const challenge = useMemo(
     () => service ? getTownServiceDailyChallenge(service.id, getTodayDateKey()) : null,
@@ -43,7 +45,9 @@ export function TownServiceModal({ hotspotId, serviceId }: { hotspotId: string; 
 
   return (
     <div className="town-service">
-      {service.id === 'business-advice' ? <WelcomeProject dialogue /> : null}
+      {service.id === 'business-advice' ? (
+        welcome.stage === 'complete' ? <ConcertProject dialogue /> : <WelcomeProject dialogue />
+      ) : null}
       {service.id === 'garden' && picnic.stage === 'complete' ? <CampProject dialogue /> : null}
       {service.id === 'coffee' && camp.stage === 'planning' ? <p className="picnic-project__memory">{camp.supplies ? 'Mina: Our camp drinks are packed. Invite Fern and me when the lounge chair and blue flower planter are ready!' : 'Mina: An evening at camp with Fern? Help with one order and I’ll pack our drinks, even if you already helped today.'}</p> : null}
       {service.id === 'coffee' && picnic.stage === 'planning' ? <p className="picnic-project__memory">{picnic.refreshments

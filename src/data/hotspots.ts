@@ -31,6 +31,7 @@ export type Hotspot = {
   markerHeight?: number;
   actionLabel?: string;
   modalOnly?: boolean;
+  hideCircle?: boolean;
   serviceId?: TownServiceId;
   action?: {
     type: "scene";
@@ -150,9 +151,11 @@ export const hotspots: Hotspot[] = [
     id: "circus",
     label: "Town Helper Passport",
     scene: "town",
-    position: townPosition("circus"),
-    radius: 2.7,
-    markerHeight: 5.2,
+    position: [4.98, 0, -6.884],
+    radius: 2.5,
+    markerHeight: 2.2,
+    hideCircle: true,
+    actionLabel: "Press E to interact",
     modal: {
       title: "Town Helper Passport",
       body: "Mayor Maple keeps every service stamp and achievement safe here.",
@@ -401,7 +404,7 @@ export const hotspots: Hotspot[] = [
     action: {
       type: "scene",
       targetScene: "town",
-      spawnPosition: [-7.65, 0, -5.35],
+      spawnPosition: [-24.5, 0, -9.5],
     },
     modal: {
       title: "Door",
@@ -563,6 +566,45 @@ export const hotspots: Hotspot[] = [
       variant: "animal",
     },
   },
+  {
+    id: "red-house-door",
+    label: "Red House",
+    scene: "town",
+    position: [19.938, 0, 34.155],
+    radius: 3.0,
+    markerHeight: 2.6,
+    modal: {
+      title: "Red House (Pink)",
+      body: "A warm red door. Knock and invite the family to the street concert.",
+      variant: "concertVisit",
+    },
+  },
+  {
+    id: "blue-house-door",
+    label: "Blue House",
+    scene: "town",
+    position: [19.991, 0, 29.45],
+    radius: 3.0,
+    markerHeight: 2.6,
+    modal: {
+      title: "Blue House",
+      body: "A cheerful blue door. Knock and invite the family to the street concert.",
+      variant: "concertVisit",
+    },
+  },
+  {
+    id: "yellow-house-door",
+    label: "Yellow House",
+    scene: "town",
+    position: [19.692, 0, 38.867],
+    radius: 3.0,
+    markerHeight: 2.6,
+    modal: {
+      title: "Yellow House",
+      body: "A sunny yellow door. Knock and invite the family to the street concert.",
+      variant: "concertVisit",
+    },
+  },
 ];
 
 function townPosition(id: keyof typeof townHotspotPositions): Vec3 {
@@ -664,13 +706,29 @@ function resolveHotspot(
     return { ...hotspot, position: [...hotspot.position] };
   }
 
+  if (hotspot.id === "red-house-door") {
+    const pinkHouse = sceneObjects.find(obj => (obj.scene ?? "town") === "town" && (obj.label === "House 1Room Pink" || obj.metadata?.customAssetName === "House 1Room Pink"));
+    if (pinkHouse) return { ...hotspot, position: [...pinkHouse.position] };
+  }
+  if (hotspot.id === "blue-house-door") {
+    const blueHouse = sceneObjects.find(obj => (obj.scene ?? "town") === "town" && (obj.label === "House 1Room Blue" || obj.metadata?.customAssetName === "House 1Room Blue"));
+    if (blueHouse) return { ...hotspot, position: [...blueHouse.position] };
+  }
+  if (hotspot.id === "yellow-house-door") {
+    const yellowHouse = sceneObjects.find(obj => (obj.scene ?? "town") === "town" && (obj.label === "House 1Room Yellow" || obj.metadata?.customAssetName === "House 1Room Yellow"));
+    if (yellowHouse) return { ...hotspot, position: [...yellowHouse.position] };
+  }
+
   const townItem = townLayoutItems.find((item) => item.hotspotId === hotspot.id);
   const position = townItem ? overrides[townItem.id]?.position : undefined;
-  if (hotspot.id === "circus" && townItem) {
-    const buildingPosition = position ?? townItem.position;
+  if (hotspot.id === "circus") {
+    const signboard = sceneObjects.find(obj => (obj.scene ?? "town") === "town" && (obj.id === "town-hall-passport-signboard" || (obj.assetId === "signboard" && Math.hypot(obj.position[0] - 4.98, obj.position[2] - (-6.884)) < 2)));
+    const targetPosition = signboard ? signboard.position : [4.98, 0, -6.884];
     return {
       ...hotspot,
-      position: [buildingPosition[0] + 3.5, buildingPosition[1], buildingPosition[2] + 3.9],
+      position: [targetPosition[0], targetPosition[1], targetPosition[2]],
+      markerHeight: 2.2,
+      hideCircle: true,
     };
   }
   return { ...hotspot, position: position ? [...position] : [...hotspot.position] };

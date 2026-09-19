@@ -60,27 +60,42 @@ const HotspotMarker = memo(function HotspotMarker({ hotspot }: { hotspot: Hotspo
 
   return (
     <group position={hotspot.position}>
-      <mesh
-        position={[0, 0.03, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        onClick={(event) => {
-          event.stopPropagation();
-          if (canInteract) {
-            handleInteract();
-          }
-        }}
-      >
-        <circleGeometry args={[hotspot.radius, 24]} />
-        <meshBasicMaterial
-          color={markerVisual.color}
-          transparent
-          opacity={markerVisual.opacity}
-          depthWrite={false}
-          polygonOffset
-          polygonOffsetFactor={-4}
-          polygonOffsetUnits={-4}
-        />
-      </mesh>
+      {!hotspot.hideCircle ? (
+        <mesh
+          position={[0, 0.03, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (canInteract) {
+              handleInteract();
+            }
+          }}
+        >
+          <circleGeometry args={[hotspot.radius, 24]} />
+          <meshBasicMaterial
+            color={markerVisual.color}
+            transparent
+            opacity={markerVisual.opacity}
+            depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-4}
+            polygonOffsetUnits={-4}
+          />
+        </mesh>
+      ) : (
+        <mesh
+          position={[0, 1.1, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (canInteract) {
+              handleInteract();
+            }
+          }}
+        >
+          <boxGeometry args={[2, 2.2, 0.8]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       <group ref={groupRef}>
         {canInteract ? (
           <Html center distanceFactor={9} transform={false} occlude={false} zIndexRange={[4, 0]}>

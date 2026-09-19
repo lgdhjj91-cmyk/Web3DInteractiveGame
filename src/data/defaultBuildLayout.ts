@@ -1093,7 +1093,20 @@ export const DEFAULT_BUILD_OBJECTS = [
       1.2
     ],
     "label": "Station Platform",
-    "metadata": {}
+    "metadata": {
+      "gameplayCollider": {
+        "mode": "platform",
+        "width": 7,
+        "depth": 3.5,
+        "height": 0.6,
+        "offset": [
+          0,
+          0,
+          -0.3
+        ],
+        "rampDirection": -1
+      }
+    }
   },
   {
     "id": "3c2f6009-d44c-4f85-a528-e7b768dd7915",
@@ -3315,6 +3328,41 @@ export const DEFAULT_BUILD_OBJECTS = [
       "customAssetName": "Latern Path",
       "modelUrl": "/models/custom/new/Latern_Path.glb",
       "copyBaseLabel": "Latern Path"
+    }
+  },
+  {
+    "id": "town-hall-passport-signboard",
+    "assetId": "signboard",
+    "position": [
+      4.98,
+      0,
+      -6.884
+    ],
+    "rotation": [
+      0,
+      -0.262,
+      0
+    ],
+    "scale": [
+      1.5,
+      1.5,
+      1.5
+    ],
+    "label": "Signboard",
+    "metadata": {
+      "buildCost": 0,
+      "gameplayCollider": {
+        "mode": "block",
+        "width": 2,
+        "height": 2,
+        "depth": 0.5,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rampDirection": -1
+      }
     }
   }
 ] as const satisfies readonly DefaultBuildObject[];

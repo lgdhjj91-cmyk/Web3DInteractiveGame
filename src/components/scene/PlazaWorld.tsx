@@ -110,7 +110,7 @@ function EditableTownAsset({ item }: { item: TownLayoutItem }) {
           <InteractiveObjectWrapper
             active={nearHotspotId === portalId}
             scaleFeedback={false}
-            onInteract={() => setScene(portalId === "tent-entrance" ? "tentRoom" : "campArea", portalId === "tent-entrance" ? [0, 0, 2.3] : [0, 0, 3.3])}
+            onInteract={() => setScene(portalId === "tent-entrance" ? "tentRoom" : "campArea", portalId === "tent-entrance" ? [0, 0, 5.5] : [0, 0, 3.3])}
           >
             <TownAssetModel assetId={item.assetId} position={[0, 0, 0]} rotationY={0} scale={[1, 1, 1]} id={item.id} />
           </InteractiveObjectWrapper>

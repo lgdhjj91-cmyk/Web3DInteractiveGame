@@ -3,6 +3,7 @@ import { useQuestStore, getTodayDateKey } from "../../game/questStore";
 import { PIANO_DAILY_REWARD, PIANO_KEYS, PIANO_SONGS, advancePiano, pianoStars } from "../../game/pianoGame";
 import { isSoundMuted } from "../../audio/soundManager";
 import { useGameStore } from "../../store/gameStore";
+import { useTownProgressStore } from "../../game/townProgressStore";
 
 export function PianoGame() {
   const rewardDates = useQuestStore(state => state.pianoRewardDates);
@@ -26,7 +27,9 @@ export function PianoGame() {
     rewardedRun.current = true;
     const amount = useQuestStore.getState().claimPianoReward(song.id, progress.step);
     setReward(amount);
-    setStatus(amount ? `Encore! ${amount} coins added to your wallet.` : "Lovely encore! This song’s daily reward is already collected.");
+    setStatus(amount ? `Encore! ${amount} coins added to your wallet.` : "Lovely encore! This song's daily reward is already collected.");
+    // Mark concert played for Chapter 4 quest
+    useTownProgressStore.getState().markConcertPlayed();
   }, [complete, song.id, progress.step]);
 
   function stop() {

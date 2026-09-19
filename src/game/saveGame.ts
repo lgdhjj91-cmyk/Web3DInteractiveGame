@@ -32,15 +32,17 @@ const persisted = (version: number, state: Check): Check => fields({ version: v 
 const SAVE_CHECKS: Record<string, Check> = {
   "pastel-plaza-build-layout": persisted(6, fields({ objects: array(placedObject), storedItems: map(number), storedCustomItems: v => v === undefined || array(placedObject)(v) })),
   "pastel-plaza-daily-quests:v1": fields({
-    mainQuestRewards: v => v === undefined || (Array.isArray(v) && v.every(id => id === 'picnic' || id === 'camp' || id === 'welcome')),
+    mainQuestRewards: v => v === undefined || (Array.isArray(v) && v.every(id => id === 'picnic' || id === 'camp' || id === 'welcome' || id === 'concert' || id === 'finale')),
     pianoRewardDates: v => v === undefined || map(text)(v),
     coins: number, dailyQuestDate: text, selectedQuestIds: strings, progressByQuestId: map(number),
     claimedByQuestId: map(boolean), dailyQuestRerollUsed: boolean, dailyCoinDate: text,
     collectedDailyCoinIds: strings, hiddenStarDate: text, collectedHiddenStarIds: strings,
   }),
   "pastel-plaza-town-progress:v1": fields({
-    gatherings: v => v === undefined || fields({ picnic: boolean, camp: boolean, welcome: v => v === undefined || boolean(v) })(v),
+    gatherings: v => v === undefined || fields({ picnic: boolean, camp: boolean, welcome: v => v === undefined || boolean(v), concert: v => v === undefined || boolean(v) })(v),
     welcome: v => v === undefined || fields({ stage: v => v === 'available' || v === 'planning' || v === 'complete', photo: boolean })(v),
+    concert: v => v === undefined || fields({ stage: v => v === 'available' || v === 'planning' || v === 'complete', visitedRedHouse: boolean, visitedBlueHouse: boolean, visitedYellowHouse: boolean, concertPlayed: boolean })(v),
+    finale: v => v === undefined || fields({ stage: v => v === 'available' || v === 'planning' || v === 'complete', starCollected: boolean, roomDecorated: boolean })(v),
     camp: v => v === undefined || fields({ stage: v => v === 'available' || v === 'planning' || v === 'complete', supplies: boolean })(v),
     picnic: v => v === undefined || fields({
       stage: v => v === 'available' || v === 'planning' || v === 'complete',

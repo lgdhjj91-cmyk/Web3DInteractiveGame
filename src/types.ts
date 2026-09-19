@@ -22,5 +22,6 @@ export type ModalContent = {
     | "skyCourier"
     | "piano"
     | "townService"
-    | "townPassport";
+    | "townPassport"
+    | "concertVisit";
 };

@@ -5,19 +5,19 @@ import { createDefaultEditorObjects, mergeBakedDefaultObjects, mergeDefaultGamep
 
 const firstDefaults = createDefaultEditorObjects();
 const secondDefaults = createDefaultEditorObjects();
-assert.equal(firstDefaults.length, 131);
+assert.equal(firstDefaults.length, 132);
 assert.deepEqual(firstDefaults.map((object) => object.id), DEFAULT_BUILD_OBJECTS.map((object) => object.id));
 firstDefaults[0].position[0] = 999;
 assert.notEqual(secondDefaults[0].position[0], 999, "default editor objects are fresh clones");
 
 const reset = resetEditorObjects();
-assert.equal(reset.objects.length, 131);
+assert.equal(reset.objects.length, 132);
 assert.equal(reset.selectedObjectId, null);
 assert.deepEqual(reset.objects, secondDefaults);
 
 const retainedUserObject = { ...secondDefaults[0], id: "retained-user-object", position: [99, 0, 99] };
 const migratedObjects = mergeBakedDefaultObjects([{ ...secondDefaults[0], position: [88, 0, 88] }, retainedUserObject]);
-assert.equal(migratedObjects.length, 132, "layout migration adds every new baked object while retaining user-created objects");
+assert.equal(migratedObjects.length, 133, "layout migration adds every new baked object while retaining user-created objects");
 assert.deepEqual(migratedObjects[0], secondDefaults[0], "layout migration refreshes old default transforms from the approved export");
 assert.deepEqual(migratedObjects.find((object) => object.id === retainedUserObject.id), retainedUserObject, "layout migration preserves user-created objects");
 

@@ -7,11 +7,14 @@ import { useStickerCollectionStore } from "../game/stickerCollectionStore";
 import { useTownProgressStore } from "../game/townProgressStore";
 import { getAnimalErrandClaimReward, getAnimalErrandView } from "./animalErrandUi";
 import { PicnicProject } from './PicnicProject';
+import { ConcertProject } from './ConcertProject';
 
 export function NpcDialogueModal({ npcId }: { npcId: string }) {
   const npc = npcAnimalsById[npcId];
   const currentEntry = useNpcFriendshipStore((state) => state.byNpcId[npcId]);
   const picnic = useTownProgressStore(state => state.picnic);
+  const welcome = useTownProgressStore(state => state.welcome);
+  const concert = useTownProgressStore(state => state.concert);
   const [result, setResult] = useState<NpcTalkResult | null>(null);
   const didTalkRef = useRef(false);
 
@@ -31,6 +34,7 @@ export function NpcDialogueModal({ npcId }: { npcId: string }) {
   const level = getFriendshipLevel(entry.points);
   const dialogue = chooseDialogue(npcId, entry.points);
   const rewardLabel = result?.unlockedRewardIds.map((id) => npc.unlockRewards.find((reward) => reward.id === id)?.label).filter(Boolean).join(", ");
+  const isBusinessMan = npcId === 'main-town-business-man';
 
   return (
     <div className="npc-dialogue">
@@ -40,6 +44,8 @@ export function NpcDialogueModal({ npcId }: { npcId: string }) {
       </div>
       <blockquote>{picnic.stage === 'complete' && npcId === 'animal-cow' ? 'Remember when this was just a patch of grass? Now Puff and I have a place to share our afternoons. You made that happen.'
         : picnic.stage === 'complete' && npcId === 'animal-sheep' ? 'I used to eat by myself. Mallow saved me a place at the picnic you made. Stay a little while?'
+        : isBusinessMan && welcome.stage === 'complete' && concert.stage !== 'complete' ? 'When I first opened here, someone played piano on the street every Saturday. The red, blue, and yellow house families would all come out to listen. Could you bring that back?'
+        : isBusinessMan && concert.stage === 'complete' ? "I haven't heard music like that in years. All three families came out. Thank you — you gave this street something it was missing."
         : dialogue}</blockquote>
       <div className="friendship-meter" aria-label={`Friendship level ${level}, ${entry.points} points`}>
         <div><span>Friendship level {level}</span><strong>{entry.points}/5</strong></div>
@@ -50,6 +56,7 @@ export function NpcDialogueModal({ npcId }: { npcId: string }) {
       {rewardLabel ? <p className="feature-reward">Unlocked: {rewardLabel}</p> : null}
       {entry.points >= 5 ? <p className="feature-reward">Level 5 special dialogue unlocked.</p> : null}
       {npcId === 'animal-cow' ? <PicnicProject dialogue /> : null}
+      {isBusinessMan && welcome.stage === 'complete' ? <ConcertProject dialogue /> : null}
       {npcId !== 'animal-cow' || picnic.stage === 'complete' ? <AnimalErrandPanel npcId={npcId} /> : null}
     </div>
   );

@@ -62,7 +62,8 @@ export function GameSettings() {
       <p>Move your saved game between browsers, including builds, inventory, coins, quests, stickers, achievements, friendships, room content, collision layouts, and preferences.</p>
       <div className="game-settings__actions">
         <button className="modal-action" type="button" disabled={busy} onClick={exportProgress}>Export progress</button>
-        <label className="game-settings__file">Import progress
+        <label className="modal-action modal-action--secondary game-settings__file-btn" data-disabled={busy}>
+          <span>Choose file to import</span>
           <input type="file" accept=".json,application/json" disabled={busy} onChange={chooseSave} />
         </label>
       </div>
@@ -71,7 +72,7 @@ export function GameSettings() {
         <p>Import replaces this browser's saved progress and reloads the game. Export your current progress first if you want to keep it.</p>
         <div className="game-settings__actions">
           <button className="modal-action" type="button" disabled={busy} onClick={restoreProgress}>Replace progress &amp; reload</button>
-          <button type="button" disabled={busy} onClick={() => setPending(null)}>Cancel import</button>
+          <button className="modal-action modal-action--secondary" type="button" disabled={busy} onClick={() => setPending(null)}>Cancel import</button>
         </div>
       </div> : null}
       {recovery && !busy ? <button className="modal-action" type="button" onClick={() => downloadSave(recovery)}>Download previous save</button> : null}

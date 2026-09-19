@@ -10,6 +10,8 @@ export function TownPassport() {
   const unlockedAchievementIds = useTownProgressStore((state) => state.unlockedAchievementIds);
   const summary = getTownPassportSummary({ welcome: useTownProgressStore.getState().welcome,
     picnic,
+    concert: useTownProgressStore.getState().concert,
+    finale: useTownProgressStore.getState().finale,
     gatherings: useTownProgressStore.getState().gatherings,
     camp: useTownProgressStore.getState().camp,
     serviceProgressById,

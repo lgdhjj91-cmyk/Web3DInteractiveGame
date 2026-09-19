@@ -1,5 +1,5 @@
 import type { Vec3 } from '../types.ts';
-export const MAIN_QUEST_REWARDS = { picnic: 10, camp: 15, welcome: 20 } as const;
+export const MAIN_QUEST_REWARDS = { picnic: 10, camp: 15, welcome: 20, concert: 25, finale: 30 } as const;
 export type MainQuestId = keyof typeof MAIN_QUEST_REWARDS;
 export type CampProject = { stage: 'available' | 'planning' | 'complete'; supplies: boolean };
 export const CAMP_CENTER: Vec3 = [0, 0, -1];

@@ -261,10 +261,14 @@ export function getAdminLayoutTransform(
 
   const item = townLayoutItems.find((candidate) => candidate.id === assetId);
   if (item) {
+    const gameplayCollider = item.metadata?.gameplayCollider
+      ? cloneGameplayCollider(item.metadata.gameplayCollider as NonNullable<AdminLayoutTransform["gameplayCollider"]>)
+      : undefined;
     return {
       position: [...item.position],
       rotationY: item.rotation[1],
       scaleMultiplier: 1,
+      ...(gameplayCollider ? { gameplayCollider } : {}),
     };
   }
 

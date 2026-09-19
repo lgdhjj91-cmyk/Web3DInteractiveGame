@@ -384,7 +384,7 @@ export const useEditorStore = create<EditorState>()(
         return {
           ...current,
           ...saved,
-          objects: Array.isArray(saved?.objects) ? normalizeLegacyDuplicateLabels(saved.objects) : current.objects,
+          objects: Array.isArray(saved?.objects) ? normalizeLegacyDuplicateLabels(mergeBakedDefaultObjects(saved.objects)) : current.objects,
           storedItems: normalizeStoredItemCounts(saved?.storedItems),
           storedCustomItems: Array.isArray(saved?.storedCustomItems) ? saved.storedCustomItems : [],
           pendingPurchase: null,

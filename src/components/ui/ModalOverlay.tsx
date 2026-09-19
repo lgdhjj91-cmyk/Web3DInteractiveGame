@@ -7,6 +7,7 @@ import { getHotspotsForScene, hotspots } from "../../data/hotspots";
 import { recordQuestEvent } from "../../game/questStore";
 import { useGalleryContentStore } from "../../store/galleryContentStore";
 import { useGameStore } from "../../store/gameStore";
+import { useTownProgressStore } from "../../game/townProgressStore";
 import {
   UNCATEGORIZED_BOOKMARK_GROUP_ID,
   useRoomContentStore,
@@ -74,7 +75,7 @@ function isManagedModalVariant(variant?: string) {
 }
 
 function isFeatureModalVariant(variant?: string) {
-  return variant === "animal" || variant === "stickerAlbum" || variant === "dailyMail" || variant === "dailyQuote" || variant === "townService" || variant === "townPassport";
+  return variant === "animal" || variant === "stickerAlbum" || variant === "dailyMail" || variant === "dailyQuote" || variant === "townService" || variant === "townPassport" || variant === "concertVisit";
 }
 
 function FeatureModalContent({ hotspotId, serviceId, variant }: { hotspotId: string; serviceId?: TownServiceId; variant?: string }) {
@@ -84,11 +85,67 @@ function FeatureModalContent({ hotspotId, serviceId, variant }: { hotspotId: str
   if (variant === "dailyQuote") return <NoticeBoardModal />;
   if (variant === "townService") return <TownServiceModal hotspotId={hotspotId} serviceId={serviceId} />;
   if (variant === "townPassport") return <TownPassport />;
+  if (variant === "concertVisit") return <ConcertVisitModal hotspotId={hotspotId} />;
   return null;
 }
 
 function isRoomModalVariant(variant?: string) {
   return variant === "photoFrame" || variant === "wallFrame" || variant === "computerBookmarks" || variant === "whiteboardMemo" || variant === "bedSleep";
+}
+
+function ConcertVisitModal({ hotspotId }: { hotspotId: string }) {
+  const concert = useTownProgressStore(state => state.concert);
+  const visitHouse = useTownProgressStore(state => state.visitHouse);
+  const closeModal = useGameStore(state => state.closeModal);
+  const houseColor = hotspotId === 'red-house-door' ? 'red' : hotspotId === 'blue-house-door' ? 'blue' : 'yellow';
+  const colorLabel = houseColor === 'red' ? 'Red' : houseColor === 'blue' ? 'Blue' : 'Yellow';
+  const alreadyVisited = houseColor === 'red' ? concert.visitedRedHouse : houseColor === 'blue' ? concert.visitedBlueHouse : concert.visitedYellowHouse;
+  const concertActive = concert.stage !== 'available';
+
+  const responses: Record<string, string> = {
+    red: "A warm voice from behind the door: \"We haven't had a street concert in ages! We'll be out front when the music starts.\"",
+    blue: "A cheerful voice answers: \"A piano concert on the street? Oh, how lovely. We'll definitely be there!\"",
+    yellow: "A sunny voice replies: \"What a wonderful idea! We'll bring some chairs and enjoy the music from outside.\"",
+  };
+
+  const knock = () => {
+    visitHouse(houseColor as 'red' | 'blue' | 'yellow');
+    closeModal();
+  };
+
+  if (!concertActive) {
+    return (
+      <div>
+        <p>A quiet neighbourhood house. Talk to the Business Man to start Chapter 4 first.</p>
+        <button className="modal-action modal-action--secondary" type="button" onClick={closeModal}>
+          Close
+        </button>
+      </div>
+    );
+  }
+
+  if (alreadyVisited) {
+    return (
+      <div>
+        <p className="feature-feedback feature-feedback--heart">
+          Already invited! The {colorLabel} House family is looking forward to the concert. Head to the street piano when you're ready.
+        </p>
+        <button className="modal-action" type="button" onClick={closeModal}>
+          Got it!
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p>You knock on the {colorLabel} House door…</p>
+      <p>{responses[houseColor]}</p>
+      <button className="modal-action" type="button" onClick={knock}>
+        Invite the {colorLabel} House family
+      </button>
+    </div>
+  );
 }
 
 function GalleryModal() {

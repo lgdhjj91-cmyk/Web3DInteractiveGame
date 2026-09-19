@@ -1,6 +1,6 @@
 import { canBuildInScene } from "./editor/buildScenes";
 import { GameCanvas } from "./components/GameCanvas";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StartupLoading } from "./ui/StartupLoading";
 import { CharacterSwitcher } from "./components/ui/CharacterSwitcher";
 import { AdminLayoutPanel } from "./components/ui/AdminLayoutPanel";
@@ -23,6 +23,8 @@ import { FadeTransition } from "./ui/FadeTransition";
 import { usePhotoModeStore } from "./game/photoModeStore";
 import { StickerPlacementHud } from "./ui/StickerPlacementHud";
 import { AchievementToast } from "./ui/AchievementToast";
+import { FinalChapterBanner } from "./ui/FinalChapterBanner";
+import { useTownProgressStore } from "./game/townProgressStore";
 import type { SceneId } from "./game/sceneIds";
 
 export default function App() {
@@ -38,6 +40,17 @@ export default function App() {
   const isBuildMode = mode === "build";
   const canBuild = canBuildInScene(activeScene);
   const isPhotoMode = usePhotoModeStore((state) => state.isActive);
+
+  // Final chapter banner
+  const finaleStage = useTownProgressStore((state) => state.finale.stage);
+  const [showFinaleBanner, setShowFinaleBanner] = useState(false);
+  const prevFinaleStage = useRef(finaleStage);
+  useEffect(() => {
+    if (prevFinaleStage.current !== 'planning' && finaleStage === 'planning') {
+      setShowFinaleBanner(true);
+    }
+    prevFinaleStage.current = finaleStage;
+  }, [finaleStage]);
 
   return (
     <main className="app-shell" inert={!ready}>
@@ -66,6 +79,7 @@ export default function App() {
           <StickerPlacementHud />
           <ModalOverlay />
           <AchievementToast />
+          {showFinaleBanner ? <FinalChapterBanner onDismiss={() => setShowFinaleBanner(false)} /> : null}
         </>
       ) : null}
       <PhotoModeOverlay />
