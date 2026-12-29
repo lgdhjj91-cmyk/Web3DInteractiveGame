@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Relax Town</title>
+    <link rel="preload" as="image" href="./images/relax-town-loading.webp" />
+    <link rel="stylesheet" href="./loading.css" />
+    <script type="module" crossorigin src="./assets/index-Cusp05Nk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DGwiBvU4.css">
+  </head>
+  <body>
+    <div id="startup-loading" role="status" aria-label="Loading Relax Town">
+      <div class="loading-heading"><small>A little escape</small><h1>Relax Town</h1><p>Slow down. Make yourself at home.</p></div>
+      <div class="loading-footer">
+        <div class="loading-status-row"><span id="startup-status">Preparing your little escape…</span><span id="startup-percent">0%</span></div>
+        <progress id="startup-progress" max="100" value="0" aria-label="Game loading progress"></progress>
+        <p>Cozy corners. Friendly neighbours. A moment for you.</p>
+        <button id="startup-retry" hidden onclick="window.location.reload()">Reload game</button>
+        <noscript><p>Please enable JavaScript to enter Relax Town.</p></noscript>
+      </div>
+    </div>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,0 +1,232 @@
+{
+  "assets": [
+    {
+      "name": "Ball 1",
+      "url": "/models/custom/assets-new/ball1.glb"
+    },
+    {
+      "name": "Ball 2",
+      "url": "/models/custom/assets-new/ball2.glb"
+    },
+    {
+      "name": "Ball 3",
+      "url": "/models/custom/assets-new/ball3.glb"
+    },
+    {
+      "name": "Balloon Stand",
+      "url": "/models/custom/new/Balloon_Stand.glb"
+    },
+    {
+      "name": "Blue Flower Planter",
+      "url": "/models/custom/flower-decor/Blue_Flower_Planter.glb"
+    },
+    {
+      "name": "Chair 2",
+      "url": "/models/custom/assets-new/chair2.glb"
+    },
+    {
+      "name": "Chair 3",
+      "url": "/models/custom/assets-new/chair3.glb"
+    },
+    {
+      "name": "Chair 4",
+      "url": "/models/custom/assets-new/chair4.glb"
+    },
+    {
+      "name": "Chair 5",
+      "url": "/models/custom/assets-new/chair5.glb"
+    },
+    {
+      "name": "Clock",
+      "url": "/models/custom/assets-new/clock.glb"
+    },
+    {
+      "name": "Cloud",
+      "url": "/models/custom/new/Cloud.glb"
+    },
+    {
+      "name": "Cloud 2",
+      "url": "/models/custom/new/Cloud_2.glb"
+    },
+    {
+      "name": "Crops Beets",
+      "url": "/models/custom/new/Crops_Beets.glb"
+    },
+    {
+      "name": "Crops Corn",
+      "url": "/models/custom/new/Crops_Corn.glb"
+    },
+    {
+      "name": "Crops Green Plants",
+      "url": "/models/custom/new/Crops_GreenPlants.glb"
+    },
+    {
+      "name": "Crops Wheat",
+      "url": "/models/custom/new/Crops_Wheat.glb"
+    },
+    {
+      "name": "Cup 1",
+      "url": "/models/custom/assets-new/cup1.glb"
+    },
+    {
+      "name": "Cup 2",
+      "url": "/models/custom/assets-new/cup2.glb"
+    },
+    {
+      "name": "Decoration Flower Box",
+      "url": "/models/custom/new/Decoration_FlowerBox.glb"
+    },
+    {
+      "name": "Fence Field",
+      "url": "/models/custom/new/Fence_Field.glb"
+    },
+    {
+      "name": "Field",
+      "url": "/models/custom/new/Field.glb"
+    },
+    {
+      "name": "Floor Cushion 1",
+      "url": "/models/custom/assets-new/floorRest1.glb"
+    },
+    {
+      "name": "Flower Care Tray",
+      "url": "/models/custom/flower-decor/Flower_Care_Tray.glb"
+    },
+    {
+      "name": "Frame 1",
+      "url": "/models/custom/assets-new/frame1.glb"
+    },
+    {
+      "name": "Frame 2",
+      "url": "/models/custom/assets-new/frame2.glb"
+    },
+    {
+      "name": "Frame 3",
+      "url": "/models/custom/assets-new/frame3.glb"
+    },
+    {
+      "name": "Fruit 1",
+      "url": "/models/custom/assets-new/fruit1.glb"
+    },
+    {
+      "name": "House 1Room Blue",
+      "url": "/models/custom/new/House_1Room_Blue.glb"
+    },
+    {
+      "name": "House 1Room Pink",
+      "url": "/models/custom/new/House_1Room_Pink.glb"
+    },
+    {
+      "name": "House 1Room Yellow",
+      "url": "/models/custom/new/House_1Room_Yellow.glb"
+    },
+    {
+      "name": "Latern Path",
+      "url": "/models/custom/new/Latern_Path.glb"
+    },
+    {
+      "name": "Leafy Plant Green Pot",
+      "url": "/models/custom/flower-decor/Leafy_Plant_Green_Pot.glb"
+    },
+    {
+      "name": "Leafy Plant Purple Pot",
+      "url": "/models/custom/flower-decor/Leafy_Plant_Purple_Pot.glb"
+    },
+    {
+      "name": "Leafy Plant Red Pot",
+      "url": "/models/custom/flower-decor/Leafy_Plant_Red_Pot.glb"
+    },
+    {
+      "name": "Leafy Plant Stone Pot 1",
+      "url": "/models/custom/flower-decor/Leafy_Plant_Stone_Pot_1.glb"
+    },
+    {
+      "name": "Leafy Plant Stone Pot 2",
+      "url": "/models/custom/flower-decor/Leafy_Plant_Stone_Pot_2.glb"
+    },
+    {
+      "name": "Leafy Plant Yellow Pot",
+      "url": "/models/custom/flower-decor/Leafy_Plant_Yellow_Pot.glb"
+    },
+    {
+      "name": "Light 1",
+      "url": "/models/custom/assets-new/light1.glb"
+    },
+    {
+      "name": "Lighthouse",
+      "url": "/models/custom/new/Lighthouse.glb"
+    },
+    {
+      "name": "Long Chair 1",
+      "url": "/models/custom/assets-new/longchair1.glb"
+    },
+    {
+      "name": "Lounge Chair 1",
+      "url": "/models/custom/assets-new/relaxchair1.glb"
+    },
+    {
+      "name": "Pink Blossom Planter",
+      "url": "/models/custom/flower-decor/Pink_Blossom_Planter.glb"
+    },
+    {
+      "name": "Plant Spray Bottle",
+      "url": "/models/custom/flower-decor/Plant_Spray_Bottle.glb"
+    },
+    {
+      "name": "Police Station 1Light",
+      "url": "/models/custom/new/PoliceStation_1Light.glb"
+    },
+    {
+      "name": "Pot 1",
+      "url": "/models/custom/assets-new/pot1.glb"
+    },
+    {
+      "name": "Red Flower Pot",
+      "url": "/models/custom/flower-decor/Red_Flower_Pot.glb"
+    },
+    {
+      "name": "Red Flower Vase",
+      "url": "/models/custom/flower-decor/Red_Flower_Vase.glb"
+    },
+    {
+      "name": "Round Potted Tree",
+      "url": "/models/custom/flower-decor/Round_Potted_Tree.glb"
+    },
+    {
+      "name": "Slender Potted Tree",
+      "url": "/models/custom/flower-decor/Slender_Potted_Tree.glb"
+    },
+    {
+      "name": "Small Terracotta Plant",
+      "url": "/models/custom/flower-decor/Small_Terracotta_Plant.glb"
+    },
+    {
+      "name": "Stone X 1",
+      "url": "/models/custom/new/StoneX1.glb"
+    },
+    {
+      "name": "Table 1",
+      "url": "/models/custom/assets-new/table1.glb"
+    },
+    {
+      "name": "Tall Grass Vase",
+      "url": "/models/custom/flower-decor/Tall_Grass_Vase.glb"
+    },
+    {
+      "name": "Tall Potted Tree",
+      "url": "/models/custom/flower-decor/Tall_Potted_Tree.glb"
+    },
+    {
+      "name": "Tree Green Big X 3Crowns Dark",
+      "url": "/models/custom/new/Tree_Green_Big_x3Crowns_Dark.glb"
+    },
+    {
+      "name": "Windmill Blue",
+      "url": "/models/custom/new/Windmill_Blue.glb"
+    },
+    {
+      "name": "Yellow Flower Vase",
+      "url": "/models/custom/flower-decor/Yellow_Flower_Vase.glb"
+    }
+  ]
+}
